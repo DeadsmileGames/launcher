@@ -6,13 +6,15 @@ namespace Deadsmile.Core;
 
 public sealed record LauncherRelease(string Version, string Name, string Url, string Notes);
 
-public sealed class LauncherReleaseService
+public sealed class LauncherReleaseService : IDisposable
 {
     private static readonly Uri LatestReleaseUri = new("https://api.github.com/repos/DeadsmileGames/launcher/releases/latest");
     private readonly HttpClient http;
+    private readonly bool ownsHttp;
 
     public LauncherReleaseService(HttpClient? client = null)
     {
+        ownsHttp = client is null;
         http = client ?? new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         if (!http.DefaultRequestHeaders.UserAgent.Any())
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Deadsmile-Games-Launcher/" + BuildInfo.Version);
@@ -20,10 +22,17 @@ public sealed class LauncherReleaseService
             http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
     }
 
-    public async Task<LauncherRelease> GetLatestAsync(CancellationToken ct = default)
+    public async Task<LauncherRelease?> GetUpdateAsync(string installedVersion, CancellationToken ct = default)
+    {
+        var latest = await GetLatestAsync(ct);
+        return latest is not null && Versions.Compare(latest.Version, installedVersion) > 0 ? latest : null;
+    }
+
+    public async Task<LauncherRelease?> GetLatestAsync(CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseUri);
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         if (!response.IsSuccessStatusCode) throw new LauncherException("RELEASE_CHECK_FAILED", (int)response.StatusCode);
         if (response.Content.Headers.ContentLength is > 1_000_000) throw new LauncherException("INVALID_RESPONSE");
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
@@ -59,5 +68,10 @@ public sealed class LauncherReleaseService
         var notes = root.TryGetProperty("body", out var bodyValue) ? bodyValue.GetString() ?? "" : "";
         if (notes.Length > 8_000) notes = notes[..8_000];
         return new LauncherRelease(match.Groups[1].Value, name, releaseUri.AbsoluteUri, notes);
+    }
+
+    public void Dispose()
+    {
+        if (ownsHttp) http.Dispose();
     }
 }

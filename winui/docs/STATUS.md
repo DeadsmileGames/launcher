@@ -1,12 +1,12 @@
 # Status da implementação — launcher nativo WinUI 3
 
-Atualizado em 16/10/2026.
+Atualizado em 04/12/2026.
 
 A branch `main` contém a implementação nativa em C# e XAML para Windows, baseada em .NET 10 e Windows App SDK. O formato de distribuição é MSIX; o launcher legado Electron e instaladores EXE/MSI/NSIS não fazem parte desta linha.
 
 ## Versão e distribuição
 
-A versão do código é definida em `winui/Directory.Build.props` (atualmente `1.0.3` nesta revisão). O pacote de produção mantém a identidade oficial da Microsoft Store:
+A versão do código é definida em `winui/Directory.Build.props` (atualmente `1.0.4` nesta revisão). O pacote de produção mantém a identidade oficial da Microsoft Store:
 
 - Name: `DeadsmileGames.DeadsmileGamesLauncher`
 - Publisher: `CN=A4BCCCEE-CD9B-459A-A0BC-BFDD3D7DBDFE`

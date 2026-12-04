@@ -27,7 +27,10 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         ("description", "A labyrinth of deadly traps and ancient ruins. Wall-jump, dodge fireballs and collect magic bubbles."),
         ("coverImage", "https://fixture.invalid/cover.png"), ("screenshots", new[] { "https://fixture.invalid/screen-1.png", "https://fixture.invalid/screen-2.png" }),
         ("genres", new[] { "Ação e aventura", "Plataforma" }), ("publisher", "Deadsmile Games"), ("developer", "Deadsmile Games"),
-        ("version", "1.0.0"), ("accessType", "free"), ("inLibrary", true), ("owned", true), ("downloadAvailable", true),
+        ("version", "1.0.0"), ("status", "in_development"), ("releaseDate", "2099-12-18"),
+        ("preorderEnabled", true), ("preorderStartsAt", "2026-12-01T00:00:00Z"),
+        ("preorderEndsAt", "2099-12-18T23:59:59Z"), ("accessType", "free"), ("isFree", true),
+        ("inLibrary", true), ("owned", true), ("downloadAvailable", true),
         ("microsoftStore", J.Obj(("publisher", "Deadsmile Games"), ("ratings", new[] {
             J.Obj(("system", "DJCTQ"), ("label", "Livre"), ("description", "Livre para todas as idades")) }))));
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -40,6 +43,8 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         else if (path.EndsWith("/auth/me"))
         { if (authenticated) data = J.Obj(("id", "ci-layout"), ("username", "Conta de teste")); else status = 401; }
         else if (path.EndsWith("/integrations/itch")) data = J.Obj(("configured", true), ("connected", false));
+        else if (path.Contains("/preorders/") && path.EndsWith("/status"))
+            data = J.Obj(("preorderStatus", null), ("hasPreorderRecord", false));
         else if (path.EndsWith("/library/catalog") || path.EndsWith("/games"))
         {
             var items = new JsonArray();
@@ -249,6 +254,24 @@ public sealed partial class MainWindow
             SearchBox.Text = ""; SearchBox.IsSuggestionListOpen = false;
             await LoadDetail(Catalog[0]); await Task.Delay(300);
             Check(DetailPanel.Visibility == Visibility.Visible && AppTitleBar.IsBackButtonEnabled, "Game details enable native back navigation");
+            bool FindPreRegister(DependencyObject node)
+            {
+                if (node is Button button && button.Content is string content &&
+                    content == Locale.T("Pre-register") && button.IsTabStop &&
+                    AutomationProperties.GetName(button) == Locale.T("Pre-register")) return true;
+                for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                    if (FindPreRegister(VisualTreeHelper.GetChild(node, i))) return true;
+                return false;
+            }
+            bool FindCountdown(DependencyObject node)
+            {
+                if (node is TextBlock block && block.Text.Contains(Locale.T("days"), StringComparison.OrdinalIgnoreCase)) return true;
+                for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                    if (FindCountdown(VisualTreeHelper.GetChild(node, i))) return true;
+                return false;
+            }
+            Check(FindPreRegister(DetailContent), "Pre-registration action is keyboard accessible and has a descriptive automation name");
+            Check(FindCountdown(DetailContent), "Upcoming game details render a localized release countdown");
             var emptyMainColumn = new StackPanel();
             var populatedInformationColumn = new StackPanel();
             populatedInformationColumn.Children.Add(new TextBlock { Text = "Light fixture metadata" });

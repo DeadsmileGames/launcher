@@ -94,7 +94,7 @@
    </NavigationView.PaneFooter>
    <Grid x:Name="PageLayout" Background="{ThemeResource BaseBrush}" Padding="24,16,24,24" RowSpacing="16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <InfoBar x:Name="Notice" IsClosable="True"/>
+    <InfoBar x:Name="Notice" IsClosable="True" AutomationProperties.LiveSetting="Polite"/>
     <Grid x:Name="PageToolbar" Grid.Row="1" ColumnSpacing="16">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <TextBlock x:Name="PageHeading" Text="Explore" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>

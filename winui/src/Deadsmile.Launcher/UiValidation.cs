@@ -43,6 +43,8 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         else if (path.EndsWith("/auth/me"))
         { if (authenticated) data = J.Obj(("id", "ci-layout"), ("username", "Conta de teste")); else status = 401; }
         else if (path.EndsWith("/integrations/itch")) data = J.Obj(("configured", true), ("connected", false));
+        else if (path.Contains("/preorders/") && path.EndsWith("/status"))
+            data = J.Obj(("preorderStatus", null), ("hasPreorderRecord", false));
         else if (path.EndsWith("/library/catalog") || path.EndsWith("/games"))
         {
             var items = new JsonArray();

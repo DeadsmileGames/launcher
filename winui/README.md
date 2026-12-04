@@ -35,7 +35,7 @@ A versão do projeto desta revisão é `1.0.5`; o pacote MSIX correspondente usa
 ## Recursos desta revisão
 
 - Jogos anunciados ou em desenvolvimento exibem o estado e a data de lançamento; a página de detalhes mostra uma contagem regressiva quando há uma data definida.
-- O pré-cadastro gratuito só aparece durante a janela configurada na API. O launcher exige conta autenticada, envia o pedido ao endpoint oficial e informa que a confirmação será enviada ao e-mail da conta.
+- O pré-cadastro gratuito só aparece durante a janela configurada na API. O launcher exige conta autenticada, envia o pedido ao endpoint oficial e informa que a confirmação será enviada ao e-mail da conta. Estados pendentes e confirmados são restaurados pela API ao reiniciar o launcher.
 - O perfil permite atualizar nome, usuário, biografia, site e localização; o avatar permanece somente para exibição, conforme a regra de privacidade do launcher.
 - A verificação de versões consulta apenas Releases estáveis do repositório oficial. Quando encontra uma versão superior, abre as notas oficiais; a instalação continua sendo feita pela mesma origem usada para instalar o launcher.
 

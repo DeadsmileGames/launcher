@@ -162,6 +162,14 @@ Async("Authenticated launcher catalog restores pending pre-registration state", 
             return Reply(200, """{"data":{"preorderStatus":"pending","hasPreorderRecord":true}}""");
         throw new Exception("Unexpected request: " + path);
     }));
+    var preview = await api.Get("/games?page=1&limit=48");
+    if (preview.At("items") is not JsonArray previewItems || previewItems.Count != 1)
+        throw new Exception("Catalog envelope is invalid: " + preview?.ToJsonString());
+    var previewGame = previewItems[0];
+    if (!Guid.TryParse(previewGame.S("id"), out _) || previewGame.S("title").Length == 0 ||
+        !System.Text.RegularExpressions.Regex.IsMatch(previewGame.S("slug"), "^[a-z0-9-]{1,120}$"))
+        throw new Exception("Catalog item is invalid: " + previewGame?.ToJsonString());
+
     Game[] games;
     try
     {

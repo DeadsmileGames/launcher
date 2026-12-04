@@ -117,6 +117,7 @@ public sealed class Game(JsonNode data)
     }
     public bool DownloadAvailable => IsReleased && Data.B("downloadAvailable");
     public bool PreorderRegistered => Data.B("preorderRegistered");
+    public string PreorderStatus => Data.S("preorderStatus");
     public bool PreorderLocked => Data.B("preorderLocked");
     public bool PreorderEnabled => Data.B("preorderEnabled");
     public bool IsFree => Data.B("isFree") || Data.S("accessType").Equals("free", StringComparison.OrdinalIgnoreCase);
@@ -150,7 +151,7 @@ public sealed class Game(JsonNode data)
     public Game Merge(Game detail)
     {
         var data = (JsonObject)detail.Data.DeepClone();
-        foreach (var key in new[] { "owned", "inLibrary", "accessType", "preorderRegistered", "preorderLocked", "preorderRegisteredAt", "preorderEndsAt" })
+        foreach (var key in new[] { "owned", "inLibrary", "accessType", "preorderRegistered", "preorderStatus", "preorderLocked", "preorderRegisteredAt", "preorderEndsAt" })
             if (Data.At(key) is { } v) data[key] = v.DeepClone();
         return new Game(data);
     }

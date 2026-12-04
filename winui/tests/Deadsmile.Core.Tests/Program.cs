@@ -147,6 +147,27 @@ Add("Version comparison is numeric", () =>
     Check(Versions.Compare("1.10", "1.9") > 0); Check(Versions.Compare("2.0", "2.0.0") == 0);
     Check(Versions.FromFilename("abby-v1.2.3.zip") == "1.2.3");
 });
+Async("Authenticated launcher catalog restores pending pre-registration state", async () =>
+{
+    var calls = new List<string>();
+    using var api = new ApiClient(new Localization(), testHandler: new FakeHttp(request =>
+    {
+        var path = request.RequestUri!.AbsolutePath;
+        calls.Add(path);
+        if (path.EndsWith("/games", StringComparison.Ordinal))
+            return Reply(200, """{"data":{"items":[{"id":"c24ddf96-8bea-46f5-9707-d6997d996c2b","slug":"demo-preorder","title":"Demo","status":"in_development","releaseDate":"2099-12-18","accessType":"free","isFree":true,"preorderEnabled":true,"preorderStartsAt":"2026-12-01T00:00:00Z","preorderEndsAt":"2099-12-18T23:59:59Z"}],"pagination":{"totalPages":1}}""");
+        if (path.EndsWith("/library/catalog", StringComparison.Ordinal))
+            return Reply(200, """{"data":{"items":[]}}""");
+        if (path.EndsWith("/preorders/demo-preorder/status", StringComparison.Ordinal))
+            return Reply(200, """{"data":{"preorderStatus":"pending","hasPreorderRecord":true}}""");
+        throw new Exception("Unexpected request: " + path);
+    }));
+    var games = await PublicCatalog.Load(api, authenticated: true);
+    Check(games.Length == 1);
+    Check(games[0].PreorderRegistered && games[0].PreorderStatus == "pending");
+    Check(calls.Contains("/api/preorders/demo-preorder/status"));
+});
+
 Add("GitHub launcher releases are validated and stable", () =>
 {
     var json = """{"tag_name":"v1.0.5-winui","name":"Deadsmile Games Launcher v1.0.5","html_url":"https://github.com/DeadsmileGames/launcher/releases/tag/v1.0.5-winui","draft":false,"prerelease":false}""";

@@ -349,7 +349,10 @@
     "View release notes": "View release notes",
     "Open the official GitHub release notes.": "Open the official GitHub release notes.",
     "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "Version {0} is available in a new release. Update using the same source you used to install the launcher.",
-    "Update check unavailable.": "Update check unavailable."
+    "Update check unavailable.": "Update check unavailable.",
+    "Awaiting email confirmation": "Awaiting email confirmation",
+    "Open your account inbox and confirm the pre-registration email.": "Open your account inbox and confirm the pre-registration email.",
+    "This account is already registered for this game.": "This account is already registered for this game."
   },
   "pt-BR": {
     "Achievement unlocked": "Conquista desbloqueada",
@@ -701,7 +704,10 @@
     "View release notes": "Ver notas da versão",
     "Open the official GitHub release notes.": "Abrir as notas oficiais da versão no GitHub.",
     "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "A versão {0} está disponível em uma nova release. Atualize pela mesma fonte usada para instalar o launcher.",
-    "Update check unavailable.": "Não foi possível verificar atualizações."
+    "Update check unavailable.": "Não foi possível verificar atualizações.",
+    "Awaiting email confirmation": "Aguardando confirmação por e-mail",
+    "Open your account inbox and confirm the pre-registration email.": "Acesse a caixa de entrada da sua conta e confirme o e-mail do pré-cadastro.",
+    "This account is already registered for this game.": "Esta conta já está inscrita neste jogo."
   },
   "es": {
     "Achievement unlocked": "Logro desbloqueado",
@@ -1053,6 +1059,9 @@
     "View release notes": "Ver notas de la versión",
     "Open the official GitHub release notes.": "Abrir las notas oficiales de la versión en GitHub.",
     "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "La versión {0} está disponible en una nueva versión. Actualiza desde la misma fuente utilizada para instalar el launcher.",
-    "Update check unavailable.": "No se pudieron comprobar las actualizaciones."
+    "Update check unavailable.": "No se pudieron comprobar las actualizaciones.",
+    "Awaiting email confirmation": "Pendiente de confirmación por correo",
+    "Open your account inbox and confirm the pre-registration email.": "Abre la bandeja de entrada de tu cuenta y confirma el correo de preinscripción.",
+    "This account is already registered for this game.": "Esta cuenta ya está registrada para este juego."
   }
 }

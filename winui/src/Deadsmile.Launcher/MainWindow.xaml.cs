@@ -820,7 +820,11 @@ public sealed partial class MainWindow : Window
                 email = User.S("email").Trim(),
                 locale = Locale.Language
             });
-            if (game.Data is JsonObject data) data["preorderRegistered"] = true;
+            if (game.Data is JsonObject data)
+            {
+                data["preorderRegistered"] = true;
+                data["preorderStatus"] = "pending";
+            }
             selected = game;
             RenderDetail(game);
             Notify(Locale.T("A confirmation email has been sent. Open your inbox to finish pre-registration."), InfoBarSeverity.Success);
@@ -979,8 +983,15 @@ public sealed partial class MainWindow : Window
         {
             if (game.PreorderRegistered)
             {
-                var registered = Action("Already registered", () => Task.CompletedTask);
+                var pendingConfirmation = game.PreorderStatus == "pending";
+                var registered = Action(
+                    pendingConfirmation ? "Awaiting email confirmation" : "Already registered",
+                    () => Task.CompletedTask);
                 registered.IsEnabled = false;
+                AutomationProperties.SetHelpText(registered, Locale.T(
+                    pendingConfirmation
+                        ? "Open your account inbox and confirm the pre-registration email."
+                        : "This account is already registered for this game."));
                 buttons.Add(registered);
             }
             else if (game.PreorderWindowOpen)

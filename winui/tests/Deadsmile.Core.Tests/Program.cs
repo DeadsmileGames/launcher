@@ -147,6 +147,15 @@ Add("Version comparison is numeric", () =>
     Check(Versions.Compare("1.10", "1.9") > 0); Check(Versions.Compare("2.0", "2.0.0") == 0);
     Check(Versions.FromFilename("abby-v1.2.3.zip") == "1.2.3");
 });
+Add("GitHub launcher releases are validated and stable", () =>
+{
+    var json = """{"tag_name":"v1.0.5-winui","name":"Deadsmile Games Launcher v1.0.5","html_url":"https://github.com/DeadsmileGames/launcher/releases/tag/v1.0.5-winui","draft":false,"prerelease":false}""";
+    var release = LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json));
+    Check(release.Version == "1.0.5" && Versions.Compare(release.Version, "1.0.4") > 0);
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("DeadsmileGames/launcher", "attacker/launcher"))));
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("\"prerelease\":false", "\"prerelease\":true"))));
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("\"draft\":false", "\"draft\":true"))));
+});
 Async("ZIP extraction writes exact decompressed bytes", async () =>
 {
     var zip = Path.Combine(root, Guid.NewGuid() + ".zip");

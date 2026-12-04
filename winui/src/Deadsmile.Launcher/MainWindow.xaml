@@ -94,7 +94,7 @@
    </NavigationView.PaneFooter>
    <Grid x:Name="PageLayout" Background="{ThemeResource BaseBrush}" Padding="24,16,24,24" RowSpacing="16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <InfoBar x:Name="Notice" IsClosable="True"/>
+    <InfoBar x:Name="Notice" IsClosable="True" AutomationProperties.LiveSetting="Polite"/>
     <Grid x:Name="PageToolbar" Grid.Row="1" ColumnSpacing="16">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <TextBlock x:Name="PageHeading" Text="Explore" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
@@ -386,6 +386,7 @@
           <TextBox x:Name="ProfileBio" Tag="Bio" Header="Bio" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"/>
           <TextBox x:Name="ProfileWebsite" Tag="Website URL" Header="Website URL" MaxLength="2000"/>
           <TextBox x:Name="ProfileLocation" Tag="Location" Header="Location" MaxLength="120"/>
+          <TextBox x:Name="ProfileAvatarUrl" Tag="Profile image URL (optional)" Header="Profile image URL (optional)" MaxLength="2000"/>
 
           <Button x:Name="SaveProfileButton" Tag="Save profile" Content="Save profile" Click="SaveProfileClick" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Left"/>
          </StackPanel>

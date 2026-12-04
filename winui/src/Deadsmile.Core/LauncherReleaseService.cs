@@ -43,6 +43,10 @@ public sealed class LauncherReleaseService
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) ||
+            (root.TryGetProperty("prerelease", out var prerelease) && prerelease.ValueKind == JsonValueKind.True))
+            throw new LauncherException("INVALID_RESPONSE");
         var tag = root.TryGetProperty("tag_name", out var tagValue) ? tagValue.GetString() ?? "" : "";
         var match = Regex.Match(tag, @"(?<!\d)(\d+\.\d+(?:\.\d+){0,2})(?!\d)");
         var url = root.TryGetProperty("html_url", out var urlValue) ? urlValue.GetString() ?? "" : "";

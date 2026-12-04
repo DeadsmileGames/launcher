@@ -34,7 +34,7 @@ public static class PublicCatalog
             {
                 data["owned"] = false;
                 data["inLibrary"] = false;
-                foreach (var key in new[] { "owned", "inLibrary", "accessType", "version" })
+                foreach (var key in new[] { "owned", "inLibrary", "accessType", "version", "preorderRegistered", "preorderLocked", "preorderRegisteredAt", "preorderEndsAt" })
                     if (entry.At(key) is { } value) data[key] = value.DeepClone();
             }
             else
@@ -42,6 +42,20 @@ public static class PublicCatalog
 
                 data["owned"] = false;
                 data["inLibrary"] = false;
+            }
+
+            if (authenticated && game.PreorderEnabled && game.IsFree)
+            {
+                await gate.WaitAsync(ct);
+                try
+                {
+                    var registration = await api.Get("/preorders/" + Urls.Slug(game.Slug) + "/status", ct);
+                    var status = registration.S("preorderStatus");
+                    data["preorderStatus"] = status;
+                    data["preorderRegistered"] = status is "pending" or "confirmed";
+                }
+                catch (LauncherException ex) when (ex.Code is "PREORDER_NOT_FOUND" or "GAME_NOT_FOUND") { }
+                finally { gate.Release(); }
             }
 
             if (game.Data.At("microsoftStoreBadge") is not null)

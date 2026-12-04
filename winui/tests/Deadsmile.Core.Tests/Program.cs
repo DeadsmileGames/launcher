@@ -147,6 +147,103 @@ Add("Version comparison is numeric", () =>
     Check(Versions.Compare("1.10", "1.9") > 0); Check(Versions.Compare("2.0", "2.0.0") == 0);
     Check(Versions.FromFilename("abby-v1.2.3.zip") == "1.2.3");
 });
+Async("Authenticated launcher catalog restores pending pre-registration state", async () =>
+{
+    var calls = new List<string>();
+    using var api = new ApiClient(new Localization(), testHandler: new FakeHttp(request =>
+    {
+        var path = request.RequestUri!.AbsolutePath;
+        calls.Add(path);
+        if (path.EndsWith("/games", StringComparison.Ordinal))
+        {
+            var item = J.Obj(
+                ("id", id),
+                ("slug", "demo-preorder"),
+                ("title", "Demo"),
+                ("status", "in_development"),
+                ("releaseDate", "2099-12-18"),
+                ("accessType", "free"),
+                ("isFree", true),
+                ("preorderEnabled", true),
+                ("preorderStartsAt", "2026-12-01T00:00:00Z"),
+                ("preorderEndsAt", "2099-12-18T23:59:59Z"));
+            var items = new JsonArray();
+            items.Add(item);
+            var data = new JsonObject
+            {
+                ["items"] = items,
+                ["pagination"] = J.Obj(("totalPages", 1))
+            };
+            return Reply(200, new JsonObject { ["data"] = data }.ToJsonString());
+        }
+        if (path.EndsWith("/library/catalog", StringComparison.Ordinal))
+            return Reply(200, new JsonObject { ["data"] = new JsonObject { ["items"] = new JsonArray() } }.ToJsonString());
+        if (path.EndsWith("/preorders/demo-preorder/status", StringComparison.Ordinal))
+            return Reply(200, new JsonObject
+            {
+                ["data"] = J.Obj(("preorderStatus", "pending"), ("hasPreorderRecord", true))
+            }.ToJsonString());
+        throw new Exception("Unexpected request: " + path);
+    }));
+    JsonNode? preview;
+    try
+    {
+        preview = await api.Get("/games?page=1&limit=48");
+    }
+    catch (Exception ex)
+    {
+        throw new Exception(ex.Message + " | preview route: " + string.Join(", ", calls), ex);
+    }
+    if (preview.At("items") is not JsonArray previewItems || previewItems.Count != 1)
+        throw new Exception("Catalog envelope is invalid: " + preview?.ToJsonString());
+    var previewGame = previewItems[0];
+    if (!Guid.TryParse(previewGame.S("id"), out _) || previewGame.S("title").Length == 0 ||
+        !System.Text.RegularExpressions.Regex.IsMatch(previewGame.S("slug"), "^[a-z0-9-]{1,120}$"))
+        throw new Exception("Catalog item is invalid: " + previewGame?.ToJsonString());
+
+    Game[] games;
+    try
+    {
+        games = await PublicCatalog.Load(api, authenticated: true);
+    }
+    catch (Exception ex)
+    {
+        throw new Exception(ex.Message + " | requests: " + string.Join(", ", calls), ex);
+    }
+    Check(games.Length == 1);
+    Check(games[0].PreorderRegistered && games[0].PreorderStatus == "pending");
+    Check(calls.Contains("/api/preorders/demo-preorder/status"));
+});
+
+Add("Free pre-registration errors have translations in every supported language", () =>
+{
+    var locale = new Localization();
+    var codes = new[]
+    {
+        "PREORDER_NOT_FOUND", "PREORDER_NOT_OPEN", "PREORDER_INVALID_FORM",
+        "PREORDER_AGE_RESTRICTED", "PREORDER_ALREADY_REGISTERED",
+        "PREORDER_AWAITING_CONFIRMATION", "PREORDER_EMAIL_IN_USE",
+        "PREORDER_DAILY_LIMIT", "PREORDER_CONFIRMATION_INVALID",
+        "PREORDER_NOT_ENDED", "PREORDER_REWARD_NOT_FOUND"
+    };
+    foreach (var language in new[] { "en", "pt-BR", "es" })
+    {
+        locale.Language = language;
+        var fallback = locale.T("Something went wrong. Try again later.");
+        foreach (var code in codes)
+            Check(!string.IsNullOrWhiteSpace(locale.Error(code)) && locale.Error(code) != fallback);
+    }
+});
+
+Add("GitHub launcher releases are validated and stable", () =>
+{
+    var json = """{"tag_name":"v1.0.5-winui","name":"Deadsmile Games Launcher v1.0.5","html_url":"https://github.com/DeadsmileGames/launcher/releases/tag/v1.0.5-winui","draft":false,"prerelease":false}""";
+    var release = LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json));
+    Check(release.Version == "1.0.5" && Versions.Compare(release.Version, "1.0.4") > 0);
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("DeadsmileGames/launcher", "attacker/launcher"))));
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("\"prerelease\":false", "\"prerelease\":true"))));
+    Reject(() => LauncherReleaseService.ParseLatest(Encoding.UTF8.GetBytes(json.Replace("\"draft\":false", "\"draft\":true"))));
+});
 Async("ZIP extraction writes exact decompressed bytes", async () =>
 {
     var zip = Path.Combine(root, Guid.NewGuid() + ".zip");

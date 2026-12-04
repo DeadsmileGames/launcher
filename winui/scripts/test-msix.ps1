@@ -75,16 +75,24 @@ try {
  Write-Host "PASS MSIX launches native WinUI window: $($launchedProcess.MainWindowTitle)"
 
  Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "shell:AppsFolder\$aumid" | Out-Null
- Start-Sleep -Seconds 2
- $launchedProcess.Refresh()
- if ($launchedProcess.HasExited -or $launchedProcess.MainWindowHandle -eq 0 -or
-     $launchedProcess.MainWindowTitle -notmatch 'Deadsmile') {
-  throw 'A second Start-menu activation failed to reach the already-running launcher window.'
- }
- $activeLaunchers = @(Get-Process -Name 'Deadsmile.Launcher' -ErrorAction SilentlyContinue |
-  Where-Object { try { !$_.HasExited -and $_.StartTime -ge $startedAt.AddSeconds(-2) } catch { $false } })
- if ($activeLaunchers.Count -ne 1) {
-  throw "Expected one active launcher process after second activation, found $($activeLaunchers.Count)."
+ $activationDeadline = (Get-Date).AddSeconds(15)
+ $activeLaunchers = @()
+ do {
+  Start-Sleep -Milliseconds 250
+  $launchedProcess.Refresh()
+  if ($launchedProcess.HasExited -or $launchedProcess.MainWindowHandle -eq 0 -or
+      $launchedProcess.MainWindowTitle -notmatch 'Deadsmile') {
+   throw 'A second Start-menu activation failed to keep the original launcher window alive.'
+  }
+  $activeLaunchers = @(Get-Process -Name 'Deadsmile.Launcher' -ErrorAction SilentlyContinue |
+   Where-Object { try { !$_.HasExited -and $_.StartTime -ge $startedAt.AddSeconds(-2) } catch { $false } })
+ } until ($activeLaunchers.Count -le 1 -or (Get-Date) -gt $activationDeadline)
+ if ($activeLaunchers.Count -ne 1 -or $activeLaunchers[0].Id -ne $launchedProcess.Id) {
+  $processDetails = ($activeLaunchers | ForEach-Object {
+   try { "pid=$($_.Id); start=$($_.StartTime.ToString('o')); title=$($_.MainWindowTitle)" }
+   catch { "pid=$($_.Id); details=unavailable" }
+  }) -join ' | '
+  throw "Expected the original launcher process to remain as the only instance after activation redirection; found $($activeLaunchers.Count). $processDetails"
  }
  Write-Host "PASS second Start-menu activation reaches the running launcher instance"
  Stop-Process -Id $launchedProcess.Id -Force -ErrorAction SilentlyContinue

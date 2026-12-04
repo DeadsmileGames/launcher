@@ -39,6 +39,9 @@ public sealed partial class MainWindow : Window
     private readonly DispatcherQueueTimer downloadTimer;
     private readonly DispatcherQueueTimer heroTimer;
     private readonly DispatcherQueueTimer appToastTimer;
+    private DispatcherQueueTimer? releaseCountdownTimer;
+    private TextBlock? releaseCountdownLabel;
+    private Game? releaseCountdownGame;
     private Game? selected;
     private Game? featuredGame;
     private readonly Game?[] featuredGames = new Game?[3];
@@ -46,6 +49,7 @@ public sealed partial class MainWindow : Window
     private readonly List<LauncherNotification> localNotifications = [];
     private int homeSlideIndex;
     private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation;
+    private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
     private bool ready, refreshing, refreshAgain, twoFactor, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
@@ -140,7 +144,7 @@ public sealed partial class MainWindow : Window
         {
             LauncherLog.Info("Lifecycle", "main window closed; disposing launcher services");
             live.Dispose(); achievements.Stop(); downloads.Dispose(); notifications?.Dispose(); bannerPlayer?.Dispose(); homeBannerPlayer?.Dispose();
-            downloadTimer.Stop(); heroTimer.Stop(); appToastTimer.Stop(); systemUi.ColorValuesChanged -= SystemColorsChanged; Api.Dispose();
+            downloadTimer.Stop(); heroTimer.Stop(); appToastTimer.Stop(); releaseCountdownTimer?.Stop(); systemUi.ColorValuesChanged -= SystemColorsChanged; Api.Dispose();
         };
         VersionLabel.Text = "Deadsmile Games Launcher " + BuildInfo.Version;
         Root.SizeChanged += (_, _) => AdjustLayout();
@@ -178,6 +182,8 @@ public sealed partial class MainWindow : Window
     private void Notify(string text, InfoBarSeverity severity = InfoBarSeverity.Warning)
     {
         LauncherLog.Info("UI", $"InfoBar shown; severity={severity}");
+        Notice.Title = "";
+        Notice.ActionButton = null;
         Notice.Message = text; Notice.Severity = severity; Notice.IsOpen = true;
     }
     private void ShowInAppToast(string title, string message)
@@ -191,7 +197,13 @@ public sealed partial class MainWindow : Window
     private async Task Boot()
     {
         LauncherLog.Info("Startup", "launcher shell loaded; boot sequence started");
-        try { await StartBoot(); }
+        try
+        {
+            await StartBoot();
+#if !UI_VALIDATION
+            _ = CheckLauncherUpdatesAsync();
+#endif
+        }
         catch (Exception ex) { LauncherLog.Error("Startup", "boot sequence failed", ex); throw; }
     }
     private void ShowLogin() => UI(async () => { await OpenSignIn(); });
@@ -646,6 +658,42 @@ public sealed partial class MainWindow : Window
         {
             card.Background = CenteredArtwork(game.Poster);
             card.ContextFlyout = BuildGameContextFlyout(game);
+            var upcoming = !game.IsReleased && game.Data.S("status") is "announced" or "in_development";
+            var parent = VisualTreeHelper.GetParent(card) as StackPanel;
+            if (parent is not null)
+            {
+                var oldDate = parent.Children.OfType<TextBlock>().FirstOrDefault(child => Equals(child.Tag, "ReleaseDateLabel"));
+                if (oldDate is not null) parent.Children.Remove(oldDate);
+            }
+            if (upcoming)
+            {
+                var badge = new Border
+                {
+                    Background = new SolidColorBrush(Windows.UI.Color.FromArgb(232, 32, 32, 32)),
+                    CornerRadius = new CornerRadius(5),
+                    Padding = new Thickness(10, 6, 10, 6),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(10),
+                    Child = Text(Locale.T("Coming soon"), 12, true)
+                };
+                AutomationProperties.SetName(badge, Locale.T("Coming soon"));
+                card.Child = new Grid { Children = { badge } };
+                AutomationProperties.SetName(card, game.Title + " · " + Locale.T("Coming soon"));
+                var release = FormatDate(game.Data.S("releaseDate"));
+                if (release.Length > 0 && parent is not null)
+                {
+                    var dateLabel = new TextBlock
+                    {
+                        Text = Locale.T("Release date") + ": " + release,
+                        Tag = "ReleaseDateLabel",
+                        Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                        TextWrapping = TextWrapping.Wrap
+                    };
+                    AutomationProperties.SetName(dateLabel, Locale.T("Release date") + ": " + release);
+                    parent.Children.Add(dateLabel);
+                }
+            }
         }
     }
     private static ImageBrush CenteredArtwork(string value)
@@ -718,8 +766,146 @@ public sealed partial class MainWindow : Window
     private static Windows.UI.Color HeroAccent(Game game) =>
         Windows.UI.Color.FromArgb(255, 74, 49, 40);
 
+    private async Task StartPreRegistration(Game game)
+    {
+        if (!await RequireAccount() || User is null) return;
+        if (!game.PreorderWindowOpen)
+        {
+            Notify(Locale.T("The pre-registration window is closed."), InfoBarSeverity.Informational);
+            return;
+        }
+
+        var names = User.S("fullName").Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+        var firstName = new TextBox { Header = Locale.T("First name"), MaxLength = 100, Text = names.FirstOrDefault() ?? "" };
+        var lastName = new TextBox { Header = Locale.T("Last name"), MaxLength = 100, Text = names.Length > 1 ? names[1] : "" };
+        var age = new TextBox { Header = Locale.T("Age"), MaxLength = 3, PlaceholderText = "18" };
+        var note = new TextBlock
+        {
+            Text = Locale.T("Your account email will receive a confirmation message.") + " " + User.S("email"),
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["BodyTextBlockStyle"]
+        };
+        var content = new StackPanel { Spacing = 12, MinWidth = 320 };
+        content.Children.Add(firstName);
+        content.Children.Add(lastName);
+        content.Children.Add(age);
+        content.Children.Add(note);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            RequestedTheme = Root.RequestedTheme,
+            Title = Locale.T("Pre-register") + " · " + game.Title,
+            Content = content,
+            PrimaryButtonText = Locale.T("Pre-register"),
+            CloseButtonText = Locale.T("Cancel"),
+            DefaultButton = ContentDialogButton.Primary
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        if (string.IsNullOrWhiteSpace(firstName.Text) || string.IsNullOrWhiteSpace(lastName.Text) ||
+            !int.TryParse(age.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var ageValue) ||
+            ageValue is < 1 or > 120)
+        {
+            Notify(Locale.T("Enter your first name, last name and age."));
+            return;
+        }
+
+        try
+        {
+            await Api.Post("/preorders/" + Urls.Slug(game.Slug), new
+            {
+                firstName = firstName.Text.Trim(),
+                lastName = lastName.Text.Trim(),
+                age = ageValue,
+                email = User.S("email").Trim(),
+                locale = Locale.Language
+            });
+            if (game.Data is JsonObject data)
+            {
+                data["preorderRegistered"] = true;
+                data["preorderStatus"] = "pending";
+            }
+            selected = game;
+            RenderDetail(game);
+            Notify(Locale.T("A confirmation email has been sent. Open your inbox to finish pre-registration."), InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            Notify(Locale.Error(ex));
+        }
+    }
+
+    private void AddReleaseCountdown(Game game, StackPanel contents)
+    {
+        if (game.IsReleased || string.IsNullOrWhiteSpace(game.Data.S("releaseDate"))) return;
+        releaseCountdownGame = game;
+        releaseCountdownLabel = Text("", 18, true);
+        AutomationProperties.SetName(releaseCountdownLabel, Locale.T("Release countdown"));
+        var group = new StackPanel { Spacing = 7 };
+        group.Children.Add(Text(Locale.T("Release countdown"), 12, true));
+        group.Children.Add(releaseCountdownLabel);
+        var panel = new Border
+        {
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(218, 32, 32, 32)),
+            BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(90, 255, 255, 255)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(16, 12, 16, 12),
+            MaxWidth = 420,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = group
+        };
+        AutomationProperties.SetName(panel, Locale.T("Release countdown"));
+        contents.Children.Add(panel);
+        UpdateReleaseCountdown();
+        if (releaseCountdownTimer is null)
+        {
+            releaseCountdownTimer = DispatcherQueue.CreateTimer();
+            releaseCountdownTimer.Interval = TimeSpan.FromMinutes(1);
+            releaseCountdownTimer.Tick += (_, _) => UpdateReleaseCountdown();
+        }
+        releaseCountdownTimer.Start();
+    }
+
+    private void UpdateReleaseCountdown()
+    {
+        if (releaseCountdownGame is not { } game || releaseCountdownLabel is null) return;
+        var release = ReleaseSchedule.GetReleaseInstant(game.Data.S("releaseDate", "release_date"));
+        if (release is null)
+        {
+            releaseCountdownLabel.Text = Locale.T("To be announced");
+            return;
+        }
+
+        var remaining = release.Value - DateTimeOffset.UtcNow;
+        if (remaining <= TimeSpan.Zero)
+        {
+            releaseCountdownLabel.Text = Locale.T("Release date needs an update");
+            return;
+        }
+        if (remaining.TotalDays >= 1)
+        {
+            var days = (int)Math.Ceiling(remaining.TotalDays);
+            releaseCountdownLabel.Text = Locale.T("Releases in") + " " + days + " " +
+                Locale.T(days == 1 ? "day" : "days");
+        }
+        else if (remaining.TotalHours >= 1)
+        {
+            var hours = (int)Math.Ceiling(remaining.TotalHours);
+            releaseCountdownLabel.Text = Locale.T("Releases in") + " " + hours + " " + Locale.T("hours");
+        }
+        else
+        {
+            var minutes = Math.Max(1, (int)Math.Ceiling(remaining.TotalMinutes));
+            releaseCountdownLabel.Text = Locale.T("Releases in") + " " + minutes + " " + Locale.T("minutes");
+        }
+    }
+
     private void RenderDetail(Game game)
     {
+        releaseCountdownTimer?.Stop();
+        releaseCountdownLabel = null;
+        releaseCountdownGame = null;
         DetailContent.Children.Clear(); heroImages = game.HeroImages; heroIndex = 0;
         var hero = new Grid { Height = 360, MaxHeight = 360, CornerRadius = new CornerRadius(8) };
         var hasStoreScreenshots = game.Store.At("screenshots").Items().Any();
@@ -771,6 +957,7 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(heading, hasProductIcon ? 1 : 0); identity.Children.Add(heading); contents.Children.Add(identity);
         if (game.Description.Length > 0)
         { var summary = Text(game.Description); summary.MaxLines = 2; summary.TextTrimming = TextTrimming.CharacterEllipsis; contents.Children.Add(summary); }
+        AddReleaseCountdown(game, contents);
         var buttons = new List<Button>(); var options = new MenuFlyout();
         var busy = Games.Busy(game.Id) || downloads.Busy(game.Id) || commandBusy;
         if (installs.Installed.ContainsKey(game.Id) && game.CanLaunch)
@@ -792,6 +979,29 @@ public sealed partial class MainWindow : Window
         }
         else if (game.DownloadAvailable && (game.CanLaunch || game.Data.S("accessType") == "free" || User is null))
         { var install = Action("Install", () => Download(game), true); install.IsEnabled = !busy; buttons.Add(install); }
+        if (!game.IsReleased && game.PreorderEnabled && game.IsFree)
+        {
+            if (game.PreorderRegistered)
+            {
+                var pendingConfirmation = game.PreorderStatus == "pending";
+                var registered = Action(
+                    pendingConfirmation ? "Awaiting email confirmation" : "Already registered",
+                    () => Task.CompletedTask);
+                registered.IsEnabled = false;
+                AutomationProperties.SetHelpText(registered, Locale.T(
+                    pendingConfirmation
+                        ? "Open your account inbox and confirm the pre-registration email."
+                        : "This account is already registered for this game."));
+                buttons.Add(registered);
+            }
+            else if (game.PreorderWindowOpen)
+            {
+                var preRegister = Action("Pre-register", () => StartPreRegistration(game), true);
+                AutomationProperties.SetName(preRegister, Locale.T("Pre-register"));
+                AutomationProperties.SetHelpText(preRegister, Locale.T("Your account email will receive a confirmation message."));
+                buttons.Add(preRegister);
+            }
+        }
         foreach (var offer in game.Data.At("offers").Items())
         {
             if (game.CanLaunch) break;
@@ -1233,11 +1443,53 @@ public sealed partial class MainWindow : Window
     }
     private void OpenGamesClick(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo("explorer.exe", "\"" + storage.Games + "\"") { UseShellExecute = true });
-    private void UpdateClick(object sender, RoutedEventArgs e)
+    private async void UpdateClick(object sender, RoutedEventArgs e)
     {
         if (AllBusy) return;
-        Notify(Locale.T("Install updates using the same source you used to install the launcher."),
-            InfoBarSeverity.Informational);
+        await CheckLauncherUpdatesAsync(manual: true);
+    }
+
+    private async Task CheckLauncherUpdatesAsync(bool manual = false)
+    {
+        if (launcherUpdateChecking) return;
+        launcherUpdateChecking = true;
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            using var service = new LauncherReleaseService(http);
+            var update = await service.GetUpdateAsync(BuildInfo.Version);
+            if (update is null)
+            {
+                if (manual) Notify(Locale.T("No launcher update is available."), InfoBarSeverity.Informational);
+                return;
+            }
+
+            var releaseButton = new Button { Content = Locale.T("View release notes") };
+            AutomationProperties.SetName(releaseButton, Locale.T("View release notes"));
+            AutomationProperties.SetHelpText(releaseButton, Locale.T("Open the official GitHub release notes."));
+            releaseButton.Click += async (_, _) => await Guard(() =>
+            {
+                DesktopIntegration.Open(update.Url);
+                return Task.CompletedTask;
+            });
+            Notice.Title = Locale.T("Launcher update available");
+            Notice.Message = string.Format(CultureInfo.CurrentCulture,
+                Locale.T("Version {0} is available in a new release. Update using the same source you used to install the launcher."),
+                update.Version);
+            Notice.Severity = InfoBarSeverity.Informational;
+            Notice.ActionButton = releaseButton;
+            Notice.IsOpen = true;
+            LauncherLog.Info("Updates", $"stable GitHub release {update.Version} is newer than installed version {BuildInfo.Version}");
+        }
+        catch (Exception ex)
+        {
+            LauncherLog.Error("Updates", "GitHub Releases check failed", ex);
+            if (manual) Notify(Locale.T("Update check unavailable."));
+        }
+        finally
+        {
+            launcherUpdateChecking = false;
+        }
     }
     private async Task ConfirmClose()
     {

@@ -34,7 +34,7 @@ public static class PublicCatalog
             {
                 data["owned"] = false;
                 data["inLibrary"] = false;
-                foreach (var key in new[] { "owned", "inLibrary", "accessType", "version" })
+                foreach (var key in new[] { "owned", "inLibrary", "accessType", "version", "preorderRegistered", "preorderLocked", "preorderRegisteredAt", "preorderEndsAt" })
                     if (entry.At(key) is { } value) data[key] = value.DeepClone();
             }
             else

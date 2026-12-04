@@ -116,6 +116,14 @@ public sealed class Game(JsonNode data)
         }
     }
     public bool DownloadAvailable => IsReleased && Data.B("downloadAvailable");
+    public bool PreorderRegistered => Data.B("preorderRegistered");
+    public bool PreorderLocked => Data.B("preorderLocked");
+    public bool PreorderEnabled => Data.B("preorderEnabled");
+    public bool IsFree => Data.B("isFree") || Data.S("accessType").Equals("free", StringComparison.OrdinalIgnoreCase);
+    public bool PreorderWindowOpen => PreorderEnabled && IsFree &&
+        DateTimeOffset.TryParse(Data.S("preorderStartsAt"), out var starts) &&
+        DateTimeOffset.TryParse(Data.S("preorderEndsAt"), out var ends) &&
+        DateTimeOffset.UtcNow >= starts.ToUniversalTime() && DateTimeOffset.UtcNow < ends.ToUniversalTime();
     public bool CloudEnabled => Data.B("cloudSavesEnabled");
     public string SaveTemplate => Data.S("savePathTemplate");
     public string Trailer => Urls.Https(Data.S("trailerUrl", "trailer_url", "backgroundVideo", "background_video"))?.AbsoluteUri ?? "";
@@ -142,7 +150,7 @@ public sealed class Game(JsonNode data)
     public Game Merge(Game detail)
     {
         var data = (JsonObject)detail.Data.DeepClone();
-        foreach (var key in new[] { "owned", "inLibrary", "accessType" })
+        foreach (var key in new[] { "owned", "inLibrary", "accessType", "preorderRegistered", "preorderLocked", "preorderRegisteredAt", "preorderEndsAt" })
             if (Data.At(key) is { } v) data[key] = v.DeepClone();
         return new Game(data);
     }

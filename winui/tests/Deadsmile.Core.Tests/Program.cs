@@ -155,14 +155,45 @@ Async("Authenticated launcher catalog restores pending pre-registration state", 
         var path = request.RequestUri!.AbsolutePath;
         calls.Add(path);
         if (path.EndsWith("/games", StringComparison.Ordinal))
-            return Reply(200, """{"data":{"items":[{"id":"c24ddf96-8bea-46f5-9707-d6997d996c2b","slug":"demo-preorder","title":"Demo","status":"in_development","releaseDate":"2099-12-18","accessType":"free","isFree":true,"preorderEnabled":true,"preorderStartsAt":"2026-12-01T00:00:00Z","preorderEndsAt":"2099-12-18T23:59:59Z"}],"pagination":{"totalPages":1}}""");
+        {
+            var item = J.Obj(
+                ("id", id),
+                ("slug", "demo-preorder"),
+                ("title", "Demo"),
+                ("status", "in_development"),
+                ("releaseDate", "2099-12-18"),
+                ("accessType", "free"),
+                ("isFree", true),
+                ("preorderEnabled", true),
+                ("preorderStartsAt", "2026-12-01T00:00:00Z"),
+                ("preorderEndsAt", "2099-12-18T23:59:59Z"));
+            var items = new JsonArray();
+            items.Add(item);
+            var data = new JsonObject
+            {
+                ["items"] = items,
+                ["pagination"] = J.Obj(("totalPages", 1))
+            };
+            return Reply(200, new JsonObject { ["data"] = data }.ToJsonString());
+        }
         if (path.EndsWith("/library/catalog", StringComparison.Ordinal))
-            return Reply(200, """{"data":{"items":[]}}""");
+            return Reply(200, new JsonObject { ["data"] = new JsonObject { ["items"] = new JsonArray() } }.ToJsonString());
         if (path.EndsWith("/preorders/demo-preorder/status", StringComparison.Ordinal))
-            return Reply(200, """{"data":{"preorderStatus":"pending","hasPreorderRecord":true}}""");
+            return Reply(200, new JsonObject
+            {
+                ["data"] = J.Obj(("preorderStatus", "pending"), ("hasPreorderRecord", true))
+            }.ToJsonString());
         throw new Exception("Unexpected request: " + path);
     }));
-    var preview = await api.Get("/games?page=1&limit=48");
+    JsonNode? preview;
+    try
+    {
+        preview = await api.Get("/games?page=1&limit=48");
+    }
+    catch (Exception ex)
+    {
+        throw new Exception(ex.Message + " | preview route: " + string.Join(", ", calls), ex);
+    }
     if (preview.At("items") is not JsonArray previewItems || previewItems.Count != 1)
         throw new Exception("Catalog envelope is invalid: " + preview?.ToJsonString());
     var previewGame = previewItems[0];

@@ -172,7 +172,18 @@
     "UPDATE_SIGNATURE_INVALID": "The update signature could not be verified.",
     "GAME_INSTALL_BACKUP_EXISTS": "An installation backup requires recovery before updating.",
     "UPDATE_CHECKSUM_MISSING": "The update is missing a verification hash.",
-    "PROFILE_IMAGE_TOO_LARGE": "The adjusted profile image is too large. Zoom out or choose another photo."
+    "PROFILE_IMAGE_TOO_LARGE": "The adjusted profile image is too large. Zoom out or choose another photo.",
+    "PREORDER_NOT_FOUND": "Free pre-registration is unavailable for this game.",
+    "PREORDER_NOT_OPEN": "Free pre-registration is not open right now.",
+    "PREORDER_INVALID_FORM": "Enter a first name, last name and valid age.",
+    "PREORDER_AGE_RESTRICTED": "You do not meet the minimum age for this game's pre-registration.",
+    "PREORDER_ALREADY_REGISTERED": "This account is already registered for this game.",
+    "PREORDER_AWAITING_CONFIRMATION": "A confirmation email is already pending. Check your inbox.",
+    "PREORDER_EMAIL_IN_USE": "This email is already registered for this game's pre-registration.",
+    "PREORDER_DAILY_LIMIT": "You have reached the daily pre-registration limit for this game.",
+    "PREORDER_CONFIRMATION_INVALID": "The confirmation link is invalid or has expired. Submit a new request.",
+    "PREORDER_NOT_ENDED": "The reward is not available until the pre-registration period ends.",
+    "PREORDER_REWARD_NOT_FOUND": "The reward is unavailable or has already been used."
   },
   "pt-BR": {
     "INTERNAL_ERROR": "Algo deu errado. Tente novamente mais tarde.",
@@ -347,7 +358,18 @@
     "UPDATE_SIGNATURE_INVALID": "Não foi possível verificar a assinatura da atualização.",
     "GAME_INSTALL_BACKUP_EXISTS": "Um backup de instalação precisa ser recuperado antes da atualização.",
     "UPDATE_CHECKSUM_MISSING": "A atualização não possui um hash de verificação.",
-    "PROFILE_IMAGE_TOO_LARGE": "A foto ajustada ficou grande demais. Reduza o zoom ou escolha outra imagem."
+    "PROFILE_IMAGE_TOO_LARGE": "A foto ajustada ficou grande demais. Reduza o zoom ou escolha outra imagem.",
+    "PREORDER_NOT_FOUND": "O pré-cadastro gratuito não está disponível para este jogo.",
+    "PREORDER_NOT_OPEN": "O período de pré-cadastro gratuito não está aberto no momento.",
+    "PREORDER_INVALID_FORM": "Informe nome, sobrenome e uma idade válida.",
+    "PREORDER_AGE_RESTRICTED": "Você não atende à idade mínima para o pré-cadastro deste jogo.",
+    "PREORDER_ALREADY_REGISTERED": "Esta conta já está inscrita neste jogo.",
+    "PREORDER_AWAITING_CONFIRMATION": "Já existe uma confirmação pendente. Verifique sua caixa de entrada.",
+    "PREORDER_EMAIL_IN_USE": "Este e-mail já está inscrito no pré-cadastro deste jogo.",
+    "PREORDER_DAILY_LIMIT": "Você atingiu o limite diário de pré-cadastros para este jogo.",
+    "PREORDER_CONFIRMATION_INVALID": "O link de confirmação é inválido ou expirou. Faça uma nova solicitação.",
+    "PREORDER_NOT_ENDED": "A recompensa só estará disponível quando o período de pré-cadastro terminar.",
+    "PREORDER_REWARD_NOT_FOUND": "A recompensa está indisponível ou já foi utilizada."
   },
   "es": {
     "INTERNAL_ERROR": "Algo salió mal. Inténtalo más tarde.",
@@ -522,6 +544,17 @@
     "UPDATE_SIGNATURE_INVALID": "No se pudo verificar la firma de la actualización.",
     "GAME_INSTALL_BACKUP_EXISTS": "Se debe recuperar la copia de instalación antes de actualizar.",
     "UPDATE_CHECKSUM_MISSING": "La actualización no tiene un hash de verificación.",
-    "PROFILE_IMAGE_TOO_LARGE": "La foto ajustada es demasiado grande. Reduce el zoom o elige otra imagen."
+    "PROFILE_IMAGE_TOO_LARGE": "La foto ajustada es demasiado grande. Reduce el zoom o elige otra imagen.",
+    "PREORDER_NOT_FOUND": "El prerregistro gratuito no está disponible para este juego.",
+    "PREORDER_NOT_OPEN": "El período de prerregistro gratuito no está abierto ahora.",
+    "PREORDER_INVALID_FORM": "Introduce nombre, apellido y una edad válida.",
+    "PREORDER_AGE_RESTRICTED": "No cumples la edad mínima para el prerregistro de este juego.",
+    "PREORDER_ALREADY_REGISTERED": "Esta cuenta ya está registrada para este juego.",
+    "PREORDER_AWAITING_CONFIRMATION": "Ya hay una confirmación pendiente. Revisa tu bandeja de entrada.",
+    "PREORDER_EMAIL_IN_USE": "Este correo ya está registrado para el prerregistro de este juego.",
+    "PREORDER_DAILY_LIMIT": "Has alcanzado el límite diario de prerregistros para este juego.",
+    "PREORDER_CONFIRMATION_INVALID": "El enlace de confirmación no es válido o ha caducado. Envía una nueva solicitud.",
+    "PREORDER_NOT_ENDED": "La recompensa estará disponible cuando termine el período de prerregistro.",
+    "PREORDER_REWARD_NOT_FOUND": "La recompensa no está disponible o ya se ha utilizado."
   }
 }

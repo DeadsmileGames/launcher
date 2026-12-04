@@ -168,6 +168,26 @@ Async("Authenticated launcher catalog restores pending pre-registration state", 
     Check(calls.Contains("/api/preorders/demo-preorder/status"));
 });
 
+Add("Free pre-registration errors have translations in every supported language", () =>
+{
+    var locale = new Localization();
+    var codes = new[]
+    {
+        "PREORDER_NOT_FOUND", "PREORDER_NOT_OPEN", "PREORDER_INVALID_FORM",
+        "PREORDER_AGE_RESTRICTED", "PREORDER_ALREADY_REGISTERED",
+        "PREORDER_AWAITING_CONFIRMATION", "PREORDER_EMAIL_IN_USE",
+        "PREORDER_DAILY_LIMIT", "PREORDER_CONFIRMATION_INVALID",
+        "PREORDER_NOT_ENDED", "PREORDER_REWARD_NOT_FOUND"
+    };
+    foreach (var language in new[] { "en", "pt-BR", "es" })
+    {
+        locale.Language = language;
+        var fallback = locale.T("Something went wrong. Try again later.");
+        foreach (var code in codes)
+            Check(!string.IsNullOrWhiteSpace(locale.Error(code)) && locale.Error(code) != fallback);
+    }
+});
+
 Add("GitHub launcher releases are validated and stable", () =>
 {
     var json = """{"tag_name":"v1.0.5-winui","name":"Deadsmile Games Launcher v1.0.5","html_url":"https://github.com/DeadsmileGames/launcher/releases/tag/v1.0.5-winui","draft":false,"prerelease":false}""";

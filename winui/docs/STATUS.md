@@ -24,7 +24,7 @@ Confira sempre a execução referente ao commit específico desta revisão. Um r
 
 - Pré-cadastro gratuito integrado ao fluxo já existente da API, com envio de confirmação ao e-mail da conta e controle da janela de inscrição.
 - Estado de jogos futuros, data de lançamento e contagem regressiva em seus detalhes.
-- Edição de URL do avatar na tela de perfil.
+- O avatar do perfil permanece somente para exibição, respeitando a regra de privacidade já existente.
 - Verificação de Releases estáveis do repositório oficial do Launcher, com abertura das notas da versão quando há uma atualização.
 - A versão `1.0.5` ainda não foi publicada. A publicação automática ocorre somente após merge em `main` e build de produção bem-sucedido.
 

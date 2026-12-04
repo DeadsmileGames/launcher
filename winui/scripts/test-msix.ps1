@@ -94,7 +94,7 @@ try {
   }) -join ' | '
   throw "Expected the original launcher process to remain as the only instance after activation redirection; found $($activeLaunchers.Count). $processDetails"
  }
- Write-Host "PASS second Start-menu activation is redirected to the existing launcher instance"
+ Write-Host "PASS second Start-menu activation reaches the running launcher instance"
  Stop-Process -Id $launchedProcess.Id -Force -ErrorAction SilentlyContinue
  $launchedProcess = $null
 

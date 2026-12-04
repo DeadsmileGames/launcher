@@ -50,7 +50,7 @@ public sealed class LauncherReleaseService : IDisposable
 
     public static LauncherRelease ParseLatest(ReadOnlySpan<byte> json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonDocument.Parse(json.ToArray());
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object ||
             (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) ||

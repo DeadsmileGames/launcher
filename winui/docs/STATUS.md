@@ -22,7 +22,7 @@ Confira sempre a execução referente ao commit específico desta revisão. Um r
 
 ## Recursos preparados nesta revisão
 
-- Pré-cadastro gratuito integrado ao fluxo já existente da API, com envio de confirmação ao e-mail da conta e controle da janela de inscrição.
+- Pré-cadastro gratuito integrado ao fluxo já existente da API, com envio de confirmação ao e-mail da conta, controle da janela e restauração do estado pendente/confirmado após reiniciar o launcher.
 - Estado de jogos futuros, data de lançamento e contagem regressiva em seus detalhes.
 - O avatar do perfil permanece somente para exibição, respeitando a regra de privacidade já existente.
 - Verificação de Releases estáveis do repositório oficial do Launcher, com abertura das notas da versão quando há uma atualização.

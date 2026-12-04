@@ -162,7 +162,15 @@ Async("Authenticated launcher catalog restores pending pre-registration state", 
             return Reply(200, """{"data":{"preorderStatus":"pending","hasPreorderRecord":true}}""");
         throw new Exception("Unexpected request: " + path);
     }));
-    var games = await PublicCatalog.Load(api, authenticated: true);
+    Game[] games;
+    try
+    {
+        games = await PublicCatalog.Load(api, authenticated: true);
+    }
+    catch (Exception ex)
+    {
+        throw new Exception(ex.Message + " | requests: " + string.Join(", ", calls), ex);
+    }
     Check(games.Length == 1);
     Check(games[0].PreorderRegistered && games[0].PreorderStatus == "pending");
     Check(calls.Contains("/api/preorders/demo-preorder/status"));

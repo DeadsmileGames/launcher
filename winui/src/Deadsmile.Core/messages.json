@@ -346,7 +346,11 @@
     "Enter your first name, last name and age.": "Enter your first name, last name and age.",
     "Your account email will receive a confirmation message.": "A confirmation email will be sent to your account email address.",
     "A confirmation email has been sent. Open your inbox to finish pre-registration.": "A confirmation email has been sent. Open your inbox to finish pre-registration.",
-    "The pre-registration window is closed.": "The pre-registration window is closed."
+    "The pre-registration window is closed.": "The pre-registration window is closed.",
+    "View release notes": "View release notes",
+    "Open the official GitHub release notes.": "Open the official GitHub release notes.",
+    "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "Version {0} is available in a new release. Update using the same source you used to install the launcher.",
+    "Update check unavailable.": "Update check unavailable."
   },
   "pt-BR": {
     "Achievement unlocked": "Conquista desbloqueada",
@@ -695,7 +699,11 @@
     "Enter your first name, last name and age.": "Informe seu nome, sobrenome e idade.",
     "Your account email will receive a confirmation message.": "Enviaremos uma confirmação para o e-mail da sua conta.",
     "A confirmation email has been sent. Open your inbox to finish pre-registration.": "Enviamos um e-mail de confirmação. Abra sua caixa de entrada para concluir o pré-cadastro.",
-    "The pre-registration window is closed.": "O período de pré-cadastro está fechado."
+    "The pre-registration window is closed.": "O período de pré-cadastro está fechado.",
+    "View release notes": "Ver notas da versão",
+    "Open the official GitHub release notes.": "Abrir as notas oficiais da versão no GitHub.",
+    "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "A versão {0} está disponível em uma nova release. Atualize pela mesma fonte usada para instalar o launcher.",
+    "Update check unavailable.": "Não foi possível verificar atualizações."
   },
   "es": {
     "Achievement unlocked": "Logro desbloqueado",
@@ -1044,6 +1052,10 @@
     "Enter your first name, last name and age.": "Introduce tu nombre, apellido y edad.",
     "Your account email will receive a confirmation message.": "Enviaremos una confirmación al correo electrónico de tu cuenta.",
     "A confirmation email has been sent. Open your inbox to finish pre-registration.": "Hemos enviado un correo de confirmación. Abre tu bandeja de entrada para completar la preinscripción.",
-    "The pre-registration window is closed.": "El periodo de preinscripción está cerrado."
+    "The pre-registration window is closed.": "El periodo de preinscripción está cerrado.",
+    "View release notes": "Ver notas de la versión",
+    "Open the official GitHub release notes.": "Abrir las notas oficiales de la versión en GitHub.",
+    "Version {0} is available in a new release. Update using the same source you used to install the launcher.": "La versión {0} está disponible en una nueva versión. Actualiza desde la misma fuente utilizada para instalar el launcher.",
+    "Update check unavailable.": "No se pudieron comprobar las actualizaciones."
   }
 }

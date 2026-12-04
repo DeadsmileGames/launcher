@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window
     private readonly List<LauncherNotification> localNotifications = [];
     private int homeSlideIndex;
     private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation;
+    private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
     private bool ready, refreshing, refreshAgain, twoFactor, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
@@ -200,7 +201,7 @@ public sealed partial class MainWindow : Window
         {
             await StartBoot();
 #if !UI_VALIDATION
-            await CheckLauncherUpdatesAsync();
+            _ = CheckLauncherUpdatesAsync();
 #endif
         }
         catch (Exception ex) { LauncherLog.Error("Startup", "boot sequence failed", ex); throw; }
@@ -1439,45 +1440,45 @@ public sealed partial class MainWindow : Window
 
     private async Task CheckLauncherUpdatesAsync(bool manual = false)
     {
+        if (launcherUpdateChecking) return;
+        launcherUpdateChecking = true;
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            var service = new LauncherReleaseService(http);
-            var latest = await service.GetLatestAsync();
-            if (Versions.Compare(latest.Version, BuildInfo.Version) <= 0)
+            using var service = new LauncherReleaseService(http);
+            var update = await service.GetUpdateAsync(BuildInfo.Version);
+            if (update is null)
             {
                 if (manual) Notify(Locale.T("No launcher update is available."), InfoBarSeverity.Informational);
                 return;
             }
 
-            var storeButton = new Button { Content = Locale.T("Open Microsoft Store") };
-            AutomationProperties.SetName(storeButton, Locale.T("Open Microsoft Store"));
-            AutomationProperties.SetHelpText(storeButton, Locale.T("Open the Microsoft Store listing for Deadsmile Games Launcher."));
-            storeButton.Click += async (_, _) => await Guard(OpenLauncherStorePage);
+            var releaseButton = new Button { Content = Locale.T("View release notes") };
+            AutomationProperties.SetName(releaseButton, Locale.T("View release notes"));
+            AutomationProperties.SetHelpText(releaseButton, Locale.T("Open the official GitHub release notes."));
+            releaseButton.Click += async (_, _) => await Guard(() =>
+            {
+                DesktopIntegration.Open(update.Url);
+                return Task.CompletedTask;
+            });
             Notice.Title = Locale.T("Launcher update available");
             Notice.Message = string.Format(CultureInfo.CurrentCulture,
-                Locale.T("Version {0} is ready in the Microsoft Store."), latest.Version);
+                Locale.T("Version {0} is available in a new release. Update using the same source you used to install the launcher."),
+                update.Version);
             Notice.Severity = InfoBarSeverity.Informational;
-            Notice.ActionButton = storeButton;
+            Notice.ActionButton = releaseButton;
             Notice.IsOpen = true;
-            LauncherLog.Info("Updates", $"GitHub release {latest.Version} is newer than installed version {BuildInfo.Version}");
+            LauncherLog.Info("Updates", $"stable GitHub release {update.Version} is newer than installed version {BuildInfo.Version}");
         }
         catch (Exception ex)
         {
             LauncherLog.Error("Updates", "GitHub Releases check failed", ex);
-            if (manual) Notify(Locale.Error(ex));
+            if (manual) Notify(Locale.T("Update check unavailable."));
         }
-    }
-
-    private static async Task OpenLauncherStorePage()
-    {
-        var storeSearch = new Uri("ms-windows-store://search/?query=Deadsmile%20Games%20Launcher");
-        try
+        finally
         {
-            if (await global::Windows.System.Launcher.LaunchUriAsync(storeSearch)) return;
+            launcherUpdateChecking = false;
         }
-        catch (Exception) { }
-        DesktopIntegration.Open("https://apps.microsoft.com/search?query=Deadsmile%20Games%20Launcher");
     }
     private async Task ConfirmClose()
     {

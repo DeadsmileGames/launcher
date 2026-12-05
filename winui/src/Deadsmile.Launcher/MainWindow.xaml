@@ -111,13 +111,10 @@
        HorizontalContentAlignment="Stretch" Padding="0,0,0,16" AutomationProperties.AutomationId="GameCatalog">
        <GridView.Header>
         <StackPanel x:Name="CatalogHeader" Spacing="18" Margin="0,0,0,16">
-         <Grid x:Name="StoreSubnav" ColumnSpacing="18" Margin="0,0,0,2">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-           <Button x:Name="StoreDiscoverButton" Content="Discover" Tag="Discover" Style="{StaticResource AccentButtonStyle}" Click="StoreDiscoverClick"/>
-           <Button x:Name="StoreBrowseButton" Content="Browse" Tag="Browse" Style="{StaticResource SubtleButtonStyle}" Click="StoreBrowseClick"/>
-          </StackPanel>
-         </Grid>
+         <StackPanel x:Name="StoreSubnav" Orientation="Horizontal" Spacing="8" Margin="0,0,0,2">
+          <Button x:Name="StoreDiscoverButton" Content="Discover" Tag="Discover" Style="{StaticResource AccentButtonStyle}" Click="StoreDiscoverClick"/>
+          <Button x:Name="StoreBrowseButton" Content="Browse" Tag="Browse" Style="{StaticResource SubtleButtonStyle}" Click="StoreBrowseClick"/>
+         </StackPanel>
          <Grid x:Name="FeaturedPanel" Height="360" Visibility="Collapsed" ColumnSpacing="14">
           <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="0"/></Grid.ColumnDefinitions>
           <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">

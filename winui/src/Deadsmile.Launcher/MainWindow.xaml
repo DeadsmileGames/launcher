@@ -77,11 +77,11 @@
    </Grid>
   </ScrollViewer>
   <NavigationView x:Name="Shell" Grid.Row="1" Visibility="Collapsed" PaneDisplayMode="LeftCompact"
-   CompactPaneLength="72" OpenPaneLength="280" IsPaneOpen="False" IsPaneToggleButtonVisible="False"
+   CompactPaneLength="72" OpenPaneLength="208" IsPaneOpen="False" IsPaneToggleButtonVisible="False"
    IsBackButtonVisible="Collapsed" IsSettingsVisible="False" AlwaysShowHeader="False"
    Background="{ThemeResource SidebarBrush}" SelectionChanged="NavigationChanged" ItemInvoked="NavigationInvoked">
    <NavigationView.MenuItems>
-    <NavigationViewItem x:Name="ExploreItem" Content="Explore" Tag="explore" AutomationProperties.AutomationId="ExploreNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Home"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="ExploreItem" Content="Store" Tag="explore" AutomationProperties.AutomationId="StoreNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Home"/></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem x:Name="LibraryItem" Content="Library" Tag="library" AutomationProperties.AutomationId="LibraryNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Library"/></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem x:Name="WishlistItem" Content="Wishlist" Tag="wishlist" AutomationProperties.AutomationId="WishlistNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Favorite"/></NavigationViewItem.Icon></NavigationViewItem>
     <NavigationViewItem x:Name="NewsItem" Content="Newswire" Tag="news" AutomationProperties.AutomationId="NewsNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Message"/></NavigationViewItem.Icon></NavigationViewItem>
@@ -97,7 +97,7 @@
     <InfoBar x:Name="Notice" IsClosable="True" AutomationProperties.LiveSetting="Polite"/>
     <Grid x:Name="PageToolbar" Grid.Row="1" ColumnSpacing="16">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <TextBlock x:Name="PageHeading" Text="Explore" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
+     <TextBlock x:Name="PageHeading" Text="Store" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
       <ProgressRing x:Name="BusyRing" Width="20" Height="20" IsActive="False"/>
       <Button x:Name="RefreshButton" Content="Refresh" Tag="Refresh" Click="RefreshClick"/>
@@ -106,12 +106,20 @@
     <Grid Grid.Row="2">
      <ScrollViewer x:Name="ContentPage" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"><StackPanel x:Name="ContentRows" Spacing="16" Padding="0,0,8,24"/></ScrollViewer>
      <Grid x:Name="CatalogPanel">
-      <GridView x:Name="GameGrid" IsItemClickEnabled="True" SelectionMode="None" ItemClick="GameClick"
+       <Grid.ColumnDefinitions><ColumnDefinition x:Name="CatalogResultsColumn" Width="*"/><ColumnDefinition x:Name="BrowseFiltersColumn" Width="0"/></Grid.ColumnDefinitions>
+      <GridView x:Name="GameGrid" Grid.Column="0" IsItemClickEnabled="True" SelectionMode="None" ItemClick="GameClick"
        HorizontalContentAlignment="Stretch" Padding="0,0,0,16" AutomationProperties.AutomationId="GameCatalog">
        <GridView.Header>
-        <StackPanel x:Name="CatalogHeader" Spacing="24" Margin="0,0,0,16">
-         <Grid x:Name="FeaturedPanel" Height="340" Visibility="Collapsed" ColumnSpacing="12">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="*"/></Grid.ColumnDefinitions>
+        <StackPanel x:Name="CatalogHeader" Spacing="18" Margin="0,0,0,16">
+         <Grid x:Name="StoreSubnav" ColumnSpacing="18" Margin="0,0,0,2">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+           <Button x:Name="StoreDiscoverButton" Content="Discover" Tag="Discover" Style="{StaticResource AccentButtonStyle}" Click="StoreDiscoverClick"/>
+           <Button x:Name="StoreBrowseButton" Content="Browse" Tag="Browse" Style="{StaticResource SubtleButtonStyle}" Click="StoreBrowseClick"/>
+          </StackPanel>
+         </Grid>
+         <Grid x:Name="FeaturedPanel" Height="360" Visibility="Collapsed" ColumnSpacing="14">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="0"/></Grid.ColumnDefinitions>
           <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
            <Image x:Name="FeaturedImage" Stretch="UniformToFill"/>
            <MediaPlayerElement x:Name="FeaturedVideo" Stretch="UniformToFill" AreTransportControlsEnabled="False" IsHitTestVisible="False" Visibility="Collapsed"/>
@@ -136,7 +144,7 @@
             </Button>
            </StackPanel>
           </Grid>
-          <Grid x:Name="FeaturedSide" Grid.Column="1" RowSpacing="12">
+          <Grid x:Name="FeaturedSide" Grid.Column="1" RowSpacing="10" Visibility="Collapsed">
            <Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
            <Button x:Name="SecondaryFeature" Tag="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
             <Grid><Image x:Name="SecondaryFeaturedImage" Stretch="UniformToFill"/><Border Background="#60000000"/>
@@ -188,7 +196,24 @@
         </StackPanel>
        </DataTemplate></GridView.ItemTemplate>
       </GridView>
-      <TextBlock x:Name="EmptyCatalog" Style="{StaticResource BodyTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+      <Border x:Name="BrowseFilters" Grid.Column="1" Style="{StaticResource Panel}" Padding="18" Margin="16,0,0,16" Visibility="Collapsed" VerticalAlignment="Top">
+       <StackPanel Spacing="12">
+        <Grid ColumnSpacing="8">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <TextBlock Text="Filters" Tag="Filters" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
+         <Button Grid.Column="1" Content="Reset filters" Tag="Reset filters" Click="ResetBrowseFiltersClick" Style="{StaticResource SubtleButtonStyle}" Padding="8,4"/>
+        </Grid>
+        <TextBlock Text="Price" Tag="Price" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+        <ComboBox x:Name="PriceFilter" SelectedIndex="0" SelectionChanged="BrowseFilterChanged" HorizontalAlignment="Stretch">
+         <ComboBoxItem Content="Any price" Tag="all"/>
+         <ComboBoxItem Content="Free" Tag="free"/>
+         <ComboBoxItem Content="Paid" Tag="paid"/>
+        </ComboBox>
+        <TextBlock Text="Genre" Tag="Genre" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0"/>
+        <ComboBox x:Name="GenreFilter" SelectionChanged="BrowseFilterChanged" HorizontalAlignment="Stretch"/>
+       </StackPanel>
+      </Border>
+      <TextBlock x:Name="EmptyCatalog" Grid.ColumnSpan="2" Style="{StaticResource BodyTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
      </Grid>
      <ScrollViewer x:Name="DetailPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
       <StackPanel x:Name="DetailContent" HorizontalAlignment="Stretch" Spacing="16" Padding="0,0,8,24"/>

@@ -19,6 +19,7 @@ internal sealed class LauncherHost : IDisposable
     private readonly GameService games;
     private readonly DownloadService downloads;
     private readonly LiveLibrary live;
+    private readonly LauncherReleaseService releases = new();
     private readonly ConcurrentQueue<object> achievementToasts = new();
     private Game[] catalog = [];
     private JsonNode? user;
@@ -84,9 +85,12 @@ internal sealed class LauncherHost : IDisposable
             "get_account_sessions" => await api.Get("/account/sessions"),
             "revoke_session" => await RevokeSession(payload),
             "get_totp_status" => await api.Get("/account/totp/status"),
+            "check_update" => await releases.GetUpdateAsync("1.0.5"),
+            "sync_library" => await SyncLibrary(),
+            "get_preorder_status" => await PreorderStatus(payload),
             "setup_totp" => await api.Post("/account/totp/setup", new { }),
-            "enable_totp" => await api.Post("/account/totp/enable", new { code = Text(payload, "code") }),
-            "disable_totp" => await api.Delete("/account/totp/disable"),
+            "enable_totp" => await api.Post("/account/totp/enable", new { token = Text(payload, "token") }),
+            "disable_totp" => await api.Request(HttpMethod.Delete, "/account/totp/disable", new { token = Text(payload, "token") }, CancellationToken.None),
             "request_email_change" => await api.Post("/account/email/change",
                 new { email = Text(payload, "email"), password = Text(payload, "password") }),
             "get_itch" => await api.Get("/integrations/itch"),
@@ -207,7 +211,7 @@ internal sealed class LauncherHost : IDisposable
         RequireAccount();
         var id = GameId(payload);
         var list = await api.Get("/wishlist");
-        var exists = list.At("items").Items().Any(item =>
+        var exists = list.Items().Any(item =>
             item.S("gameId", "game_id", "id").Equals(id, StringComparison.OrdinalIgnoreCase));
         if (exists) await api.Delete("/wishlist/" + id);
         else await api.Post("/wishlist", new { gameId = id });
@@ -272,6 +276,20 @@ internal sealed class LauncherHost : IDisposable
         if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[A-Za-z0-9_.%\\-]{1,384}$"))
             throw new LauncherException("INVALID_RESPONSE");
         return await api.Delete("/account/sessions/" + Uri.EscapeDataString(id));
+    }
+
+    private async Task<object?> SyncLibrary()
+    {
+        RequireAccount();
+        await api.Post("/library/sync", new { });
+        return await PublicState();
+    }
+
+    private async Task<JsonNode?> PreorderStatus(JsonObject payload)
+    {
+        RequireAccount();
+        var slug = SafeSlug(Text(payload, "slug"), 120);
+        return await api.Get("/preorders/" + slug + "/status");
     }
 
     private async Task<object?> RegisterPreorder(JsonObject payload)
@@ -417,6 +435,7 @@ internal sealed class LauncherHost : IDisposable
         live.Dispose();
         downloads.Dispose();
         api.Dispose();
+        releases.Dispose();
     }
 
     private sealed record UiPreferenceFallback

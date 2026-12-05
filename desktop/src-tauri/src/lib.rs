@@ -2,7 +2,7 @@ use serde_json::{json, Value};
 use std::{
     io::{BufRead, BufReader, Write},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::Mutex,
+    sync::{Arc, Mutex},
 };
 use tauri::{Emitter, Manager, State};
 
@@ -82,14 +82,14 @@ impl Drop for WorkerBridge {
 fn core_call(
     command: String,
     payload: Value,
-    bridge: State<'_, Mutex<WorkerBridge>>,
+    bridge: State<'_, Arc<Mutex<WorkerBridge>>>,
 ) -> Result<Value, String> {
     const ALLOWED: &[&str] = &[
         "get_public_state", "get_runtime_state", "get_game_details", "get_news_item",
         "get_library", "get_wishlist", "toggle_wishlist", "start_sign_in",
         "complete_browser_sign_in", "logout", "get_account", "update_account",
         "get_privacy", "update_privacy", "get_account_sessions", "revoke_session",
-        "get_totp_status", "setup_totp", "enable_totp", "disable_totp",
+        "get_totp_status", "setup_totp", "enable_totp", "disable_totp", "check_update", "sync_library", "get_preorder_status",
         "request_email_change", "get_itch", "disconnect_itch", "register_preorder",
         "cancel_preorder", "enqueue_download", "pause_download", "resume_download",
         "cancel_download", "launch_game", "stop_game", "uninstall_game", "get_settings",
@@ -98,7 +98,10 @@ fn core_call(
     if !ALLOWED.contains(&command.as_str()) {
         return Err("COMMAND_NOT_ALLOWED".to_string());
     }
-    bridge.lock().map_err(|_| "WORKER_LOCK_FAILED".to_string())?.request(&command, payload)
+    let bridge = bridge.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bridge.lock().map_err(|_| "WORKER_LOCK_FAILED".to_string())?.request(&command, payload)
+    }).await.map_err(|_| "WORKER_TASK_FAILED".to_string())?
 }
 
 pub fn run() {
@@ -112,7 +115,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let bridge = WorkerBridge::spawn(&app.handle())?;
-            app.manage(Mutex::new(bridge));
+            app.manage(Arc::new(Mutex::new(bridge)));
             #[cfg(any(windows, target_os = "linux"))]
             {
                 use tauri_plugin_deep_link::DeepLinkExt;

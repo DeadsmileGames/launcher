@@ -19,7 +19,6 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.Windows.AppLifecycle;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
-using VirtualKey = Windows.System.VirtualKey;
 
 namespace Deadsmile.Launcher;
 
@@ -52,7 +51,7 @@ public sealed partial class MainWindow : Window
     private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
-    private bool ready, refreshing, refreshAgain, twoFactor, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
+    private bool ready, refreshing, refreshAgain, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
     private int downloadDirty = 1, detailRevision;
     private string? pendingLaunch;
     private Image? heroImage;
@@ -210,59 +209,17 @@ public sealed partial class MainWindow : Window
     private async Task Enter(bool alreadyLoaded = false)
     {
         LauncherLog.Info("Auth", $"entering launcher shell; state={(User is null ? "guest" : "authenticated")}; already_loaded={alreadyLoaded}");
-        LoginPanel.Visibility = Visibility.Collapsed; Shell.Visibility = Visibility.Visible;
+        Shell.Visibility = Visibility.Visible;
         SearchBox.Visibility = Visibility.Visible; AccountButton.Visibility = Visibility.Visible;
         AppTitleBar.IsPaneToggleButtonVisible = false; AppTitleBar.IsBackButtonVisible = true;
-        UpdateAccount(); PasswordBox.Password = ""; CodeBox.Text = ""; LoginError.IsOpen = false;
-        if (!alreadyLoaded) await Refresh(); ShowPage(); loginDialog?.Hide();
+        UpdateAccount();
+        if (!alreadyLoaded) await Refresh(); ShowPage();
 #if !UI_VALIDATION
         live.Start(User is not null); if (User is not null) achievements.Start(User.S("id"));
 #endif
         if (User is not null && pendingLaunch is { } id)
         { pendingLaunch = null; var game = Catalog.FirstOrDefault(x => x.Id == id); if (game is not null) await Guard(() => LaunchWithSequence(game)); }
     }
-    private async void LoginClick(object sender, RoutedEventArgs e) => await SignIn();
-    private async void LoginKeyDown(object sender, KeyRoutedEventArgs e)
-    { if (e.Key == VirtualKey.Enter) { e.Handled = true; await SignIn(); } }
-    private async Task SignIn()
-    {
-        if (authenticating) return;
-        authenticating = true; LoginButton.IsEnabled = false; LoginError.IsOpen = false; LoginError.Severity = InfoBarSeverity.Error;
-        try
-        {
-            var n = twoFactor ? await Api.Post("/auth/verify-2fa", new { token = CodeBox.Text.Trim() }) :
-                await Api.Post("/auth/launcher-login", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            if (n.B("requiresTwoFactor"))
-            {
-                twoFactor = true; LoginHeading.Text = Locale.T("Verify sign in"); LoginBackButton.Visibility = Visibility.Visible; CredentialsPanel.Visibility = Visibility.Collapsed; CodeBox.Visibility = Visibility.Visible;
-                CodeBox.Text = ""; CodeBox.Focus(FocusState.Programmatic); LoginButton.Content = Locale.T("Verify");
-            }
-            else { User = await Api.Get("/auth/me"); await Enter(); }
-        }
-        catch (Exception ex)
-        {
-            LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true;
-            ResendButton.Visibility = ex is LauncherException { Code: "EMAIL_NOT_VERIFIED" } ? Visibility.Visible : Visibility.Collapsed;
-        }
-        finally { authenticating = false; LoginButton.IsEnabled = true; UpdateBusy(); }
-    }
-    private async void ResendClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return; authenticating = true;
-        try { await Api.Post("/auth/resend-email", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            LoginError.Message = Locale.T("Verification email sent."); LoginError.Severity = InfoBarSeverity.Success; LoginError.IsOpen = true; }
-        catch (Exception ex) { LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true; }
-        finally { authenticating = false; }
-    }
-    private void LoginBackClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return;
-        twoFactor = false; LoginHeading.Text = Locale.T("Sign in"); CodeBox.Text = ""; CodeBox.Visibility = Visibility.Collapsed;
-        CredentialsPanel.Visibility = Visibility.Visible; LoginBackButton.Visibility = Visibility.Collapsed;
-        LoginButton.Content = Locale.T("Sign in"); LoginError.IsOpen = false;
-    }
-    private void RegisterClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/register");
-    private void ForgotClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/forgot-password");
     private void WebsiteClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website);
     private async void LogoutClick(object sender, RoutedEventArgs e)
     {
@@ -408,8 +365,7 @@ public sealed partial class MainWindow : Window
     }
     private void AdjustLayout()
     {
-        if (LoginLayout is null || GameGrid is null) return;
-        LoginLayout.MinHeight = 0;
+        if (GameGrid is null) return;
         SearchBox.Width = Root.ActualWidth < 900 ? 180 : Math.Clamp(Root.ActualWidth * 0.4, 180, 600);
         AppTitleBar.Title = "Deadsmile Games Launcher";
         if (ContentPage.ActualWidth > 0) ContentRows.Width = Math.Max(0, ContentPage.ActualWidth - 16);
@@ -1460,7 +1416,7 @@ public sealed partial class MainWindow : Window
         changingLanguage = true;
         try
         {
-            foreach (var combo in new[] { LoginLanguage, SettingsLanguage })
+            foreach (var combo in new[] { SettingsLanguage })
                 combo.SelectedIndex = Locale.Language == "pt-BR" ? 0 : Locale.Language == "en" ? 1 : 2;
             Translate(Root);
             ExploreItem.Content = Locale.T("Store"); LibraryItem.Content = Locale.T("Library"); DownloadsItem.Content = Locale.T("Downloads");
@@ -1469,16 +1425,15 @@ public sealed partial class MainWindow : Window
             LogoutButton.Text = Locale.T("Sign out"); WebsiteMenuItem.Text = Locale.T("Website");
             FeaturedButton.Content = Locale.T("View details");
             AppearanceLabels();
-            UpdateHomeHeroControls(); RefreshTwoFactorLabels();
+            UpdateHomeHeroControls();
             AutomationProperties.SetName(AccountButton, Locale.T(User is null ? "Sign in" : "Settings"));
             UpdateNotificationsIcon(Preferences.Notifications);
             AutomationProperties.SetName(SearchBox, Locale.T("Search games"));
             AutomationProperties.SetName(CollapseButton, Locale.T("Collapse navigation"));
             AutomationProperties.SetName(NavigationCompactCard, Locale.T("Compact navigation layout"));
             AutomationProperties.SetName(NavigationExpandedCard, Locale.T("Expanded navigation layout"));
-            EmailBox.Header = Locale.T("Email or username"); PasswordBox.Header = Locale.T("Password");
-            CodeBox.Header = Locale.T("Authentication code"); SearchBox.PlaceholderText = Locale.T("Search games");
-            InstalledFilter.Content = Locale.T("Installed only"); LoginLanguage.Header = Locale.T("Language");
+            SearchBox.PlaceholderText = Locale.T("Search games");
+            InstalledFilter.Content = Locale.T("Installed only");
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
             foreach (var item in NavigationChoice.Items.OfType<ComboBoxItem>())

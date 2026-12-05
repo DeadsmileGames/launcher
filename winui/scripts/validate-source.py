@@ -221,6 +221,17 @@ check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Data="M11.5 2.25a8.2
       'CardBackgroundFillColorDefaultBrush' not in main_xaml and
       'CardStrokeColorDefaultBrush' not in main_xaml,
       "Search uses the official EDS magnifier and game cards use EDS semantic surfaces")
+check('MenuFlyoutPresenterBackground' in eds_xaml and
+      'MenuFlyoutItemBackgroundPointerOver' in eds_xaml and
+      'MenuFlyoutItemForegroundDisabled' in eds_xaml and
+      'MenuFlyoutSubItemChevron' in eds_xaml,
+      "Account and notification flyouts use EDS surfaces and interaction states")
+check('ListViewItemBackgroundPointerOver' in eds_xaml and
+      'ListViewItemBackgroundSelected' in eds_xaml and
+      'ListViewItemForeground' in eds_xaml and
+      'ListViewItemFocusBorderBrush' in eds_xaml and
+      'ListViewItemSelectionIndicatorBrush' in eds_xaml,
+      "Search suggestion rows use EDS list, focus and selection tokens")
 check("private void ShowForActivation()" in main_code and "AppWindow.Show();" in main_code and
       "ShowForActivation();" in main_code and "ValidationShowForActivation" in main_code,
       "Secondary launcher activation explicitly restores a hidden window")

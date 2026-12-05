@@ -347,7 +347,7 @@ function App() {
       const url = new URL(raw);
       if (url.protocol !== "deadsmile:") return;
       if (url.hostname === "launch") {
-        const gameId = url.pathname.replace(/^\\/+/, "");
+        const gameId = url.pathname.startsWith("/") ? url.pathname.slice(1) : url.pathname;
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(gameId)) return;
         await currentWindow.unminimize();
         await currentWindow.show();
@@ -359,7 +359,12 @@ function App() {
         notify(language === "pt-BR" ? "Jogo iniciado pelo atalho." : language === "es" ? "Juego iniciado desde el acceso directo." : "Game launched from shortcut.");
         return;
       }
-      if (url.hostname !== "auth" || url.pathname !== "/callback") return;
+      if (url.hostname !== "auth" || url.pathname !== "/callback" || url.port || url.username || url.password || url.hash) return;
+      const params = [...url.searchParams.entries()];
+      if (params.length !== 2 || params.some(([key]) => key !== "code" && key !== "state") || new Set(params.map(([key]) => key)).size !== 2) return;
+      await currentWindow.unminimize();
+      await currentWindow.show();
+      await currentWindow.setFocus();
       const code = url.searchParams.get("code") ?? "";
       const state = url.searchParams.get("state") ?? "";
       const result = await core<Snapshot>("complete_browser_sign_in", { code, state, language });
@@ -995,7 +1000,7 @@ function App() {
                       <div className={"catalog-layout " + (filterOpen ? "" : "filters-hidden")}>
                         <div className="catalog-grid">
                           {filteredGames.map(game => (
-                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)}
+                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language}
                               onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                           ))}
                           {filteredGames.length === 0 && <div className="empty-state">No games match these filters.</div>}
@@ -1032,7 +1037,7 @@ function App() {
         <div className="overlay" onMouseDown={event => { if (event.target === event.currentTarget) setDrawer(null); }}>
           {drawer === "notifications" && (
             <section className="side-drawer">
-              <header><div><span className="eyebrow">ACCOUNT ACTIVITY</span><h2>Notifications</h2></div><button className="icon-button" onClick={() => { setNotifications([]); setDrawer(null); }}><Icon name="close"/></button></header>
+              <header><div><span className="eyebrow">ACCOUNT ACTIVITY</span><h2>Notifications</h2></div><div className="notification-drawer-actions"><button className="text-action" onClick={() => setNotifications([])}>{isPt ? "Limpar tudo" : language === "es" ? "Borrar todo" : "Clear all"}</button><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></div></header>
               <div className="drawer-content notification-list">
                 {notifications.length === 0 ? <div className="drawer-empty"><Icon name="bell" size={28}/><strong>You are all caught up.</strong><span>Game releases, updates and news will appear here.</span></div> : notifications.map((item, index) => {
                   const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};

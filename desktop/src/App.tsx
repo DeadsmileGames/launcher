@@ -172,7 +172,6 @@ function App() {
   });
   const [libraryData, setLibraryData] = useState<Loose[]>([]);
   const [wishlistData, setWishlistData] = useState<Loose[]>([]);
-  const [accountData, setAccountData] = useState<Loose>({});
   const [privacyData, setPrivacyData] = useState<Loose>({
     shareGameActivity: true, sharePlaytime: true, shareAchievements: true,
   });
@@ -438,7 +437,6 @@ function App() {
         core<Loose>("get_totp_status"),
         core<Loose>("get_itch"),
       ]);
-      setAccountData(account);
       setProfileForm({
         username: String(account.username ?? ""),
         bio: String(account.bio ?? ""),
@@ -455,8 +453,7 @@ function App() {
   const saveProfile = async () => {
     try {
       const result = await core<Loose>("update_account", profileForm);
-      setAccountData(result);
-      setSnapshot(value => ({ ...value, user: { ...value.user, ...result } }));
+      setSnapshot(value => ({ ...value, user: { ...(value.user ?? {}), ...result } }));
       notify(language === "pt-BR" ? "Perfil atualizado." : "Profile updated.");
     } catch (reason) { notify(String(reason)); }
   };

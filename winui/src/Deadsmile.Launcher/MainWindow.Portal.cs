@@ -449,6 +449,59 @@ public sealed partial class MainWindow
         await Api.Post("/wishlist", new { gameId = id });
         wishlistIds.Add(id); RefreshGameActions(); Notify(Locale.T("Added to wishlist."), InfoBarSeverity.Success);
     }
+    private void StoreDiscoverClick(object sender, RoutedEventArgs e)
+    {
+        browseMode = false;
+        RenderCatalog();
+    }
+
+    private void StoreBrowseClick(object sender, RoutedEventArgs e)
+    {
+        browseMode = true;
+        RenderCatalog();
+    }
+
+    private void BrowseFilterChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ready && !changingBrowseFilters) RenderCatalog();
+    }
+
+    private void ResetBrowseFiltersClick(object sender, RoutedEventArgs e)
+    {
+        changingBrowseFilters = true;
+        try
+        {
+            PriceFilter.SelectedIndex = 0;
+            GenreFilter.SelectedItem = Locale.T("All genres");
+            InstalledFilter.IsChecked = false;
+            SearchBox.Text = "";
+        }
+        finally { changingBrowseFilters = false; }
+        RenderCatalog();
+    }
+
+    private void RefreshGenreFilter()
+    {
+        if (GenreFilter is null) return;
+        var previous = GenreFilter.SelectedItem as string;
+        var genres = Catalog.SelectMany(game => game.Data.At("genres").Items().Select(item => item.S()))
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(value => value, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+        changingBrowseFilters = true;
+        try
+        {
+            GenreFilter.Items.Clear();
+            var allGenres = Locale.T("All genres");
+            GenreFilter.Items.Add(allGenres);
+            foreach (var genre in genres) GenreFilter.Items.Add(genre);
+            GenreFilter.SelectedItem = genres.Contains(previous, StringComparer.CurrentCultureIgnoreCase)
+                ? previous : allGenres;
+        }
+        finally { changingBrowseFilters = false; }
+    }
+
     private void UpdateHomeHeroControls()
     {
         HomeHeroPauseButton.Content = new SymbolIcon(homeHeroPaused ? Symbol.Play : Symbol.Pause);

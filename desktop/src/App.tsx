@@ -170,7 +170,7 @@ const localized: Record<string, [string, string]> = {
   "No news published yet.": ["Nenhuma notícia publicada ainda.", "Aún no hay noticias publicadas."],
   "Your games": ["Seus jogos", "Tus juegos"],
   "Refresh": ["Atualizar", "Actualizar"],
-  "Manage games linked to your Deadsmile Games account.": ["Gerencie os jogos vinculados à sua conta Deadsmile Games.", "Administra los juegos vinculados a tu cuenta Deadsmile Games."],
+  "Manage games linked to your account.": ["Gerencie os jogos vinculados à sua conta Deadsmile Games.", "Administra los juegos vinculados a tu cuenta Deadsmile Games."],
   "Show": ["Exibir", "Mostrar"],
   "New Release": ["Lançamentos recentes", "Nuevos lanzamientos"],
   "Alphabetical": ["Ordem alfabética", "Orden alfabético"],
@@ -469,6 +469,8 @@ function App() {
   const [profileForm, setProfileForm] = useState({ username: "", bio: "", websiteUrl: "", location: "" });
   const [updates, setUpdates] = useState<Loose | null>(null);
   const callbackSeen = useRef(new Set<string>());
+  const notificationSeen = useRef(new Set<string>());
+  const achievementSeen = useRef(new Set<string>());
   const runtimeRef = useRef<Runtime>(emptyRuntime);
   const downloadsRef = useRef<DownloadJob[]>([]);
   const allowWindowClose = useRef(false);
@@ -476,10 +478,19 @@ function App() {
   const currentWindow = useMemo(() => getCurrentWindow(), []);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [featuredPaused, setFeaturedPaused] = useState(false);
+  const [density, setDensity] = useState<"low" | "high">(() => window.matchMedia("(max-width: 1120px)").matches ? "high" : "low");
 
   const notify = useCallback((message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 3800);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1120px)");
+    const updateDensity = () => setDensity(media.matches ? "high" : "low");
+    updateDensity();
+    media.addEventListener("change", updateDensity);
+    return () => media.removeEventListener("change", updateDensity);
   }, []);
 
   useEffect(() => {
@@ -541,18 +552,34 @@ function App() {
       setRuntime(result);
       if (result.alerts?.length) result.alerts.forEach(message => notify(message));
       if (result.notifications?.length) {
-        setNotifications(previous => [...result.notifications!, ...previous].filter((item, index, all) =>
-          all.findIndex(other => other.id === item.id) === index).slice(0, 50));
-        const newest = result.notifications[0];
-        const payload = newest.payload && typeof newest.payload === "object" ? newest.payload as Loose : {};
-        const title = String(payload.title ?? newest.event_type ?? "New Deadsmile update");
-        notify(title);
-        if (settings.notifications !== false) void sendBackgroundNotification(title, "Deadsmile Games has a new update.");
+        const fresh = result.notifications.filter(item => {
+          const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
+          const key = String(item.id ?? [item.event_type, item.created_at ?? item.createdAt, payload.title ?? ""].join(":"));
+          if (notificationSeen.current.has(key)) return false;
+          notificationSeen.current.add(key);
+          return true;
+        });
+        if (fresh.length > 0) {
+          setNotifications(previous => [...fresh, ...previous].filter((item, index, all) =>
+            all.findIndex(other => other.id === item.id) === index).slice(0, 50));
+          const newest = fresh[0];
+          const payload = newest.payload && typeof newest.payload === "object" ? newest.payload as Loose : {};
+          const title = String(payload.title ?? newest.event_type ?? "New update");
+          notify(title);
+          if (settings.notifications !== false) void sendBackgroundNotification(title, "A new update is available.");
+        }
       }
-      if (result.achievementToasts?.length) {
-        const enabled = settings.achievementToasts !== false;
-        if (enabled) {
-          const first = result.achievementToasts[0];
+      if (result.achievementToasts?.length && settings.achievementToasts !== false) {
+        const freshAchievements = result.achievementToasts.filter(item => {
+          const achievement = item.achievement ?? {};
+          const key = String(achievement.id ?? achievement.slug ?? achievement.title ?? JSON.stringify(achievement));
+          const uniqueKey = item.gameId + ":" + key;
+          if (achievementSeen.current.has(uniqueKey)) return false;
+          achievementSeen.current.add(uniqueKey);
+          return true;
+        });
+        if (freshAchievements.length > 0) {
+          const first = freshAchievements[0];
           const title = typeof first.achievement.title === "string" ? first.achievement.title : "Achievement unlocked";
           notify(title);
           if (settings.notifications !== false) void sendBackgroundNotification("Achievement unlocked", title);
@@ -1105,6 +1132,7 @@ function App() {
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
   const appClasses = [
     "app-frame",
+    density === "high" ? "eds-high-density-theme" : "eds-low-density-theme",
     settings.theme === "light" ? "theme-light" : settings.theme === "system" ? "theme-system" : "",
     settings.animations === false ? "no-animations" : "",
     settings.windowsMaterials === false ? "" : "windows-materials"
@@ -1123,14 +1151,11 @@ function App() {
 
       <div className="launcher-layout">
         <aside className="sidebar">
-          <button className="brand-lockup" onClick={() => changeView("discover")} aria-label="Deadsmile Games Store">
-            <span className="brand-wordmark"><strong>DEADSMILE</strong><span>GAMES</span></span>
-            <Icon name="chevron" size={13}/>
-          </button>
+          <div className="sidebar-brand-space" aria-hidden="true"/>
 
           <nav className="side-nav" aria-label="Launcher navigation">
-            <button className={isStoreView || view === "news" ? "active" : ""} onClick={() => changeView("discover")}><Icon name="store"/><span>{t("Store")}</span></button>
-            <button className={view === "library" ? "active" : ""} onClick={() => void loadLibrary()}><Icon name="library"/><span>{t("Library")}</span></button>
+            <button className={isStoreView ? "active" : ""} onClick={() => changeView("discover")}><Icon name="store"/><span>{t("Store")}</span></button>
+            <button className={isLibraryView ? "active" : ""} onClick={() => void loadLibrary()}><Icon name="library"/><span>{t("Library")}</span></button>
           </nav>
 
           <div className="quick-section">
@@ -1266,7 +1291,7 @@ function App() {
                         </div>
                         <aside className="detail-price">
                           <span>{priceOf(game, language)}</span>
-                          <small>{game.developer ?? game.publisher ?? "Deadsmile Games"}</small>
+                          {(game.developer || game.publisher) && <small>{game.developer ?? game.publisher}</small>}
                           <small>{installed ? t("Installed") : game.downloadAvailable ? t("Download available") : t("Unavailable")}</small>
                           {playedSeconds > 0 && <small>{t("Time played")}: {formatPlaytime(playedSeconds, language)}</small>}
                           {releaseCountdown && <div className="release-countdown"><small>{t("Release date")}</small><strong>{releaseCountdown}</strong></div>}
@@ -1374,11 +1399,11 @@ function App() {
                       </div>
                     </div>
                     {!snapshot.user ? (
-                      <div className="account-gate"><div className="gate-icon"><Icon name={view === "library" ? "library" : "heart"} size={26}/></div><h2>{t("Sign in to continue")}</h2><p>{t("Manage games linked to your Deadsmile Games account.")}</p><button className="primary-action" onClick={() => void signIn()}>{t("Sign in")}</button></div>
+                      <div className="account-gate"><div className="gate-icon"><Icon name={view === "library" ? "library" : "heart"} size={26}/></div><h2>{t("Sign in to continue")}</h2><p>{t("Manage games linked to your account.")}</p><button className="primary-action" onClick={() => void signIn()}>{t("Sign in")}</button></div>
                     ) : (
                       <div className="catalog-grid library-grid">
                         {displayedGames.map(game => (
-                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={false}
+                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={false} running={runningIds.has(game.id)}
                             onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                         ))}
                         {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? t("Your library is empty.") : t("Your wishlist is empty.")}</div>}
@@ -1401,20 +1426,21 @@ function App() {
                       <div className="toolbar-controls">
                         <label className="sort-control"><span>{t("Show")}:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{t("New Release")}</option><option value="title">{t("Alphabetical")}</option><option value="price">{t("Price")}</option></select><Icon name="chevron" size={13}/></label>
                       </div>
-                      <div className="filter-heading filter-toolbar-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
+                      {view === "browse" && <div className="filter-heading filter-toolbar-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>}
                     </div>
 
                     {updates && <div className="update-banner"><div><strong>{t("Launcher update available")} — {String(updates.version ?? "")}</strong><span>{String(updates.name ?? t("A new version is ready."))}</span></div><button onClick={() => { const url = updates.url; if (typeof url === "string" && url.startsWith("https://")) void openUrl(url); }}>{t("View release")} <Icon name="external" size={14}/></button></div>}
                     {error && <div className="error-strip"><span>{error}</span><button onClick={() => void refresh()}><Icon name="refresh" size={15}/> {t("Retry")}</button></div>}
                     {loading ? <div className="loading-grid">{Array.from({ length: 8 }, (_, index) => <div className="skeleton-card" key={index}><div/><i/><i/></div>)}</div> : (
-                      <div className="catalog-layout">
+                      <div className={"catalog-layout " + (view === "browse" ? "with-filters" : "")}>
                         <div className="catalog-grid">
                           {filteredGames.map(game => (
-                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={true}
+                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={true} running={runningIds.has(game.id)}
                               onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                           ))}
                           {filteredGames.length === 0 && <div className="empty-state">{t("No games match these filters.")}</div>}
                         </div>
+                        {view === "browse" && (
                         <aside className="filter-panel">
                           <div className="filter-heading filter-panel-mobile-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
                             <details><summary>{t("Availability")}</summary>
@@ -1431,6 +1457,7 @@ function App() {
                               <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">{t("All genres")}</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
                             </details>
                           </aside>
+                        )}
                       </div>
                     )}
                     {view === "discover" && settings.showNewswireOnHome !== false && snapshot.news.length > 0 && <section className="home-news"><div className="home-news-heading"><div><h2>{t("News")}</h2></div><button className="text-action" onClick={() => changeView("news")}>{t("View all")}</button></div><div className="home-news-grid">{snapshot.news.slice(0, 3).map(item => <button className="home-news-card" key={item.slug} onClick={() => void openNews(item)}>{(item.image || item.coverImage) && <img src={String(item.image || item.coverImage)} alt=""/>}<strong>{item.title}</strong><small>{displayDate(item.publishedAt ?? item.published_at)}</small></button>)}</div></section>}
@@ -1450,7 +1477,7 @@ function App() {
               <div className="drawer-content notification-list">
                 {notifications.length === 0 ? <div className="drawer-empty"><Icon name="bell" size={28}/><strong>{t("You are all caught up.")}</strong><span>{t("Game releases, updates and news will appear here.")}</span></div> : notifications.map((item, index) => {
                   const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
-                  return <button className="notification-row" key={String(item.id ?? index)} onClick={() => openNotification(item)}><span className="notification-kind">{String(item.event_type ?? "UPDATE").replace(".", " · ").toUpperCase()}</span><strong>{String(payload.title ?? "Deadsmile Games update")}</strong><small>{displayDate(item.created_at ?? item.createdAt)}</small></button>;
+                  return <button className="notification-row" key={String(item.id ?? index)} onClick={() => openNotification(item)}><span className="notification-kind">{String(item.event_type ?? "UPDATE").replace(".", " · ").toUpperCase()}</span><strong>{String(payload.title ?? "Launcher update")}</strong><small>{displayDate(item.created_at ?? item.createdAt)}</small></button>;
                 })}
               </div>
             </section>
@@ -1504,7 +1531,7 @@ function App() {
                 <div className="drawer-content account-content">
                   <div className="account-profile">
                     <div className="account-avatar">{snapshot.user.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : (snapshot.user.username ?? "D").slice(0, 1).toUpperCase()}</div>
-                    <div><strong>{snapshot.user.username ?? "Deadsmile user"}</strong><small>{snapshot.user.email ?? ""}</small></div>
+                    <div><strong>{snapshot.user.username ?? "User"}</strong><small>{snapshot.user.email ?? ""}</small></div>
                     <button className="text-action" onClick={() => void logout()}>{t("Sign out")}</button>
                   </div>
                   <section className="account-section">
@@ -1534,7 +1561,7 @@ function App() {
                   <section className="account-section">
                     <h3>{t("Two-step verification")}</h3>
                     <p className="account-hint">{totp.enabled ? t("Two-step verification is enabled.") : t("Protect your account with an authenticator app.")}</p>
-                    {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? ("otpauth://totp/" + encodeURIComponent("Deadsmile Games:" + (snapshot.user?.email ?? snapshot.user?.username ?? "account")) + "?secret=" + encodeURIComponent(String(totpSetup.secret ?? "")) + "&issuer=Deadsmile%20Games&algorithm=SHA1&digits=6&period=30"))} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
+                    {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? ("otpauth://totp/" + encodeURIComponent("Game Launcher:" + (snapshot.user?.email ?? snapshot.user?.username ?? "account")) + "?secret=" + encodeURIComponent(String(totpSetup.secret ?? "")) + "&issuer=Game%20Launcher&algorithm=SHA1&digits=6&period=30"))} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
                     {(totp.enabled || totpSetup) && <label className="settings-field"><span>{t("Authentication code")}</span><input inputMode="numeric" value={totpToken} onChange={event => setTotpToken(event.target.value)} maxLength={8}/></label>}
                     <button className="secondary-action" onClick={() => void saveTotp()}>{totp.enabled ? t("Disable two-step verification") : totpSetup ? t("Confirm and enable") : t("Set up two-step verification")}</button>
                   </section>
@@ -1596,8 +1623,8 @@ function App() {
   );
 }
 
-function GameCard({ game, installed, inWishlist, language, showPrice, onOpen, onWishlist, onPrimary }: {
-  game: Game; installed: boolean; inWishlist: boolean; language: string; showPrice: boolean; onOpen: () => void; onWishlist: () => void; onPrimary: () => void;
+function GameCard({ game, installed, running, inWishlist, language, showPrice, onOpen, onWishlist, onPrimary }: {
+  game: Game; installed: boolean; running: boolean; inWishlist: boolean; language: string; showPrice: boolean; onOpen: () => void; onWishlist: () => void; onPrimary: () => void;
 }) {
   const image = coverOf(game);
   const t = (key: string) => translate(language, key);
@@ -1612,14 +1639,14 @@ function GameCard({ game, installed, inWishlist, language, showPrice, onOpen, on
         <div className="game-info">
           <h2>{game.title}</h2>
           <div className="game-card-meta">
-            <span className="game-card-status">{installed ? t("Installed") : available ? t("Install") : t("Coming soon")}</span>
+            <span className="game-card-status">{running ? t("Running") : installed ? t("Installed") : available ? t("Install") : t("Coming soon")}</span>
             {showPrice && <span className="game-price">{priceOf(game, language)}</span>}
           </div>
         </div>
       </button>
       <div className="game-card-actions">
         <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={14}/></button>
-        <button className="game-card-primary" aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}>{installed ? t("Play") : available ? t("Install") : t("Coming soon")}</button>
+        <button className="game-card-primary" aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}>{running ? t("Stop") : installed ? t("Play") : available ? t("Install") : t("Coming soon")}</button>
       </div>
     </article>
   );

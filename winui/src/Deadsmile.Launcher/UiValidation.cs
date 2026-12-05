@@ -264,16 +264,22 @@ public sealed partial class MainWindow
             Check(ReferenceEquals(SearchBox.Style, Application.Current.Resources["LauncherSearchBoxStyle"]) &&
                 ReferenceEquals(NotificationsButton.Style, Application.Current.Resources["LauncherIconButtonStyle"]) &&
                 ReferenceEquals(FeaturedButton.Style, Application.Current.Resources["LauncherPrimaryButtonStyle"]),
-                "Global search, icon actions and primary actions use shared Fluent component styles");
+                "SearchInput, ActionIconButton and CTA use the EDS high-density component variants");
             Check(ReferenceEquals(PriceFilter.Style, Application.Current.Resources["LauncherComboBoxStyle"]) &&
                 ReferenceEquals(ProfileUsername.Style, Application.Current.Resources["LauncherTextBoxStyle"]) &&
                 ReferenceEquals(AccountEmailPassword.Style, Application.Current.Resources["LauncherPasswordBoxStyle"]) &&
                 ReferenceEquals(InstalledFilter.Style, Application.Current.Resources["LauncherCheckBoxStyle"]) &&
                 ReferenceEquals(ShareGameActivityToggle.Style, Application.Current.Resources["LauncherToggleSwitchStyle"]),
-                "Filters and account settings use shared native input styles");
+                "EDS TextField, ComboBox, Checkbox and Switch variants are mapped to native WinUI controls");
+            Check(SearchBox.Height == 36 && NotificationsButton.Width == 36 &&
+                FeaturedButton.Height == 28 && HomeHeroPauseButton.Width == 28 &&
+                SearchBox.QueryIcon is PathIcon &&
+                Application.Current.Resources.ContainsKey("EdsBackgroundDefaultBrush") &&
+                Application.Current.Resources.ContainsKey("EdsFillAccentBrush"),
+                "EDS high-density dimensions, magnifier and semantic token dictionary are active");
             Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
-            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 39, 39, 39), "Body color is exactly 272727");
-            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 32), "Sidebar color is exactly 202020");
+            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 36), "Body uses the EDS neutral.200 token #202024");
+            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 16, 16, 20), "Sidebar uses the EDS neutral.100 token #101014");
             Check(GameGrid.Items.Count == 5 && featuredGame is not null &&
                 !GameGrid.Items.Cast<Game>().Any(game => game.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)),
                 "Home hero shows its featured game once and keeps remaining catalog items");

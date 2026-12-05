@@ -1557,6 +1557,14 @@ public sealed partial class MainWindow : Window
             args.Data is Windows.ApplicationModel.Activation.LaunchActivatedEventArgs launch ? launch.Arguments :
             string.Join(" ", Environment.GetCommandLineArgs().Skip(1));
         var uri = Regex.Match(value, @"deadsmile://launch/[0-9a-fA-F-]{36}").Value;
+        if (value.StartsWith("deadsmile://auth/callback", StringComparison.OrdinalIgnoreCase))
+        {
+            if (TryReadLauncherAuthCallback(value, out var code, out var state))
+                UI(() => CompleteBrowserSignIn(code, state));
+            else
+                UI(() => { Notify(Locale.T("The sign-in request is invalid or expired.")); return Task.CompletedTask; });
+            return;
+        }
         var id = Urls.LaunchId(uri);
         if (id is null)
         {

@@ -222,6 +222,7 @@ const localized: Record<string, [string, string]> = {
   "Installing": ["Instalando", "Instalando"],
   "Toggle wishlist": ["Alternar lista de desejos", "Alternar lista de deseos"],
   "Games": ["Jogos", "Juegos"],
+  "Forward": ["Avançar", "Adelante"],
   "Search library": ["Pesquisar biblioteca", "Buscar biblioteca"],
   "Activity": ["Atividade", "Actividad"],
   "Recent": ["Recentes", "Recientes"],

@@ -770,3 +770,8 @@ body { color: var(--preview-text); font-family: "Segoe UI", Arial, sans-serif; f
   .footer-download-state > span:first-child, .footer-download-state small { display:none; }
   .footer-progress { width:62px; }
 }
+
+.notification-drawer-actions { display:flex; align-items:center; gap:9px; }
+.notification-list { min-height:0; }
+.notification-list .notification-row { padding:12px 9px; }
+.notification-list .notification-row:hover { background:#2a2a2a; }

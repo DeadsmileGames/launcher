@@ -150,7 +150,7 @@ const localized: Record<string, [string, string]> = {
   "Check for updates": ["Verificar atualizações", "Buscar actualizaciones"], "No launcher update is available.": ["Não há atualizações do Launcher.", "No hay actualizaciones del Launcher."],
   "View release": ["Ver versão", "Ver versión"], "Back to store": ["Voltar à loja", "Volver a la tienda"], "Back to news": ["Voltar às notícias", "Volver a noticias"],
   "Your account email will receive a confirmation message.": ["Um e-mail de confirmação será enviado para sua conta.", "Se enviará un correo de confirmación a tu cuenta."],
-  "Pre-registration requested. Check the email linked to your account.": ["Pré-registro solicitado. Verifique o e-mail da sua conta.", "Prerregistro solicitado. Revisa el correo de tu cuenta."]
+  "Pre-registration requested. Check the email linked to your account.": ["Pré-registro solicitado. Verifique o e-mail da sua conta.", "Prerregistro solicitado. Revisa el correo de tu cuenta."],
   "Minimize": ["Minimizar", "Minimizar"],
   "Maximize": ["Maximizar", "Maximizar"],
   "Close": ["Fechar", "Cerrar"],
@@ -208,7 +208,7 @@ const localized: Record<string, [string, string]> = {
   "Protect your account with an authenticator app.": ["Proteja sua conta com um aplicativo autenticador.", "Protege tu cuenta con una aplicación de autenticación."],
   "Connected to itch.io.": ["Conectado ao itch.io.", "Conectado a itch.io."],
   "Connect itch.io to sync eligible purchases.": ["Conecte o itch.io para sincronizar compras elegíveis.", "Conecta itch.io para sincronizar compras elegibles."],
-  t("Device"): ["Dispositivo", "Dispositivo"],
+  "Device": ["Dispositivo", "Dispositivo"],
   "Pre-registration": ["Pré-cadastro", "Prerregistro"],
   "First name": ["Nome", "Nombre"],
   "Last name": ["Sobrenome", "Apellido"],

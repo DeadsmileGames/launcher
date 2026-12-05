@@ -23,6 +23,7 @@ internal sealed class LauncherHost : IDisposable
     private readonly ConcurrentQueue<object> achievementToasts = new();
     private readonly ConcurrentQueue<JsonNode> liveNotifications = new();
     private readonly ConcurrentQueue<string> runtimeAlerts = new();
+    private readonly HashSet<string> legacyFreeInstallsDetected = new(StringComparer.OrdinalIgnoreCase);
     private Game[] catalog = [];
     private JsonNode? user;
     private string? pendingState;
@@ -132,6 +133,7 @@ internal sealed class LauncherHost : IDisposable
 
         catalog = await PublicCatalog.Load(api, user is not null);
         await installs.Refresh(catalog, games.Busy);
+        if (user is not null) await DetectLegacyFreeInstallations();
         var news = await api.Get("/newswire?limit=24&offset=0");
         live.Start(user is not null);
         if (user is not null) achievements.Start(user.S("id"));
@@ -147,6 +149,47 @@ internal sealed class LauncherHost : IDisposable
             playtime = storage.Read("playtime.json", new Dictionary<string, double>()),
             preferences
         };
+    }
+
+    private async Task DetectLegacyFreeInstallations()
+    {
+        foreach (var game in catalog)
+        {
+            if (!game.IsReleased ||
+                !game.Data.S("accessType").Equals("free", StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(game.Slug) ||
+                !Guid.TryParse(game.Id, out _))
+                continue;
+
+            var id = Urls.Id(game.Id);
+            if (legacyFreeInstallsDetected.Contains(id) || game.InLibrary)
+                continue;
+
+            try
+            {
+                var legacyFolder = Path.Combine(installs.Storage.Games, Urls.Slug(game.Slug));
+                PathGuard.RequireInside(installs.Storage.Games, legacyFolder);
+                if (!Directory.Exists(legacyFolder) || InstallationService.FindExe(legacyFolder) is null)
+                    continue;
+
+                await api.Post("/library/" + id, new { });
+                if (game.Data is JsonObject data)
+                {
+                    data["owned"] = true;
+                    data["inLibrary"] = true;
+                }
+                legacyFreeInstallsDetected.Add(id);
+                runtimeAlerts.Enqueue(
+                    locale.T("Free game installation detected") + " · " +
+                    game.Title + " · " + locale.T("Added to library."));
+            }
+            catch (Exception ex)
+            {
+                storage.Log(ex is LauncherException failure
+                    ? failure.Code
+                    : "EXTERNAL_FREE_GAME_DETECTION_FAILED");
+            }
+        }
     }
 
     private static JsonNode EnrichGame(Game game)

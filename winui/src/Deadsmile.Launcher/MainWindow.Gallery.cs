@@ -88,7 +88,7 @@ public sealed partial class MainWindow
         {
             var button = new Button
             {
-                Content = glyph, Style = (Style)Application.Current.Resources["LauncherCompactIconButtonStyle"],
+                Content = glyph, Width = 32, Height = 32, MinWidth = 32, Padding = new Thickness(0),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             };
             AutomationProperties.SetName(button, Locale.T(label));
@@ -109,7 +109,7 @@ public sealed partial class MainWindow
         Grid.SetColumn(next, 2); nav.Children.Add(next);
         var zoomOut = IconButton("−", "Zoom out", () => zoom.Value = Math.Max(1, zoom.Value - 0.25));
         var zoomIn = IconButton("+", "Zoom in", () => zoom.Value = Math.Min(4, zoom.Value + 0.25));
-        var reset = new Button { Content = Locale.T("Reset zoom"), Style = (Style)Application.Current.Resources["LauncherSubtleButtonStyle"], MinWidth = 0, Padding = new Thickness(8, 4, 8, 4), VerticalAlignment = VerticalAlignment.Center };
+        var reset = new Button { Content = Locale.T("Reset zoom"), MinWidth = 0, Padding = new Thickness(8, 4, 8, 4), VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetName(reset, Locale.T("Reset zoom"));
         AutomationProperties.SetName(zoom, Locale.T("Zoom"));
         ToolTipService.SetToolTip(zoom, Locale.T("Zoom"));

@@ -356,18 +356,8 @@ check("SavePendingAuth" in session_store_code and
       "CryptProtectData" in session_store_code and
       "winui-pending-auth.dat" in session_store_code,
       "Pending browser authentication state is protected with per-user DPAPI and removed after use")
-check('POST auth/(launcher/exchange|logout)' in api_code and
-      '^auth/(launcher/exchange|logout)check(csproj.findtext(".//UseWinUI") == "true", "WinUI must be enabled")
-check(csproj.findtext(".//PublishTrimmed") == "false", "Trimming must remain disabled until runtime tested")
-check(csproj.findtext(".//WindowsAppSDKSelfContained") == "true", "Missing bundled Windows App SDK")
-check(csproj.findtext(".//SelfContained") == "true", "Missing bundled .NET")
-check(not list(root.rglob("*.pfx")), "Private certificates must not be included")
-print(f"Structural checks: {checks}; failures: {len(errors)}")
-for error in errors: print("FAIL", error)
-print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")
-sys.exit(1 if errors else 0)
-
- in api_code and
+check("POST auth/(launcher/exchange|logout)" in api_code and
+      "^auth/(launcher/exchange|logout)$" in api_code and
       "launcher-login" not in api_code and "verify-2fa" not in api_code,
       "Launcher API allowlist exposes only the one-time browser exchange instead of collecting account passwords")
 check('private async Task CompleteBrowserSignIn(Uri callback)' in portal_code and
@@ -375,7 +365,7 @@ check('private async Task CompleteBrowserSignIn(Uri callback)' in portal_code an
       'LauncherAuthFlow.MatchesState(pending, state)' in portal_code and
       'Api.Post("/auth/launcher/exchange"' in portal_code and
       'Api.Get("/auth/me")' in portal_code and
-      'loginDialog?.Hide()' in portal_code,
+      "loginDialog?.Hide()" in portal_code,
       "Browser callback is validated, exchanged once, account-verified and returns focus to the native launcher")
 check("newsItems.Take(2)" not in portal_code and
       "LoadMoreNews()" in portal_code and

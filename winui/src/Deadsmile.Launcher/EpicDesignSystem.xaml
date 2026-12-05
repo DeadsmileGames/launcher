@@ -11,7 +11,7 @@
    to WinUI lightweight theme resources. WinUI templates/states remain native.
  -->
  <ResourceDictionary.ThemeDictionaries>
-  <ResourceDictionary x:Key="Default">
+<ResourceDictionary x:Key="Default">
    <!-- EDS semantic surfaces and foregrounds -->
    <SolidColorBrush x:Key="EdsBackgroundDefaultBrush" Color="#FF202024"/>
    <SolidColorBrush x:Key="EdsBackgroundSidebarBrush" Color="#FF101014"/>
@@ -205,9 +205,14 @@
    <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrushSelected" ResourceKey="EdsFillTransparentBrush"/>
+  
+   <StaticResource x:Key="CardBackgroundFillColorDefaultBrush" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
+   <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
+   <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
   </ResourceDictionary>
 
-  <ResourceDictionary x:Key="Light">
+<ResourceDictionary x:Key="Light">
    <!-- EDS semantic tokens adapted to the launcher's existing light palette. -->
    <SolidColorBrush x:Key="EdsBackgroundDefaultBrush" Color="#FFF7F8FB"/>
    <SolidColorBrush x:Key="EdsBackgroundSidebarBrush" Color="#FFEEF1F5"/>
@@ -394,385 +399,14 @@
    <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrushSelected" ResourceKey="EdsFillTransparentBrush"/>
+  
+   <StaticResource x:Key="CardBackgroundFillColorDefaultBrush" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
+   <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
+   <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
   </ResourceDictionary>
 
-  <ResourceDictionary x:Key="Light">
-   <SolidColorBrush x:Key="EdsBackgroundDefaultBrush" Color="#FFF7F8FB"/>
-   <SolidColorBrush x:Key="EdsBackgroundSidebarBrush" Color="#FFEEF1F5"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedLowBrush" Color="#FFFFFFFF"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedMediumBrush" Color="#FFE7EBF1"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedHighBrush" Color="#FFDCE2EA"/>
-   <SolidColorBrush x:Key="EdsForegroundPrimaryBrush" Color="#FF1B1B1B"/>
-   <SolidColorBrush x:Key="EdsForegroundSecondaryBrush" Color="#FF4B5563"/>
-   <SolidColorBrush x:Key="EdsForegroundDisabledBrush" Color="#FF8A929D"/>
-   <SolidColorBrush x:Key="EdsForegroundAccentBrush" Color="#FF258CBB"/>
-   <SolidColorBrush x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"/>
-   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#04000000"/>
-   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#09000000"/>
-   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#03000000"/>
-   <SolidColorBrush x:Key="EdsFillTransparentBrush" Color="#00000000"/>
-   <SolidColorBrush x:Key="EdsFillInputBrush" Color="#FFFFFFFF"/>
-   <SolidColorBrush x:Key="EdsFillAccentBrush" Color="#FF33BFFF"/>
-   <SolidColorBrush x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"/>
-   <SolidColorBrush x:Key="EdsBorderStrongBrush" Color="#26000000"/>
-   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#45000000"/>
-   <SolidColorBrush x:Key="EdsBorderSubduedBrush" Color="#1A000000"/>
-   <SolidColorBrush x:Key="EdsBorderFaintBrush" Color="#0D000000"/>
-   <SolidColorBrush x:Key="EdsBorderFocusBrush" Color="#FF202020"/>
-   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#0D000000"/>
-
-   <StaticResource x:Key="BaseBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
-   <StaticResource x:Key="SidebarBrush" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewExpandedPaneBackground" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewContentBackground" ResourceKey="EdsBackgroundDefaultBrush"/>
-   <StaticResource x:Key="WidgetBrush" ResourceKey="EdsBackgroundElevatedLowBrush"/>
-   <StaticResource x:Key="WidgetHeaderBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
-   <StaticResource x:Key="LauncherMutedTextBrush" ResourceKey="EdsForegroundSecondaryBrush"/>
-
-   <StaticResource x:Key="ButtonBackground" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ButtonForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-   <Thickness x:Key="ButtonBorderThemeThickness">0</Thickness>
-
-   <StaticResource x:Key="AccentButtonBackground" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="AccentButtonForeground" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-
-   <StaticResource x:Key="SubtleButtonBackground" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-
-   <StaticResource x:Key="TextControlBackground" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="TextControlBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="EdsBorderFocusBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="TextControlForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="EdsFillAccentBrush"/>
-   <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
-   <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
-   <Thickness x:Key="TextControlThemePadding">10,5,10,5</Thickness>
-   <x:Double x:Key="TextControlThemeMinHeight">36</x:Double>
-
-   <StaticResource x:Key="ComboBoxBackground" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="EdsBorderFocusBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxHeaderForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxHeaderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EdsBackgroundElevatedLowBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-
-   <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundUncheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-
-   <StaticResource x:Key="ToggleSwitchFillOff" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOff" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffPressed" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOff" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-
-   <StaticResource x:Key="NavigationViewItemForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundSelected" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackground" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="NavigationViewItemBorderBrushSelected" ResourceKey="EdsFillTransparentBrush"/>
-  </ResourceDictionary>
-
-  <ResourceDictionary x:Key="Light">
-   <SolidColorBrush x:Key="EdsBackgroundDefaultBrush" Color="#FFF7F8FB"/>
-   <SolidColorBrush x:Key="EdsBackgroundSidebarBrush" Color="#FFEEF1F5"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedLowBrush" Color="#FFFFFFFF"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedMediumBrush" Color="#FFE7EBF1"/>
-   <SolidColorBrush x:Key="EdsBackgroundElevatedHighBrush" Color="#FFDCE2EA"/>
-   <SolidColorBrush x:Key="EdsForegroundPrimaryBrush" Color="#FF1B1B1B"/>
-   <SolidColorBrush x:Key="EdsForegroundSecondaryBrush" Color="#FF4B5563"/>
-   <SolidColorBrush x:Key="EdsForegroundDisabledBrush" Color="#FF8A929D"/>
-   <SolidColorBrush x:Key="EdsForegroundAccentBrush" Color="#FF258CBB"/>
-   <SolidColorBrush x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"/>
-   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#04000000"/>
-   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#09000000"/>
-   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#03000000"/>
-   <SolidColorBrush x:Key="EdsFillTransparentBrush" Color="#00000000"/>
-   <SolidColorBrush x:Key="EdsFillInputBrush" Color="#FFFFFFFF"/>
-   <SolidColorBrush x:Key="EdsFillAccentBrush" Color="#FF33BFFF"/>
-   <SolidColorBrush x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"/>
-   <SolidColorBrush x:Key="EdsBorderStrongBrush" Color="#26000000"/>
-   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#45000000"/>
-   <SolidColorBrush x:Key="EdsBorderSubduedBrush" Color="#1A000000"/>
-   <SolidColorBrush x:Key="EdsBorderFaintBrush" Color="#0D000000"/>
-   <SolidColorBrush x:Key="EdsBorderFocusBrush" Color="#FF202020"/>
-   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#0D000000"/>
-
-   <StaticResource x:Key="BaseBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
-   <StaticResource x:Key="SidebarBrush" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewExpandedPaneBackground" ResourceKey="EdsBackgroundSidebarBrush"/>
-   <StaticResource x:Key="NavigationViewContentBackground" ResourceKey="EdsBackgroundDefaultBrush"/>
-   <StaticResource x:Key="WidgetBrush" ResourceKey="EdsBackgroundElevatedLowBrush"/>
-   <StaticResource x:Key="WidgetHeaderBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
-   <StaticResource x:Key="LauncherMutedTextBrush" ResourceKey="EdsForegroundSecondaryBrush"/>
-
-   <StaticResource x:Key="ButtonBackground" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ButtonForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-   <Thickness x:Key="ButtonBorderThemeThickness">0</Thickness>
-
-   <StaticResource x:Key="AccentButtonBackground" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="AccentButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="AccentButtonForeground" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="AccentButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="AccentButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-
-   <StaticResource x:Key="SubtleButtonBackground" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="SubtleButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="SubtleButtonBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
-
-   <StaticResource x:Key="TextControlBackground" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="TextControlBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="EdsBorderFocusBrush"/>
-   <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="TextControlForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="EdsFillAccentBrush"/>
-   <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
-   <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
-   <Thickness x:Key="TextControlThemePadding">10,5,10,5</Thickness>
-   <x:Double x:Key="TextControlThemeMinHeight">36</x:Double>
-
-   <StaticResource x:Key="ComboBoxBackground" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="EdsBorderFocusBrush"/>
-   <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxHeaderForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxHeaderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="EdsBackgroundElevatedLowBrush"/>
-   <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
-
-   <StaticResource x:Key="CheckBoxForegroundUnchecked" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundChecked" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundUncheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillUnchecked" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeChecked" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-
-   <StaticResource x:Key="ToggleSwitchFillOff" ResourceKey="EdsFillInputBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOffDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOff" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffPointerOver" ResourceKey="EdsBorderStrongHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffPressed" ResourceKey="EdsBorderStrongBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOffDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchFillOnDisabled" ResourceKey="EdsFillDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="EdsFillAccentHoverBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="EdsFillAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchStrokeOnDisabled" ResourceKey="EdsBorderSubduedBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOff" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOffDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="EdsForegroundOnAccentBrush"/>
-   <StaticResource x:Key="ToggleSwitchKnobFillOnDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
-
-   <StaticResource x:Key="NavigationViewItemForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemForegroundSelected" ResourceKey="EdsForegroundPrimaryBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackground" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundPressed" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
-   <StaticResource x:Key="NavigationViewItemBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
-   <StaticResource x:Key="NavigationViewItemBorderBrushSelected" ResourceKey="EdsFillTransparentBrush"/>
-  </ResourceDictionary>
-
-  <ResourceDictionary x:Key="HighContrast">
+<ResourceDictionary x:Key="HighContrast">
    <SolidColorBrush x:Key="EdsBackgroundDefaultBrush" Color="{ThemeResource SystemColorWindowColor}"/>
    <SolidColorBrush x:Key="EdsBackgroundSidebarBrush" Color="{ThemeResource SystemColorWindowColor}"/>
    <SolidColorBrush x:Key="EdsBackgroundElevatedLowBrush" Color="{ThemeResource SystemColorWindowColor}"/>
@@ -958,9 +592,17 @@
    <StaticResource x:Key="NavigationViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrush" ResourceKey="EdsFillTransparentBrush"/>
    <StaticResource x:Key="NavigationViewItemBorderBrushSelected" ResourceKey="EdsFillTransparentBrush"/>
+  
+   <StaticResource x:Key="CardBackgroundFillColorDefaultBrush" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
+   <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
+   <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
   </ResourceDictionary>
- </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary.ThemeDictionaries>
 
+ <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+ <x:Double x:Key="ControlContentThemeFontSize">12</x:Double>
+ <x:Double x:Key="ContentControlThemeFontSize">14</x:Double>
  <FontFamily x:Key="EdsInterFontFamily">Inter</FontFamily>
 
  <!-- EDS high-density typography: UI 12/14, headings 18/28/36. -->

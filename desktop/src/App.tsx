@@ -151,6 +151,89 @@ const localized: Record<string, [string, string]> = {
   "View release": ["Ver versão", "Ver versión"], "Back to store": ["Voltar à loja", "Volver a la tienda"], "Back to news": ["Voltar às notícias", "Volver a noticias"],
   "Your account email will receive a confirmation message.": ["Um e-mail de confirmação será enviado para sua conta.", "Se enviará un correo de confirmación a tu cuenta."],
   "Pre-registration requested. Check the email linked to your account.": ["Pré-registro solicitado. Verifique o e-mail da sua conta.", "Prerregistro solicitado. Revisa el correo de tu cuenta."]
+  "Minimize": ["Minimizar", "Minimizar"],
+  "Maximize": ["Maximizar", "Maximizar"],
+  "Close": ["Fechar", "Cerrar"],
+  "Back": ["Voltar", "Volver"],
+  "Clear search": ["Limpar pesquisa", "Borrar búsqueda"],
+  "Account menu": ["Menu da conta", "Menú de cuenta"],
+  "Quick launch": ["Início rápido", "Inicio rápido"],
+  "Installed games appear here": ["Os jogos instalados aparecerão aqui", "Los juegos instalados aparecerán aquí"],
+  "Loading details…": ["Carregando detalhes…", "Cargando detalles…"],
+  "Visit ESRB ratings guide": ["Consultar guia de classificação ESRB", "Consultar guía de clasificación ESRB"],
+  "Achievements": ["Conquistas", "Logros"],
+  "Hidden achievement": ["Conquista oculta", "Logro oculto"],
+  "Achievement": ["Conquista", "Logro"],
+  "Updates from the studio": ["Atualizações do estúdio", "Actualizaciones del estudio"],
+  "No news published yet.": ["Nenhuma notícia publicada ainda.", "Aún no hay noticias publicadas."],
+  "Your games": ["Seus jogos", "Tus juegos"],
+  "Refresh": ["Atualizar", "Actualizar"],
+  "Manage games linked to your Deadsmile Games account.": ["Gerencie os jogos vinculados à sua conta Deadsmile Games.", "Administra los juegos vinculados a tu cuenta Deadsmile Games."],
+  "Show": ["Exibir", "Mostrar"],
+  "New Release": ["Lançamentos recentes", "Nuevos lanzamientos"],
+  "Alphabetical": ["Ordem alfabética", "Orden alfabético"],
+  "View details": ["Ver detalhes", "Ver detalles"],
+  "View all": ["Ver todas", "Ver todas"],
+  "View game": ["Ver jogo", "Ver juego"],
+  "Related game": ["Jogo relacionado", "Juego relacionado"],
+  "Retry": ["Tentar novamente", "Reintentar"],
+  "No games match these filters.": ["Nenhum jogo corresponde a esses filtros.", "Ningún juego coincide con estos filtros."],
+  "No active events": ["Nenhum evento ativo", "No hay eventos activos"],
+  "All genres": ["Todos os gêneros", "Todos los géneros"],
+  "Features": ["Recursos", "Características"],
+  "Game features": ["Recursos do jogo", "Características del juego"],
+  "Types": ["Tipos", "Tipos"],
+  "Apps": ["Aplicativos", "Aplicaciones"],
+  "Editor": ["Editor", "Editor"],
+  "You are all caught up.": ["Você está em dia.", "Estás al día."],
+  "Game releases, updates and news will appear here.": ["Lançamentos, atualizações e notícias dos jogos aparecerão aqui.", "Aquí aparecerán lanzamientos, actualizaciones y noticias de los juegos."],
+  "Downloads, paused jobs and completed installations will appear here.": ["Downloads, downloads pausados e instalações concluídas aparecerão aqui.", "Aquí aparecerán las descargas, las descargas pausadas y las instalaciones completadas."],
+  "Pause": ["Pausar", "Pausar"],
+  "Resume": ["Retomar", "Reanudar"],
+  "Preferences": ["Preferências", "Preferencias"],
+  "Language": ["Idioma", "Idioma"],
+  "Deadsmile account": ["Conta Deadsmile", "Cuenta Deadsmile"],
+  "Account": ["Conta", "Cuenta"],
+  "Sign in to your account": ["Entre na sua conta", "Inicia sesión en tu cuenta"],
+  "Connect your account to use the library, downloads, wishlist and cloud features.": ["Conecte sua conta para usar a biblioteca, downloads, lista de desejos e recursos na nuvem.", "Conecta tu cuenta para usar la biblioteca, las descargas, la lista de deseos y las funciones en la nube."],
+  "Sign out": ["Sair", "Cerrar sesión"],
+  "Username": ["Nome de usuário", "Nombre de usuario"],
+  "Bio": ["Biografia", "Biografía"],
+  "Website": ["Site", "Sitio web"],
+  "Location": ["Localização", "Ubicación"],
+  "Save profile": ["Salvar perfil", "Guardar perfil"],
+  "Save privacy settings": ["Salvar configurações de privacidade", "Guardar configuración de privacidad"],
+  "Share game activity": ["Compartilhar atividade dos jogos", "Compartir actividad de juegos"],
+  "Two-step verification is enabled.": ["A verificação em duas etapas está ativada.", "La verificación en dos pasos está activada."],
+  "Protect your account with an authenticator app.": ["Proteja sua conta com um aplicativo autenticador.", "Protege tu cuenta con una aplicación de autenticación."],
+  "Connected to itch.io.": ["Conectado ao itch.io.", "Conectado a itch.io."],
+  "Connect itch.io to sync eligible purchases.": ["Conecte o itch.io para sincronizar compras elegíveis.", "Conecta itch.io para sincronizar compras elegibles."],
+  t("Device"): ["Dispositivo", "Dispositivo"],
+  "Pre-registration": ["Pré-cadastro", "Prerregistro"],
+  "First name": ["Nome", "Nombre"],
+  "Last name": ["Sobrenome", "Apellido"],
+  "Age": ["Idade", "Edad"],
+  "A confirmation message will be sent to": ["Uma mensagem de confirmação será enviada para", "Se enviará un mensaje de confirmación a"],
+  "your account email": ["o e-mail da sua conta", "el correo de tu cuenta"],
+  "Keywords": ["Palavras-chave", "Palabras clave"],
+  "Launcher update available": ["Atualização do Launcher disponível", "Actualización del Launcher disponible"],
+  "A new version is ready.": ["Uma nova versão está pronta.", "Hay una nueva versión disponible."],
+  "No results found.": ["Nenhum resultado encontrado.", "No se encontraron resultados."],
+  "No results found": ["Nenhum resultado encontrado", "No se encontraron resultados"],
+  "Newswire": ["Newswire", "Newswire"],
+  "Store": ["Loja", "Tienda"],
+  "Notifications": ["Notificações", "Notificaciones"],
+  "Downloads": ["Downloads", "Descargas"],
+  "Settings": ["Configurações", "Configuración"],
+  "Free": ["Gratuito", "Gratis"],
+  "Paid": ["Pago", "De pago"],
+  "Queued": ["Na fila", "En cola"],
+  "Downloading": ["Baixando", "Descargando"],
+  "Extracting": ["Extraindo", "Extrayendo"],
+  "Paused": ["Pausado", "En pausa"],
+  "Failed": ["Falhou", "Falló"],
+  "Completed": ["Concluído", "Completado"],
+  "Installing": ["Instalando", "Instalando"],
 };
 
 function translate(language: string, key: string): string {
@@ -159,6 +242,14 @@ function translate(language: string, key: string): string {
   if (language === "pt-BR") return entry[0];
   if (language === "es") return entry[1];
   return key;
+}
+
+function downloadStatus(language: string, status: string): string {
+  const labels: Record<string, string> = {
+    queued: "Queued", downloading: "Downloading", extracting: "Extracting", paused: "Paused",
+    failed: "Failed", complete: "Completed", committing: "Installing",
+  };
+  return translate(language, labels[status] ?? status);
 }
 
 const emptySnapshot: Snapshot = { games: [], news: [], user: null, installed: [], downloads: [] };
@@ -1007,9 +1098,9 @@ function App() {
       <div className="window-chrome" data-tauri-drag-region>
         <span className="chrome-product" data-tauri-drag-region>DEADSMILE GAMES</span>
         <div className="window-controls">
-          <button aria-label="Minimize" onClick={() => void currentWindow.minimize()}><span>−</span></button>
-          <button aria-label="Maximize" onClick={() => void currentWindow.toggleMaximize()}><span>□</span></button>
-          <button aria-label="Close" className="close-window" onClick={() => void currentWindow.close()}><Icon name="close" size={13}/></button>
+          <button aria-label={t("Minimize")} onClick={() => void currentWindow.minimize()}><span>−</span></button>
+          <button aria-label={t("Maximize")} onClick={() => void currentWindow.toggleMaximize()}><span>□</span></button>
+          <button aria-label={t("Close")} className="close-window" onClick={() => void currentWindow.close()}><Icon name="close" size={13}/></button>
         </div>
       </div>
 
@@ -1020,21 +1111,21 @@ function App() {
             <div className="brand-wordmark"><strong>DEADSMILE</strong><span>GAMES</span></div>
           </div>
 
-          <div className="sidebar-label">STORE</div>
+          <div className="sidebar-label">{t("Store").toUpperCase()}</div>
           <nav className="side-nav">
             <button className={view === "discover" || view === "browse" ? "active" : ""} onClick={() => changeView("browse")}><Icon name="store"/><span>{t("Store")}</span></button>
             <button className={view === "library" ? "active" : ""} onClick={() => void loadLibrary()}><Icon name="library"/><span>{t("Library")}</span></button>
           </nav>
 
           <div className="quick-section">
-            <div className="sidebar-section-title">QUICK LAUNCH</div>
+            <div className="sidebar-section-title">{t("Quick launch").toUpperCase()}</div>
             {installedGames.slice(0, 4).map(game => (
               <button className="quick-game" key={game.id} onClick={() => void runPrimaryAction(game)} title={game.title}>
                 <span className="quick-cover">{coverOf(game) ? <img src={coverOf(game)} alt=""/> : game.title.slice(0, 1)}</span>
                 <span>{game.title}</span>
               </button>
             ))}
-            {installedGames.length === 0 && <div className="quick-empty">Installed games appear here</div>}
+            {installedGames.length === 0 && <div className="quick-empty">{t("Installed games appear here")}</div>}
           </div>
 
           <div className="sidebar-bottom">
@@ -1045,11 +1136,11 @@ function App() {
 
         <main className="main-region">
           <header className="topbar">
-            <button className="back-button" aria-label="Back" onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("browse")}><Icon name="back"/></button>
+            <button className="back-button" aria-label={t("Back")} onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("browse")}><Icon name="back"/></button>
             <label className="search-box">
               <Icon name="search" size={16}/>
-              <input value={query} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={event => setQuery(event.target.value)} placeholder={isPt ? "Pesquisar na loja" : "Search store"} aria-label="Search store"/>
-              {query && <button className="clear-search" onMouseDown={event => event.preventDefault()} onClick={() => setQuery("")} aria-label="Clear search"><Icon name="close" size={13}/></button>}
+              <input value={query} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={event => setQuery(event.target.value)} placeholder={t("Search store")} aria-label={t("Search store")}/>
+              {query && <button className="clear-search" onMouseDown={event => event.preventDefault()} onClick={() => setQuery("")} aria-label={t("Clear search")}><Icon name="close" size={13}/></button>}
             </label>
             {searchFocused && query.trim() && <div className="search-suggestions">
               {searchSuggestions.length === 0 ? <div className="search-suggestion-empty">{language === "pt-BR" ? "Nenhum resultado encontrado." : language === "es" ? "No se encontraron resultados." : "No results found."}</div> :
@@ -1077,7 +1168,7 @@ function App() {
             <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><Icon name="heart" size={17}/><span>{t("Wishlist")}</span></button>
             <button className={"top-action " + (drawer === "notifications" ? "selected" : "")} onClick={() => setDrawer("notifications")} aria-label={t("Notifications")}><Icon name="bell" size={17}/><span>{t("Notifications")}</span></button>
             <div className="account-wrap">
-              <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label="Account menu">
+              <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("Account menu")}>
                 {snapshot.user?.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : <span>{snapshot.user?.username?.slice(0, 1).toUpperCase() || "D"}</span>}
                 {snapshot.user && <i className="online-dot"/>}
               </button>
@@ -1086,10 +1177,10 @@ function App() {
                   <>
                     <div className="account-menu-user"><strong>{snapshot.user.username ?? "Account"}</strong><small>{snapshot.user.email ?? ""}</small></div>
                     <button onClick={() => void openAccount()}><Icon name="user" size={16}/> {t("My account")}</button>
-                    <button onClick={() => setDrawer("settings")}><Icon name="settings" size={16}/> Settings</button>
+                    <button onClick={() => setDrawer("settings")}><Icon name="settings" size={16}/> {t("Settings")}</button>
                     <button onClick={() => void logout()}>{t("Sign out")}</button>
                   </>
-                ) : <button onClick={() => void signIn()}><Icon name="user" size={16}/> Sign in</button>}
+                ) : <button onClick={() => void signIn()}><Icon name="user" size={16}/> {t("Sign in")}</button>}
               </div>}
             </div>
           </header>
@@ -1098,7 +1189,7 @@ function App() {
             {detail ? (
               <section className="detail-view">
                 <button className="detail-back" onClick={() => { setDetail(null); setDetailData(null); }}><Icon name="back" size={16}/> Back to {detail.kind === "game" ? "store" : "news"}</button>
-                {detailLoading && <div className="detail-loading">Loading details…</div>}
+                {detailLoading && <div className="detail-loading">{t("Loading details…")}</div>}
                 {detail.kind === "game" && (() => {
                   const game = (detailData as Game | null) ?? detail.game;
                   const videoCandidate = safeHttpsUrl(game.backgroundVideo || game.trailerUrl);
@@ -1128,9 +1219,9 @@ function App() {
                                 game.status !== "released" ? t(game.preorderRegistered ? "Pre-registered" : game.preorderWindowOpen ? "Pre-register" : "Coming soon") :
                                 t("Install")}
                             </button>
-                            <button className={"square-action " + (inWishlist ? "liked" : "")} onClick={() => void toggleWishlist(game)} aria-label="Add to wishlist"><Icon name="heart"/></button>
-                            {installed && <button className="square-action" onClick={() => void checkGameUpdate(game)} aria-label="Update game"><Icon name="refresh"/></button>}
-                            {installed && <button className="square-action" onClick={() => void removeGame(game)} aria-label="Uninstall"><Icon name="download"/></button>}
+                            <button className={"square-action " + (inWishlist ? "liked" : "")} onClick={() => void toggleWishlist(game)} aria-label={t("Add to wishlist")}><Icon name="heart"/></button>
+                            {installed && <button className="square-action" onClick={() => void checkGameUpdate(game)} aria-label={t("Update game")}><Icon name="refresh"/></button>}
+                            {installed && <button className="square-action" onClick={() => void removeGame(game)} aria-label={t("Uninstall")}><Icon name="download"/></button>}
                           </div>
                           {installed && <button className="secondary-action detail-update" onClick={() => void checkGameUpdate(game)}>{t("Update game")}</button>}
                           {!installed && game.accessType === "paid" && game.owned && !game.inLibrary && <button className="secondary-action" onClick={() => void verifyPurchase(game)}>{t("Verify purchase")}</button>}
@@ -1197,16 +1288,16 @@ function App() {
                               {storeUrl && <button className="secondary-action" onClick={() => void openUrl(storeUrl)}>{t("View in Microsoft Store")}</button>}
                               {privacyUrl && <button className="text-action" onClick={() => void openUrl(privacyUrl)}>{t("Privacy policy")}</button>}
                               {publisherUrl && <button className="text-action" onClick={() => void openUrl(publisherUrl)}>{language === "pt-BR" ? "Mais deste publicador" : language === "es" ? "Más de este editor" : "More from this publisher"}</button>}
-                              {!rating && targetSystem === "ESRB" && <button className="text-action" onClick={() => void openUrl("https://www.esrb.org/ratings-guide/")}>Visit ESRB ratings guide</button>}
+                              {!rating && targetSystem === "ESRB" && <button className="text-action" onClick={() => void openUrl("https://www.esrb.org/ratings-guide/")}>{t("Visit ESRB ratings guide")}</button>}
                             </div>
                           </div>;
                         })()}
                       </section>}
-                      {snapshot.user && <section className="achievement-section"><div className="section-heading"><div><span className="eyebrow">GAME PROGRESS</span><h2>Achievements</h2></div></div>
-                        {achievementItems.length === 0 ? <p className="empty-achievements">No achievements yet.</p> : <div className="achievement-grid">{achievementItems.map((achievement, index) => {
+                      {snapshot.user && <section className="achievement-section"><div className="section-heading"><div><span className="eyebrow">{t("Game progress").toUpperCase()}</span><h2>{t("Achievements")}</h2></div></div>
+                        {achievementItems.length === 0 ? <p className="empty-achievements">{t("No achievements yet.")}</p> : <div className="achievement-grid">{achievementItems.map((achievement, index) => {
                           const unlocked = Boolean(achievement.unlocked_at ?? achievement.unlockedAt);
                           const hidden = Boolean(achievement.hidden) && !unlocked;
-                          return <article className={"achievement-card " + (unlocked ? "unlocked" : "")} key={String(achievement.key ?? index)}><span className="achievement-state">{unlocked ? "UNLOCKED" : "LOCKED"} · {Number(achievement.points ?? 0)} XP</span><strong>{hidden ? "Hidden achievement" : String(achievement.title ?? "Achievement")}</strong><p>{hidden ? "" : String(achievement.description ?? "")}</p></article>;
+                          return <article className={"achievement-card " + (unlocked ? "unlocked" : "")} key={String(achievement.key ?? index)}><span className="achievement-state">{unlocked ? t("UNLOCKED") : t("LOCKED")} · {Number(achievement.points ?? 0)} XP</span><strong>{hidden ? t("Hidden achievement") : String(achievement.title ?? t("Achievement"))}</strong><p>{hidden ? "" : String(achievement.description ?? "")}</p></article>;
                         })}</div>}
                       </section>}
                     </>
@@ -1227,11 +1318,11 @@ function App() {
                         const slug = String(news.game_slug ?? news.gameSlug ?? "");
                         const related = games.find(game => game.slug === slug);
                         return related ? <section className="related-game">
-                          <span className="eyebrow">{language === "pt-BR" ? "JOGO RELACIONADO" : language === "es" ? "JUEGO RELACIONADO" : "RELATED GAME"}</span>
+                          <span className="eyebrow">{t("Related game").toUpperCase()}</span>
                           <button className="related-game-button" onClick={() => void openGame(related)}>
                             <span className="related-game-cover">{coverOf(related) ? <img src={coverOf(related)} alt=""/> : related.title.slice(0,1)}</span>
                             <strong>{related.title}</strong>
-                            <span>{language === "pt-BR" ? "Ver jogo" : language === "es" ? "Ver juego" : "View game"}</span>
+                            <span>{t("View game")}</span>
                           </button>
                         </section> : null;
                       })()}
@@ -1243,7 +1334,7 @@ function App() {
               <>
                 {view === "news" ? (
                   <section className="news-page">
-                    <div className="section-heading"><div><span className="eyebrow">UPDATES FROM THE STUDIO</span><h1>News</h1></div></div>
+                    <div className="section-heading"><div><span className="eyebrow">{t("Updates from the studio").toUpperCase()}</span><h1>{t("News")}</h1></div></div>
                     <div className="news-grid">
                       {snapshot.news.map(item => (
                         <button className="news-card" key={item.slug} onClick={() => void openNews(item)}>
@@ -1252,23 +1343,23 @@ function App() {
                         </button>
                       ))}
                     </div>
-                    {!loading && snapshot.news.length === 0 && <div className="empty-state">No news published yet.</div>}
+                    {!loading && snapshot.news.length === 0 && <div className="empty-state">{t("No news published yet.")}</div>}
                   </section>
                 ) : view === "library" || view === "wishlist" ? (
                   <section className="store-content">
                     <div className="store-toolbar">
                       <div><div className="eyebrow">YOUR GAMES</div><h1>{pageTitle}</h1></div>
-                      <div className="toolbar-controls"><button className="filter-toggle" onClick={() => void refresh()}><Icon name="refresh" size={15}/> Refresh</button></div>
+                      <div className="toolbar-controls"><button className="filter-toggle" onClick={() => void refresh()}><Icon name="refresh" size={15}/> {t("Refresh")}</button></div>
                     </div>
                     {!snapshot.user ? (
-                      <div className="account-gate"><div className="gate-icon"><Icon name={view === "library" ? "library" : "heart"} size={26}/></div><h2>Sign in to continue</h2><p>Manage games linked to your Deadsmile Games account.</p><button className="primary-action" onClick={() => void signIn()}>{t("Sign in")}</button></div>
+                      <div className="account-gate"><div className="gate-icon"><Icon name={view === "library" ? "library" : "heart"} size={26}/></div><h2>{t("Sign in to continue")}</h2><p>{t("Manage games linked to your Deadsmile Games account.")}</p><button className="primary-action" onClick={() => void signIn()}>{t("Sign in")}</button></div>
                     ) : (
                       <div className="catalog-grid library-grid">
                         {displayedGames.map(game => (
                           <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language}
                             onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                         ))}
-                        {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? "Your library is empty." : "Your wishlist is empty."}</div>}
+                        {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? t("Your library is empty.") : t("Your wishlist is empty.")}</div>}
                       </div>
                     )}
                   </section>
@@ -1288,13 +1379,13 @@ function App() {
                     <div className="store-toolbar">
                       <div><div className="eyebrow">{view === "discover" ? "PICK YOUR NEXT ADVENTURE" : "EXPLORE THE CATALOG"}</div><h1>{pageTitle}</h1></div>
                       <div className="toolbar-controls">
-                        <label className="sort-control"><span>Show:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">New Release</option><option value="title">Alphabetical</option><option value="price">Price</option></select><Icon name="chevron" size={13}/></label>
-                        <button className={"filter-toggle " + (filterOpen ? "active" : "")} onClick={() => setFilterOpen(value => !value)}><Icon name="filter" size={16}/> Filters</button>
+                        <label className="sort-control"><span>{t("Show")}:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{t("New Release")}</option><option value="title">{t("Alphabetical")}</option><option value="price">{t("Price")}</option></select><Icon name="chevron" size={13}/></label>
+                        <button className={"filter-toggle " + (filterOpen ? "active" : "")} onClick={() => setFilterOpen(value => !value)}><Icon name="filter" size={16}/> {t("Filters")}</button>
                       </div>
                     </div>
 
-                    {updates && <div className="update-banner"><div><strong>Launcher update available — {String(updates.version ?? "")}</strong><span>{String(updates.name ?? "A new version is ready.")}</span></div><button onClick={() => { const url = updates.url; if (typeof url === "string" && url.startsWith("https://")) void openUrl(url); }}>View release <Icon name="external" size={14}/></button></div>}
-                    {error && <div className="error-strip"><span>{error}</span><button onClick={() => void refresh()}><Icon name="refresh" size={15}/> Retry</button></div>}
+                    {updates && <div className="update-banner"><div><strong>{t("Launcher update available")} — {String(updates.version ?? "")}</strong><span>{String(updates.name ?? t("A new version is ready."))}</span></div><button onClick={() => { const url = updates.url; if (typeof url === "string" && url.startsWith("https://")) void openUrl(url); }}>{t("View release")} <Icon name="external" size={14}/></button></div>}
+                    {error && <div className="error-strip"><span>{error}</span><button onClick={() => void refresh()}><Icon name="refresh" size={15}/> {t("Retry")}</button></div>}
                     {loading ? <div className="loading-grid">{Array.from({ length: 8 }, (_, index) => <div className="skeleton-card" key={index}><div/><i/><i/></div>)}</div> : (
                       <div className={"catalog-layout " + (filterOpen ? "" : "filters-hidden")}>
                         <div className="catalog-grid">
@@ -1302,28 +1393,28 @@ function App() {
                             <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language}
                               onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                           ))}
-                          {filteredGames.length === 0 && <div className="empty-state">No games match these filters.</div>}
+                          {filteredGames.length === 0 && <div className="empty-state">{t("No games match these filters.")}</div>}
                         </div>
                         {filterOpen && (
                           <aside className="filter-panel">
-                            <div className="filter-heading"><strong>Filters</strong><button onClick={handleStoreReset}>Reset</button></div>
-                            <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Keywords"/></label>
-                            <details><summary>{t("Events")}</summary><p className="filter-muted">No active events</p></details>
+                            <div className="filter-heading"><strong>{t("Filters")}</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
+                            <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Keywords")}/></label>
+                            <details><summary>{t("Events")}</summary><p className="filter-muted">{t("No active events")}</p></details>
                             <details><summary>{t("Price")}</summary>
-                              <label className="filter-option"><input type="radio" checked={priceFilter === "all"} onChange={() => setPriceFilter("all")}/> Any price</label>
-                              <label className="filter-option"><input type="radio" checked={priceFilter === "free"} onChange={() => setPriceFilter("free")}/> Free</label>
-                              <label className="filter-option"><input type="radio" checked={priceFilter === "paid"} onChange={() => setPriceFilter("paid")}/> Paid</label>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "all"} onChange={() => setPriceFilter("all")}/> {t("Any price")}</label>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "free"} onChange={() => setPriceFilter("free")}/> {t("Free")}</label>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "paid"} onChange={() => setPriceFilter("paid")}/> {t("Paid")}</label>
                             </details>
                             <details><summary>{t("Genre")}</summary>
-                              <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">All genres</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
+                              <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">{t("All genres")}</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
                             </details>
-                            <details><summary>Features</summary><p className="filter-muted">Game features</p></details>
-                            <details open><summary>Types</summary><label className="filter-option"><input type="checkbox" disabled/> Apps</label><label className="filter-option"><input type="checkbox" disabled/> Editor</label></details>
+                            <details><summary>{t("Features")}</summary><p className="filter-muted">{t("Game features")}</p></details>
+                            <details open><summary>{t("Types")}</summary><label className="filter-option"><input type="checkbox" disabled/> {t("Apps")}</label><label className="filter-option"><input type="checkbox" disabled/> {t("Editor")}</label></details>
                           </aside>
                         )}
                       </div>
                     )}
-                    {view === "discover" && settings.showNewswireOnHome !== false && snapshot.news.length > 0 && <section className="home-news"><div className="home-news-heading"><div><span className="eyebrow">DEADSMILE NEWSWIRE</span><h2>{t("News")}</h2></div><button className="text-action" onClick={() => changeView("news")}>{isPt ? "Ver todas" : language === "es" ? "Ver todas" : "View all"}</button></div><div className="home-news-grid">{snapshot.news.slice(0, 3).map(item => <button className="home-news-card" key={item.slug} onClick={() => void openNews(item)}>{(item.image || item.coverImage) && <img src={String(item.image || item.coverImage)} alt=""/>}<strong>{item.title}</strong><small>{displayDate(item.publishedAt ?? item.published_at)}</small></button>)}</div></section>}
+                    {view === "discover" && settings.showNewswireOnHome !== false && snapshot.news.length > 0 && <section className="home-news"><div className="home-news-heading"><div><span className="eyebrow">DEADSMILE NEWSWIRE</span><h2>{t("News")}</h2></div><button className="text-action" onClick={() => changeView("news")}>{t("View all")}</button></div><div className="home-news-grid">{snapshot.news.slice(0, 3).map(item => <button className="home-news-card" key={item.slug} onClick={() => void openNews(item)}>{(item.image || item.coverImage) && <img src={String(item.image || item.coverImage)} alt=""/>}<strong>{item.title}</strong><small>{displayDate(item.publishedAt ?? item.published_at)}</small></button>)}</div></section>}
                   </section>
                 )}
               </>
@@ -1336,9 +1427,9 @@ function App() {
         <div className="overlay" onMouseDown={event => { if (event.target === event.currentTarget) setDrawer(null); }}>
           {drawer === "notifications" && (
             <section className="side-drawer">
-              <header><div><span className="eyebrow">ACCOUNT ACTIVITY</span><h2>Notifications</h2></div><div className="notification-drawer-actions"><button className="text-action" onClick={() => setNotifications([])}>{isPt ? "Limpar tudo" : language === "es" ? "Borrar todo" : "Clear all"}</button><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></div></header>
+              <header><div><span className="eyebrow">{t("Account activity").toUpperCase()}</span><h2>{t("Notifications")}</h2></div><div className="notification-drawer-actions"><button className="text-action" onClick={() => setNotifications([])}>{t("Clear all")}</button><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></div></header>
               <div className="drawer-content notification-list">
-                {notifications.length === 0 ? <div className="drawer-empty"><Icon name="bell" size={28}/><strong>You are all caught up.</strong><span>Game releases, updates and news will appear here.</span></div> : notifications.map((item, index) => {
+                {notifications.length === 0 ? <div className="drawer-empty"><Icon name="bell" size={28}/><strong>{t("You are all caught up.")}</strong><span>{t("Game releases, updates and news will appear here.")}</span></div> : notifications.map((item, index) => {
                   const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
                   return <button className="notification-row" key={String(item.id ?? index)} onClick={() => openNotification(item)}><span className="notification-kind">{String(item.event_type ?? "UPDATE").replace(".", " · ").toUpperCase()}</span><strong>{String(payload.title ?? "Deadsmile Games update")}</strong><small>{displayDate(item.created_at ?? item.createdAt)}</small></button>;
                 })}
@@ -1348,17 +1439,17 @@ function App() {
 
           {drawer === "downloads" && (
             <section className="side-drawer">
-              <header><div><span className="eyebrow">DOWNLOAD MANAGER</span><h2>Downloads</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              <header><div><span className="eyebrow">{t("Download manager").toUpperCase()}</span><h2>{t("Downloads")}</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
               <div className="drawer-content">
-                {jobs.length === 0 ? <div className="drawer-empty"><Icon name="download" size={28}/><strong>No active downloads</strong><span>Downloads, paused jobs and completed installations will appear here.</span></div> :
+                {jobs.length === 0 ? <div className="drawer-empty"><Icon name="download" size={28}/><strong>{t("No active downloads")}</strong><span>{t("Downloads, paused jobs and completed installations will appear here.")}</span></div> :
                   jobs.map(job => (
                     <div className="download-row" key={job.gameId}>
-                      <div className="download-row-head"><strong>{job.title}</strong><span>{job.status}</span></div>
+                      <div className="download-row-head"><strong>{job.title}</strong><span>{downloadStatus(language, job.status)}</span></div>
                       <div className="download-progress"><i style={{ width: Math.max(0, Math.min(100, job.percent)) + "%" }}/></div>
                       <div className="download-row-foot"><span>{bytesOf(job.received)} / {bytesOf(job.total)}</span><div>
-                        {job.status === "downloading" && <button onClick={() => void downloadAction(job, "pause")}>Pause</button>}
-                        {(job.status === "paused" || job.status === "failed") && <button onClick={() => void downloadAction(job, "resume")}>Resume</button>}
-                        {!["complete", "committing"].includes(job.status) && <button onClick={() => void downloadAction(job, "cancel")}>Cancel</button>}
+                        {job.status === "downloading" && <button onClick={() => void downloadAction(job, "pause")}>{t("Pause")}</button>}
+                        {(job.status === "paused" || job.status === "failed") && <button onClick={() => void downloadAction(job, "resume")}>{t("Resume")}</button>}
+                        {!["complete", "committing"].includes(job.status) && <button onClick={() => void downloadAction(job, "cancel")}>{t("Cancel")}</button>}
                       </div></div>
                       {job.error && <small className="error-text">{job.error}</small>}
                     </div>
@@ -1369,9 +1460,9 @@ function App() {
 
           {drawer === "settings" && (
             <section className="settings-drawer">
-              <header><div><span className="eyebrow">PREFERENCES</span><h2>Settings</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              <header><div><span className="eyebrow">{t("Preferences").toUpperCase()}</span><h2>{t("Settings")}</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
               <div className="drawer-content settings-content">
-                <label className="settings-field"><span>Language</span><select value={language} onChange={event => { const value = event.target.value; setLanguage(value); void saveSettings({ ...settings, language: value }); }}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
+                <label className="settings-field"><span>{t("Language")}</span><select value={language} onChange={event => { const value = event.target.value; setLanguage(value); void saveSettings({ ...settings, language: value }); }}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
                 <label className="settings-field"><span>{t("Theme")}</span><select value={String(settings.theme ?? "dark")} onChange={event => void saveSettings({ ...settings, theme: event.target.value })}><option value="dark">{t("Dark")}</option><option value="light">{t("Light")}</option><option value="system">{t("System")}</option></select></label>
                 <label className="settings-field"><span>{t("Navigation layout")}</span><select value={String(settings.navigation ?? "expanded")} onChange={event => void saveSettings({ ...settings, navigation: event.target.value })}><option value="expanded">{t("Expanded")}</option><option value="compact">{t("Compact")}</option></select></label>
                 <button className="secondary-action settings-update-check" onClick={() => void checkLauncherUpdates()}>{t("Check for updates")}</button>
@@ -1388,65 +1479,65 @@ function App() {
 
           {drawer === "account" && (
             <section className="account-drawer">
-              <header><div><span className="eyebrow">DEADSMILE ACCOUNT</span><h2>Account</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              <header><div><span className="eyebrow">{t("Deadsmile account").toUpperCase()}</span><h2>{t("Account")}</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
               {!snapshot.user ? (
-                <div className="drawer-empty"><Icon name="user" size={28}/><strong>Sign in to your account</strong><span>Connect your account to use the library, downloads, wishlist and cloud features.</span><button className="primary-action" onClick={() => void signIn()}>Sign in</button></div>
+                <div className="drawer-empty"><Icon name="user" size={28}/><strong>{t("Sign in to your account")}</strong><span>{t("Connect your account to use the library, downloads, wishlist and cloud features.")}</span><button className="primary-action" onClick={() => void signIn()}>{t("Sign in")}</button></div>
               ) : (
                 <div className="drawer-content account-content">
                   <div className="account-profile">
                     <div className="account-avatar">{snapshot.user.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : (snapshot.user.username ?? "D").slice(0, 1).toUpperCase()}</div>
                     <div><strong>{snapshot.user.username ?? "Deadsmile user"}</strong><small>{snapshot.user.email ?? ""}</small></div>
-                    <button className="text-action" onClick={() => void logout()}>Sign out</button>
+                    <button className="text-action" onClick={() => void logout()}>{t("Sign out")}</button>
                   </div>
                   <section className="account-section">
-                    <h3>Profile</h3>
-                    <label className="settings-field"><span>Username</span><input value={profileForm.username} onChange={event => setProfileForm({ ...profileForm, username: event.target.value })}/></label>
-                    <label className="settings-field"><span>Bio</span><textarea value={profileForm.bio} onChange={event => setProfileForm({ ...profileForm, bio: event.target.value })}/></label>
-                    <label className="settings-field"><span>Website</span><input value={profileForm.websiteUrl} onChange={event => setProfileForm({ ...profileForm, websiteUrl: event.target.value })}/></label>
-                    <label className="settings-field"><span>Location</span><input value={profileForm.location} onChange={event => setProfileForm({ ...profileForm, location: event.target.value })}/></label>
-                    <button className="secondary-action" onClick={() => void saveProfile()}>Save profile</button>
+                    <h3>{t("Profile")}</h3>
+                    <label className="settings-field"><span>{t("Username")}</span><input value={profileForm.username} onChange={event => setProfileForm({ ...profileForm, username: event.target.value })}/></label>
+                    <label className="settings-field"><span>{t("Bio")}</span><textarea value={profileForm.bio} onChange={event => setProfileForm({ ...profileForm, bio: event.target.value })}/></label>
+                    <label className="settings-field"><span>{t("Website")}</span><input value={profileForm.websiteUrl} onChange={event => setProfileForm({ ...profileForm, websiteUrl: event.target.value })}/></label>
+                    <label className="settings-field"><span>{t("Location")}</span><input value={profileForm.location} onChange={event => setProfileForm({ ...profileForm, location: event.target.value })}/></label>
+                    <button className="secondary-action" onClick={() => void saveProfile()}>{t("Save profile")}</button>
                   </section>
 
                   <section className="account-section">
-                    <h3>Email address</h3>
-                    <label className="settings-field"><span>New email</span><input type="email" value={emailForm.email} onChange={event => setEmailForm({ ...emailForm, email: event.target.value })}/></label>
-                    <label className="settings-field"><span>Current password</span><input type="password" value={emailForm.password} onChange={event => setEmailForm({ ...emailForm, password: event.target.value })}/></label>
-                    <button className="secondary-action" onClick={() => void saveEmail()}>Request email change</button>
+                    <h3>{t("Email address")}</h3>
+                    <label className="settings-field"><span>{t("New email")}</span><input type="email" value={emailForm.email} onChange={event => setEmailForm({ ...emailForm, email: event.target.value })}/></label>
+                    <label className="settings-field"><span>{t("Current password")}</span><input type="password" value={emailForm.password} onChange={event => setEmailForm({ ...emailForm, password: event.target.value })}/></label>
+                    <button className="secondary-action" onClick={() => void saveEmail()}>{t("Request email change")}</button>
                   </section>
 
                   <section className="account-section">
-                    <h3>Privacy</h3>
-                    <SettingToggle label="Share game activity" value={Boolean(privacyData.shareGameActivity)} onChange={value => setPrivacyData({ ...privacyData, shareGameActivity: value })}/>
-                    <SettingToggle label="Share playtime" value={Boolean(privacyData.sharePlaytime)} onChange={value => setPrivacyData({ ...privacyData, sharePlaytime: value })}/>
-                    <SettingToggle label="Share achievements" value={Boolean(privacyData.shareAchievements)} onChange={value => setPrivacyData({ ...privacyData, shareAchievements: value })}/>
-                    <button className="secondary-action" onClick={() => void savePrivacy()}>Save privacy settings</button>
+                    <h3>{t("Privacy")}</h3>
+                    <SettingToggle label={t("Share game activity")} value={Boolean(privacyData.shareGameActivity)} onChange={value => setPrivacyData({ ...privacyData, shareGameActivity: value })}/>
+                    <SettingToggle label={t("Share playtime")} value={Boolean(privacyData.sharePlaytime)} onChange={value => setPrivacyData({ ...privacyData, sharePlaytime: value })}/>
+                    <SettingToggle label={t("Share achievements")} value={Boolean(privacyData.shareAchievements)} onChange={value => setPrivacyData({ ...privacyData, shareAchievements: value })}/>
+                    <button className="secondary-action" onClick={() => void savePrivacy()}>{t("Save privacy settings")}</button>
                   </section>
 
                   <section className="account-section">
-                    <h3>Two-step verification</h3>
-                    <p className="account-hint">{totp.enabled ? "Two-step verification is enabled." : "Protect your account with an authenticator app."}</p>
+                    <h3>{t("Two-step verification")}</h3>
+                    <p className="account-hint">{totp.enabled ? t("Two-step verification is enabled.") : t("Protect your account with an authenticator app.")}</p>
                     {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? ("otpauth://totp/" + encodeURIComponent("Deadsmile Games:" + (snapshot.user?.email ?? snapshot.user?.username ?? "account")) + "?secret=" + encodeURIComponent(String(totpSetup.secret ?? "")) + "&issuer=Deadsmile%20Games&algorithm=SHA1&digits=6&period=30"))} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
-                    {(totp.enabled || totpSetup) && <label className="settings-field"><span>Authentication code</span><input inputMode="numeric" value={totpToken} onChange={event => setTotpToken(event.target.value)} maxLength={8}/></label>}
-                    <button className="secondary-action" onClick={() => void saveTotp()}>{totp.enabled ? "Disable two-step verification" : totpSetup ? "Confirm and enable" : "Set up two-step verification"}</button>
+                    {(totp.enabled || totpSetup) && <label className="settings-field"><span>{t("Authentication code")}</span><input inputMode="numeric" value={totpToken} onChange={event => setTotpToken(event.target.value)} maxLength={8}/></label>}
+                    <button className="secondary-action" onClick={() => void saveTotp()}>{totp.enabled ? t("Disable two-step verification") : totpSetup ? t("Confirm and enable") : t("Set up two-step verification")}</button>
                   </section>
 
                   <section className="account-section">
-                    <h3>itch.io integration</h3>
-                    <p className="account-hint">{itchConnected ? "Connected to itch.io." : "Connect itch.io to sync eligible purchases."}</p>
+                    <h3>{t("itch.io integration")}</h3>
+                    <p className="account-hint">{itchConnected ? t("Connected to itch.io.") : t("Connect itch.io to sync eligible purchases.")}</p>
                     <button className="secondary-action" onClick={() => void (itchConnected
                       ? core("disconnect_itch").then(() => setItchConnected(false)).catch(reason => notify(String(reason)))
-                      : connectItch())}>{itchConnected ? "Disconnect itch.io" : "Connect itch.io"}</button>
+                      : connectItch())}>{itchConnected ? t("Disconnect itch.io") : t("Connect itch.io")}</button>
                   </section>
 
                   <section className="account-section">
-                    <h3>Active sessions</h3>
+                    <h3>{t("Active sessions")}</h3>
                     {sessions.map((session, index) => (
                       <div className="session-row" key={String(session.id ?? index)}>
                         <div><strong>{String(session.device ?? session.userAgent ?? "Device")}</strong><small>{String(session.location ?? session.createdAt ?? "")}</small></div>
-                        {session.current ? <span>Current</span> : <button onClick={async () => {
+                        {session.current ? <span>{t("Current")}</span> : <button onClick={async () => {
                           try { await core("revoke_session", { sessionId: String(session.id ?? "") }); setSessions(items => items.filter(item => item.id !== session.id)); }
                           catch (reason) { notify(String(reason)); }
-                        }}>Revoke</button>}
+                        }}>{t("Revoke")}</button>}
                       </div>
                     ))}
                   </section>
@@ -1467,20 +1558,20 @@ function App() {
 
       {preorderGame && <div className="preorder-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPreorderGame(null); }}>
         <form className="preorder-modal" onSubmit={event => { event.preventDefault(); void submitPreorder(); }}>
-          <div className="preorder-modal-head"><div><span className="eyebrow">PRE-REGISTRATION</span><h2>{preorderGame.title}</h2></div><button type="button" className="icon-button" onClick={() => setPreorderGame(null)}><Icon name="close"/></button></div>
-          <label className="settings-field"><span>First name</span><input value={preorderForm.firstName} onChange={event => setPreorderForm({ ...preorderForm, firstName: event.target.value })} maxLength={100} required/></label>
-          <label className="settings-field"><span>Last name</span><input value={preorderForm.lastName} onChange={event => setPreorderForm({ ...preorderForm, lastName: event.target.value })} maxLength={100} required/></label>
-          <label className="settings-field"><span>Age</span><input type="number" min="1" max="120" value={preorderForm.age} onChange={event => setPreorderForm({ ...preorderForm, age: event.target.value })} required/></label>
-          <p className="account-hint">A confirmation message will be sent to {snapshot.user?.email ?? "your account email"}.</p>
-          <div className="preorder-modal-actions"><button type="button" className="secondary-action" onClick={() => setPreorderGame(null)}>Cancel</button><button type="submit" className="primary-action">Pre-register</button></div>
+          <div className="preorder-modal-head"><div><span className="eyebrow">{t("Pre-registration").toUpperCase()}</span><h2>{preorderGame.title}</h2></div><button type="button" className="icon-button" onClick={() => setPreorderGame(null)}><Icon name="close"/></button></div>
+          <label className="settings-field"><span>{t("First name")}</span><input value={preorderForm.firstName} onChange={event => setPreorderForm({ ...preorderForm, firstName: event.target.value })} maxLength={100} required/></label>
+          <label className="settings-field"><span>{t("Last name")}</span><input value={preorderForm.lastName} onChange={event => setPreorderForm({ ...preorderForm, lastName: event.target.value })} maxLength={100} required/></label>
+          <label className="settings-field"><span>{t("Age")}</span><input type="number" min="1" max="120" value={preorderForm.age} onChange={event => setPreorderForm({ ...preorderForm, age: event.target.value })} required/></label>
+          <p className="account-hint">{t("A confirmation message will be sent to")} {snapshot.user?.email ?? t("your account email")}.</p>
+          <div className="preorder-modal-actions"><button type="button" className="secondary-action" onClick={() => setPreorderGame(null)}>Cancel</button><button type="submit" className="primary-action">{t("Pre-register")}</button></div>
         </form>
       </div>}
 
       {galleryImages.length > 0 && <div className="gallery-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setGalleryImages([]); }}>
-        <button className="gallery-close" onClick={() => setGalleryImages([])} aria-label="Close gallery"><Icon name="close"/></button>
-        <button className="gallery-nav gallery-prev" onClick={() => { setGalleryIndex(index => (index - 1 + galleryImages.length) % galleryImages.length); setGalleryZoom(1); }} aria-label="Previous screenshot"><Icon name="back" size={22}/></button>
-        <div className="gallery-stage"><img src={galleryImages[galleryIndex]} alt="" style={{ transform: "scale(" + galleryZoom + ")" }}/><div className="gallery-controls"><span>{galleryIndex + 1} / {galleryImages.length}</span><button onClick={() => setGalleryZoom(value => Math.max(1, value - 0.25))}>−</button><input aria-label="Zoom" type="range" min="1" max="4" step="0.25" value={galleryZoom} onChange={event => setGalleryZoom(Number(event.target.value))}/><button onClick={() => setGalleryZoom(value => Math.min(4, value + 0.25))}>+</button></div></div>
-        <button className="gallery-nav gallery-next" onClick={() => { setGalleryIndex(index => (index + 1) % galleryImages.length); setGalleryZoom(1); }} aria-label="Next screenshot"><Icon name="back" size={22}/></button>
+        <button className="gallery-close" onClick={() => setGalleryImages([])} aria-label={t("Close gallery")}><Icon name="close"/></button>
+        <button className="gallery-nav gallery-prev" onClick={() => { setGalleryIndex(index => (index - 1 + galleryImages.length) % galleryImages.length); setGalleryZoom(1); }} aria-label={t("Previous screenshot")}><Icon name="back" size={22}/></button>
+        <div className="gallery-stage"><img src={galleryImages[galleryIndex]} alt="" style={{ transform: "scale(" + galleryZoom + ")" }}/><div className="gallery-controls"><span>{galleryIndex + 1} / {galleryImages.length}</span><button onClick={() => setGalleryZoom(value => Math.max(1, value - 0.25))}>−</button><input aria-label={t("Zoom")} type="range" min="1" max="4" step="0.25" value={galleryZoom} onChange={event => setGalleryZoom(Number(event.target.value))}/><button onClick={() => setGalleryZoom(value => Math.min(4, value + 0.25))}>+</button></div></div>
+        <button className="gallery-nav gallery-next" onClick={() => { setGalleryIndex(index => (index + 1) % galleryImages.length); setGalleryZoom(1); }} aria-label={t("Next screenshot")}><Icon name="back" size={22}/></button>
       </div>}
       {notice && <div className="toast-notice">{notice}</div>}
     </div>

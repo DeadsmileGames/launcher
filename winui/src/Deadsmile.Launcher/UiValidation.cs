@@ -284,7 +284,7 @@ public sealed partial class MainWindow
             Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
             Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 36), "Body uses the EDS neutral.200 token #202024");
             Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 16, 16, 20), "Sidebar uses the EDS neutral.100 token #101014");
-            if (AppWindowTitleBar.IsCustomizationSupported())
+            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
                 Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
                     "Native caption buttons follow the active EDS dark sidebar surface");
             Check(GameGrid.Items.Count == 5 && featuredGame is not null &&
@@ -417,7 +417,7 @@ public sealed partial class MainWindow
             await Resize(640, 480); SettingsLanguage.StartBringIntoView(); await Task.Delay(300); Fits(SettingsLanguage, "Language setting fits at minimum width"); await Capture("11-settings-640");
             await Resize(1280, 800); ThemeChoice.SelectedIndex = 1; SettingsPanel.ChangeView(null, 0, null, true); await Task.Delay(300);
             Check(Root.RequestedTheme == ElementTheme.Light && ((SolidColorBrush)Root.Background).Color.R > 240, "Light theme applies immediately with native resources");
-            if (AppWindowTitleBar.IsCustomizationSupported())
+            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
                 Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
                     "Native caption buttons follow the active EDS light sidebar surface");
             var lightPalette = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries["Light"];

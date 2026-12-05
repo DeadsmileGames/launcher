@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { QRCodeSVG } from "qrcode.react";
 
 type Loose = Record<string, unknown>;
@@ -157,6 +158,17 @@ function displayDate(value: unknown): string {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
 }
 
+async function sendBackgroundNotification(title: string, body: string) {
+  if (document.hasFocus()) return;
+  try {
+    let granted = await isPermissionGranted();
+    if (!granted) granted = (await requestPermission()) === "granted";
+    if (granted) sendNotification({ title, body, sound: "Default" });
+  } catch {
+    // Native notifications may be unavailable until the app is installed.
+  }
+}
+
 function App() {
   const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
   const [runtime, setRuntime] = useState<Runtime>(emptyRuntime);
@@ -232,7 +244,9 @@ function App() {
           all.findIndex(other => other.id === item.id) === index).slice(0, 50));
         const newest = result.notifications[0];
         const payload = newest.payload && typeof newest.payload === "object" ? newest.payload as Loose : {};
-        notify(String(payload.title ?? newest.event_type ?? "New Deadsmile update"));
+        const title = String(payload.title ?? newest.event_type ?? "New Deadsmile update");
+        notify(title);
+        if (settings.notifications !== false) void sendBackgroundNotification(title, "Deadsmile Games has a new update.");
       }
       if (result.achievementToasts?.length) {
         const enabled = settings.achievementToasts !== false;
@@ -240,6 +254,7 @@ function App() {
           const first = result.achievementToasts[0];
           const title = typeof first.achievement.title === "string" ? first.achievement.title : "Achievement unlocked";
           notify(title);
+          if (settings.notifications !== false) void sendBackgroundNotification("Achievement unlocked", title);
         }
       }
     } catch {

@@ -227,11 +227,11 @@ public sealed partial class MainWindow
                 "Notifications use the active bell when enabled and the silent glyph only when disabled");
             var originalLanguage = Locale.Language;
             Locale.Language = "pt-BR"; ApplyLanguage();
-            Check(ProfileFullName.Header?.ToString() == "Nome completo", "Profile field headers translate to Portuguese");
+            Check(ProfileUsername.Header?.ToString() == "Nome de usuário", "Profile field headers translate to Portuguese");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Portuguese");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartilhar atividade de jogos", "Privacy settings translate to Portuguese");
             Locale.Language = "es"; ApplyLanguage();
-            Check(ProfileFullName.Header?.ToString() == "Nombre completo", "Profile field headers translate to Spanish");
+            Check(ProfileUsername.Header?.ToString() == "Nombre de usuario", "Profile field headers translate to Spanish");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Spanish");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartir actividad de juegos", "Privacy settings translate to Spanish");
             Locale.Language = originalLanguage; ApplyLanguage(); ShowPage();

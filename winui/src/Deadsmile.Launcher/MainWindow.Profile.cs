@@ -65,10 +65,9 @@ public sealed partial class MainWindow
             var account = await Api.Get("/account");
             if (User is null || User.S("id") != requestedUserId) return;
             if (account is null) throw new LauncherException("INVALID_RESPONSE");
-            ProfileFullName.Text = account.S("fullName", "full_name");
             ProfileUsername.Text = account.S("username"); ProfileBio.Text = account.S("bio");
             ProfileWebsite.Text = account.S("websiteUrl"); ProfileLocation.Text = account.S("location");
-            ProfileDisplayName.Text = account.S("fullName", "full_name", "username");
+            ProfileDisplayName.Text = account.S("username");
             ProfileDisplayEmail.Text = account.S("email");
             await SetProfilePicture(ProfileSettingsAvatar, account.S("avatarUrl"));
             ProfileFields.Visibility = Visibility.Visible; ProfileSignInPrompt.Visibility = Visibility.Collapsed;
@@ -142,13 +141,12 @@ public sealed partial class MainWindow
         {
             var result = await Api.Patch("/account", new
             {
-                fullName = ProfileFullName.Text.Trim(),
                 username = ProfileUsername.Text.Trim(), bio = ProfileBio.Text,
                 websiteUrl = ProfileWebsite.Text.Trim(), location = ProfileLocation.Text.Trim(),
             });
             if (result is null) throw new LauncherException("INVALID_RESPONSE");
             User = result.DeepClone();
-            ProfileDisplayName.Text = result.S("fullName", "full_name", "username");
+            ProfileDisplayName.Text = result.S("username");
             ProfileDisplayEmail.Text = result.S("email");
             Username.Text = result.S("username");
             await SetProfilePicture(ProfileSettingsAvatar, result.S("avatarUrl"));

@@ -381,7 +381,6 @@
           <Button Tag="Sign in" Content="Sign in" Click="ProfileSignInClick" HorizontalAlignment="Left"/>
          </StackPanel>
          <StackPanel x:Name="ProfileFields" Spacing="12" Visibility="Collapsed">
-          <TextBox x:Name="ProfileFullName" Tag="Full name" Header="Full name" MaxLength="80"/>
           <TextBox x:Name="ProfileUsername" Tag="Username" Header="Username" MaxLength="24"/>
           <TextBox x:Name="ProfileBio" Tag="Bio" Header="Bio" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"/>
           <TextBox x:Name="ProfileWebsite" Tag="Website URL" Header="Website URL" MaxLength="2000"/>

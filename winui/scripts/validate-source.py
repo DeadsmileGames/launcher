@@ -171,6 +171,7 @@ for path in launcher.rglob("*.xaml"):
 
 main_xaml = (launcher / "MainWindow.xaml").read_text(encoding="utf-8")
 app_xaml = (launcher / "App.xaml").read_text(encoding="utf-8")
+eds_xaml = (launcher / "EpicDesignSystem.xaml").read_text(encoding="utf-8")
 main_code = (launcher / "MainWindow.xaml.cs").read_text(encoding="utf-8")
 portal_code = (launcher / "MainWindow.Portal.cs").read_text(encoding="utf-8")
 appearance_code = (launcher / "MainWindow.Appearance.cs").read_text(encoding="utf-8")
@@ -181,6 +182,45 @@ profile_code = (launcher / "MainWindow.Profile.cs").read_text(encoding="utf-8")
 gallery_code = (launcher / "MainWindow.Gallery.cs").read_text(encoding="utf-8")
 native_code = (launcher / "Services" / "NativeWindow.cs").read_text(encoding="utf-8")
 program_code = (launcher / "Program.cs").read_text(encoding="utf-8")
+
+# Epic Design System: validate official semantic tokens and the native WinUI component port.
+check('Source="EpicDesignSystem.xaml"' in app_xaml and
+      'x:Key="EdsBackgroundDefaultBrush" Color="#FF202024"' in eds_xaml and
+      'x:Key="EdsBackgroundSidebarBrush" Color="#FF101014"' in eds_xaml and
+      'x:Key="EdsFillAccentBrush" Color="#FF33BFFF"' in eds_xaml and
+      'x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"' in eds_xaml and
+      'x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"' in eds_xaml,
+      "EDS high-density neutral, accent and on-accent semantic tokens are loaded by the application")
+check(all(f'<ResourceDictionary x:Key="{theme}"' in eds_xaml for theme in ("Default", "Light", "HighContrast")) and
+      'x:Key="ButtonBackgroundPointerOver"' in eds_xaml and
+      'x:Key="AccentButtonBackgroundPointerOver"' in eds_xaml and
+      'x:Key="SubtleButtonBackgroundPointerOver"' in eds_xaml and
+      'x:Key="TextControlBorderBrushFocused"' in eds_xaml and
+      'x:Key="ComboBoxBackgroundBorderBrushFocused"' in eds_xaml,
+      "EDS token maps preserve native WinUI control states across dark, light and high-contrast themes")
+check('x:Key="LauncherButtonStyle"' in eds_xaml and
+      'BasedOn="{StaticResource DefaultButtonStyle}"' in eds_xaml and
+      'x:Key="LauncherPrimaryButtonStyle"' in eds_xaml and
+      'BasedOn="{StaticResource AccentButtonStyle}"' in eds_xaml and
+      'x:Key="LauncherSubtleButtonStyle"' in eds_xaml and
+      'BasedOn="{StaticResource SubtleButtonStyle}"' in eds_xaml and
+      'x:Key="LauncherSearchBoxStyle"' in eds_xaml and
+      'x:Key="LauncherIconButtonStyle"' in eds_xaml and
+      'x:Key="Panel"' in eds_xaml,
+      "EDS solid, CTA, ghost, action icon, SearchInput and Card variants are implemented on native templates")
+check('FontSize" Value="12"' in eds_xaml and 'FontSize" Value="14"' in eds_xaml and
+      'FontSize" Value="18"' in eds_xaml and 'FontSize" Value="28"' in eds_xaml and
+      'FontSize" Value="36"' in eds_xaml and
+      'TextControlThemeMinHeight">36</x:Double>' in eds_xaml and
+      'Height" Value="28"' in eds_xaml and 'Height" Value="36"' in eds_xaml and
+      'CornerRadius" Value="12"' in eds_xaml and
+      'x:Key="EdsInterFontFamily">Inter</FontFamily>' in eds_xaml,
+      "EDS high-density typography, control dimensions, card radius and Inter family mapping are present")
+check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Data="M11.5 2.25a8.25 8.25' in main_xaml and
+      'EdsBackgroundElevatedLowBrush' in main_xaml and 'EdsBorderFaintBrush' in main_xaml and
+      'CardBackgroundFillColorDefaultBrush' not in main_xaml and
+      'CardStrokeColorDefaultBrush' not in main_xaml,
+      "Search uses the official EDS magnifier and game cards use EDS semantic surfaces")
 check("private void ShowForActivation()" in main_code and "AppWindow.Show();" in main_code and
       "ShowForActivation();" in main_code and "ValidationShowForActivation" in main_code,
       "Secondary launcher activation explicitly restores a hidden window")
@@ -276,7 +316,7 @@ check('OrderInstalledGames(Catalog, installs.Installed.Keys)' in main_code and
       "var jobs = downloads.Jobs.Where" in main_code and "var installedGrid = new GridView" in main_code and
       "SettingsBody.Width = Math.Max(0, SettingsPanel.ActualWidth - 16)" in main_code and
       "DetailContent.Width = Math.Max(0, DetailPanel.ActualWidth - 16)" in main_code and
-      'LauncherMutedTextBrush' in app_xaml and 'LauncherMutedTextBrush' in main_xaml,
+      'LauncherMutedTextBrush' in eds_xaml and 'LauncherMutedTextBrush' in main_xaml,
       "Downloads place the queue before a responsive installed games grid and pages fill their viewport")
 
 check('var hasBackgroundVideo = game.BackgroundVideo.Length > 0;' in main_code and

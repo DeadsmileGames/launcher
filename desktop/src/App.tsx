@@ -158,6 +158,9 @@ const localized: Record<string, [string, string]> = {
   "Clear search": ["Limpar pesquisa", "Borrar búsqueda"],
   "Account menu": ["Menu da conta", "Menú de cuenta"],
   "Quick launch": ["Início rápido", "Inicio rápido"],
+  "Availability": ["Disponibilidade", "Disponibilidad"],
+  "All games": ["Todos os jogos", "Todos los juegos"],
+  "Released": ["Lançados", "Lanzados"],
   "Installed games appear here": ["Os jogos instalados aparecerão aqui", "Los juegos instalados aparecerán aquí"],
   "Loading details…": ["Carregando detalhes…", "Cargando detalles…"],
   "Visit ESRB ratings guide": ["Consultar guia de classificação ESRB", "Consultar guía de clasificación ESRB"],
@@ -432,6 +435,7 @@ function App() {
   const [sort, setSort] = useState("newest");
   const [priceFilter, setPriceFilter] = useState("all");
   const [genreFilter, setGenreFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [accountMenu, setAccountMenu] = useState(false);
   const [notice, setNotice] = useState("");
@@ -653,14 +657,15 @@ function App() {
       ].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
       const matchesPrice = priceFilter === "all" || (priceFilter === "free" ? isFree(game) : !isFree(game));
       const matchesGenre = genreFilter === "all" || (game.genres ?? []).includes(genreFilter);
-      return matchesText && matchesPrice && matchesGenre;
+      const matchesStatus = statusFilter === "all" || (statusFilter === "released" ? game.status === "released" : game.status !== "released");
+      return matchesText && matchesPrice && matchesGenre && matchesStatus;
     });
     result = [...result];
     if (sort === "title") result.sort((a, b) => a.title.localeCompare(b.title));
     if (sort === "price") result.sort((a, b) => Number(a.price ?? 0) - Number(b.price ?? 0));
     if (sort === "newest") result.sort((a, b) => String(b.releaseDate ?? "").localeCompare(String(a.releaseDate ?? "")));
     return result;
-  }, [games, query, priceFilter, genreFilter, sort]);
+  }, [games, query, priceFilter, genreFilter, statusFilter, sort]);
 
   const searchSuggestions = useMemo(() => {
     const value = query.trim().toLocaleLowerCase();
@@ -1076,6 +1081,7 @@ function App() {
     setQuery("");
     setPriceFilter("all");
     setGenreFilter("all");
+    setStatusFilter("all");
     setSort("newest");
   };
 
@@ -1086,7 +1092,7 @@ function App() {
   const jobs = runtime.downloads ?? snapshot.downloads ?? [];
   const isStoreView = view === "discover" || view === "browse";
   const isLibraryView = view === "library" || view === "wishlist";
-  const activeFilterCount = Number(priceFilter !== "all") + Number(genreFilter !== "all");
+  const activeFilterCount = Number(priceFilter !== "all") + Number(genreFilter !== "all") + Number(statusFilter !== "all") + Number(Boolean(query.trim()));
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
   const appClasses = [
     "app-frame",
@@ -1404,7 +1410,11 @@ function App() {
                         <aside className="filter-panel">
                             <div className="filter-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
                             <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Keywords")}/></label>
-                            <details><summary>{t("Events")}</summary><p className="filter-muted">{t("No active events")}</p></details>
+                            <details><summary>{t("Availability")}</summary>
+                              <label className="filter-option"><input type="radio" checked={statusFilter === "all"} onChange={() => setStatusFilter("all")}/> {t("All games")}</label>
+                              <label className="filter-option"><input type="radio" checked={statusFilter === "released"} onChange={() => setStatusFilter("released")}/> {t("Released")}</label>
+                              <label className="filter-option"><input type="radio" checked={statusFilter === "upcoming"} onChange={() => setStatusFilter("upcoming")}/> {t("Coming soon")}</label>
+                            </details>
                             <details><summary>{t("Price")}</summary>
                               <label className="filter-option"><input type="radio" checked={priceFilter === "all"} onChange={() => setPriceFilter("all")}/> {t("Any price")}</label>
                               <label className="filter-option"><input type="radio" checked={priceFilter === "free"} onChange={() => setPriceFilter("free")}/> {t("Free")}</label>
@@ -1413,8 +1423,6 @@ function App() {
                             <details><summary>{t("Genre")}</summary>
                               <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">{t("All genres")}</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
                             </details>
-                            <details><summary>{t("Features")}</summary><p className="filter-muted">{t("Game features")}</p></details>
-                            <details open><summary>{t("Types")}</summary><label className="filter-option"><input type="checkbox" disabled/> {t("Apps")}</label><label className="filter-option"><input type="checkbox" disabled/> {t("Editor")}</label></details>
                           </aside>
                       </div>
                     )}

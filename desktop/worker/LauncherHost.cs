@@ -139,13 +139,30 @@ internal sealed class LauncherHost : IDisposable
 
         return new
         {
-            games = catalog.Select(item => item.Data.DeepClone()).ToArray(),
+            games = catalog.Select(EnrichGame).ToArray(),
             news = news?.DeepClone(),
             user = user?.DeepClone(),
             installed = installs.Installed.Values.ToArray(),
             downloads = DownloadSnapshots(),
+            playtime = storage.Read("playtime.json", new Dictionary<string, double>()),
             preferences
         };
+    }
+
+    private static JsonNode EnrichGame(Game game)
+    {
+        var data = (JsonObject)game.Data.DeepClone();
+        data["posterImage"] = game.Poster;
+        data["productIcon"] = game.ProductIcon;
+        data["backgroundVideo"] = game.BackgroundVideo;
+        data["releaseAt"] = ReleaseSchedule.GetReleaseInstant(game.Data.S("releaseDate", "release_date"))?.ToString("O");
+        data["preorderWindowOpen"] = game.PreorderWindowOpen;
+        data["resolvedScreenshots"] = new JsonArray(
+            game.Screenshots.Concat(game.HeroImages)
+                .Where(image => !string.IsNullOrWhiteSpace(image))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(image => (JsonNode?)JsonValue.Create(image)).ToArray());
+        return data;
     }
 
     private object RuntimeState(bool drainEvents = false)
@@ -186,7 +203,8 @@ internal sealed class LauncherHost : IDisposable
         total = job.Total,
         percent = job.Percent,
         error = job.Error,
-        completedAt = job.CompletedAt
+        completedAt = job.CompletedAt,
+        busy = downloads.Busy(job.Id)
     }).ToArray();
 
     private async Task<JsonNode?> GameDetails(JsonObject payload)
@@ -204,7 +222,7 @@ internal sealed class LauncherHost : IDisposable
                     if (owned.At(key) is { } value) target[key] = value.DeepClone();
             }
         }
-        return game;
+        return EnrichGame(new Game(game));
     }
 
     private async Task<JsonNode?> NewsItem(JsonObject payload)
@@ -422,12 +440,18 @@ internal sealed class LauncherHost : IDisposable
             locale.Language = language;
             storage.Write("winui-language.json", language);
         }
+        var theme = Text(payload, "theme", "dark");
+        if (theme is not ("dark" or "light" or "system")) theme = "dark";
+        var navigation = Text(payload, "navigation", "expanded");
+        if (navigation is not ("compact" or "expanded")) navigation = "expanded";
         preferences = new Dictionary<string, object?>
         {
-            ["theme"] = Text(payload, "theme", "dark"),
+            ["theme"] = theme,
+            ["navigation"] = navigation,
             ["animations"] = Bool(payload, "animations", true),
             ["rotateBanners"] = Bool(payload, "rotateBanners", true),
             ["achievementToasts"] = Bool(payload, "achievementToasts", true),
+            ["windowsMaterials"] = Bool(payload, "windowsMaterials", true),
             ["notifications"] = Bool(payload, "notifications", true),
             ["videoBackgrounds"] = Bool(payload, "videoBackgrounds", true),
             ["showNewswireOnHome"] = Bool(payload, "showNewswireOnHome", true),
@@ -445,9 +469,11 @@ internal sealed class LauncherHost : IDisposable
         return new Dictionary<string, object?>
         {
             ["theme"] = old.Theme,
+            ["navigation"] = old.Navigation,
             ["animations"] = old.Animations,
             ["rotateBanners"] = old.RotateBanners,
             ["achievementToasts"] = old.AchievementToasts,
+            ["windowsMaterials"] = old.WindowsMaterials,
             ["notifications"] = old.Notifications,
             ["videoBackgrounds"] = old.VideoBackgrounds,
             ["showNewswireOnHome"] = old.ShowNewswireOnHome,
@@ -501,9 +527,11 @@ internal sealed class LauncherHost : IDisposable
     private sealed record UiPreferenceFallback
     {
         public string Theme { get; init; } = "dark";
+        public string Navigation { get; init; } = "expanded";
         public bool Animations { get; init; } = true;
         public bool RotateBanners { get; init; } = true;
         public bool AchievementToasts { get; init; } = true;
+        public bool WindowsMaterials { get; init; } = true;
         public bool Notifications { get; init; } = true;
         public bool VideoBackgrounds { get; init; } = true;
         public bool ShowNewswireOnHome { get; init; } = true;

@@ -351,7 +351,12 @@
     "Update check unavailable.": "Update check unavailable.",
     "Awaiting email confirmation": "Awaiting email confirmation",
     "Open your account inbox and confirm the pre-registration email.": "Open your account inbox and confirm the pre-registration email.",
-    "This account is already registered for this game.": "This account is already registered for this game."
+    "This account is already registered for this game.": "This account is already registered for this game.",
+    "Continue in browser": "Continue in browser",
+    "Sign in securely through the Deadsmile Games website. You will return here when authentication is complete.": "Sign in securely through the Deadsmile Games website. You will return here when authentication is complete.",
+    "This sign-in link is invalid or expired. Start sign-in again.": "This sign-in link is invalid or expired. Start sign-in again.",
+    "Signed in successfully.": "Signed in successfully.",
+    "Show the latest stories on the home page. Scroll horizontally to explore more.": "Show the latest stories on the home page. Scroll horizontally to explore more."
   },
   "pt-BR": {
     "Achievement unlocked": "Conquista desbloqueada",
@@ -705,7 +710,12 @@
     "Update check unavailable.": "Não foi possível verificar atualizações.",
     "Awaiting email confirmation": "Aguardando confirmação por e-mail",
     "Open your account inbox and confirm the pre-registration email.": "Acesse a caixa de entrada da sua conta e confirme o e-mail do pré-cadastro.",
-    "This account is already registered for this game.": "Esta conta já está inscrita neste jogo."
+    "This account is already registered for this game.": "Esta conta já está inscrita neste jogo.",
+    "Continue in browser": "Continuar no navegador",
+    "Sign in securely through the Deadsmile Games website. You will return here when authentication is complete.": "Entre com segurança pelo site da Deadsmile Games. Você voltará ao launcher quando a autenticação terminar.",
+    "This sign-in link is invalid or expired. Start sign-in again.": "Este link de login é inválido ou expirou. Inicie o login novamente.",
+    "Signed in successfully.": "Login realizado com sucesso.",
+    "Show the latest stories on the home page. Scroll horizontally to explore more.": "Mostrar as notícias mais recentes na página inicial. Role horizontalmente para ver mais."
   },
   "es": {
     "Achievement unlocked": "Logro desbloqueado",
@@ -1059,6 +1069,11 @@
     "Update check unavailable.": "No se pudieron comprobar las actualizaciones.",
     "Awaiting email confirmation": "Pendiente de confirmación por correo",
     "Open your account inbox and confirm the pre-registration email.": "Abre la bandeja de entrada de tu cuenta y confirma el correo de preinscripción.",
-    "This account is already registered for this game.": "Esta cuenta ya está registrada para este juego."
+    "This account is already registered for this game.": "Esta cuenta ya está registrada para este juego.",
+    "Continue in browser": "Continuar en el navegador",
+    "Sign in securely through the Deadsmile Games website. You will return here when authentication is complete.": "Inicia sesión de forma segura en el sitio de Deadsmile Games. Volverás al launcher cuando termine la autenticación.",
+    "This sign-in link is invalid or expired. Start sign-in again.": "Este enlace de inicio de sesión no es válido o ha caducado. Vuelve a iniciar sesión.",
+    "Signed in successfully.": "Sesión iniciada correctamente.",
+    "Show the latest stories on the home page. Scroll horizontally to explore more.": "Mostrar las últimas noticias en la página de inicio. Desplázate horizontalmente para ver más."
   }
 }

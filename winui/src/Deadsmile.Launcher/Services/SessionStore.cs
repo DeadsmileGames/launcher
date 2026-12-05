@@ -42,6 +42,64 @@ public sealed class SessionStore(Storage storage)
             catch { storage.Log("SESSION_PERSIST_UNAVAILABLE"); }
         }
     }
+    public void SavePendingAuth(LauncherAuthRequest request)
+    {
+        if (!LauncherAuthFlow.IsValidPending(request))
+            throw new LauncherException("LAUNCHER_AUTH_INVALID_CALLBACK");
+
+        lock (gate)
+        {
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(request, Storage.JsonOptions);
+            Storage.AtomicWrite(storage.FilePath("winui-pending-auth.dat"), Transform(bytes, true));
+        }
+    }
+
+    public LauncherAuthRequest? LoadPendingAuth()
+    {
+        lock (gate)
+        {
+            var path = storage.FilePath("winui-pending-auth.dat");
+            try
+            {
+                if (!File.Exists(path)) return null;
+                if (new FileInfo(path).Length > 8192)
+                {
+                    File.Delete(path);
+                    return null;
+                }
+
+                var bytes = Transform(File.ReadAllBytes(path), false);
+                var request = JsonSerializer.Deserialize<LauncherAuthRequest>(bytes, Storage.JsonOptions);
+                if (LauncherAuthFlow.IsValidPending(request)) return request;
+
+                File.Delete(path);
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or System.ComponentModel.Win32Exception)
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception) { }
+                storage.Log("PENDING_AUTH_RESTORE_UNAVAILABLE");
+                return null;
+            }
+        }
+    }
+
+    public void ClearPendingAuth()
+    {
+        lock (gate)
+        {
+            try
+            {
+                var path = storage.FilePath("winui-pending-auth.dat");
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                storage.Log("PENDING_AUTH_CLEANUP_PENDING");
+            }
+        }
+    }
+
     private static byte[] Transform(byte[] bytes, bool protect)
     {
         var input = new Blob { Size = bytes.Length, Data = Marshal.AllocHGlobal(bytes.Length) };

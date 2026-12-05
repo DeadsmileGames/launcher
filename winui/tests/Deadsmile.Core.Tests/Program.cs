@@ -26,6 +26,23 @@ Add("Alternate achievement fields preserve the original API contract", () =>
     Check(metadata.At("unlocked_at", "unlockedAt").S() == "2026-10-12");
     Check(metadata.At("error").S("code") == "UNAUTHENTICATED");
 });
+Add("Launcher browser authentication uses PKCE and rejects unsafe callbacks", () =>
+{
+    var now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
+    var request = LauncherAuthFlow.Create(now);
+    Check(LauncherAuthFlow.IsValidPending(request, now));
+    Check(request.State.Length == 43 && request.CodeChallenge.Length == 43);
+    var code = new string('a', 43);
+    var callback = new Uri("deadsmile://auth/callback?code=" + code + "&state=" + request.State);
+    Check(LauncherAuthFlow.TryParseCallback(callback, out var parsedCode, out var parsedState));
+    Check(parsedCode == code && LauncherAuthFlow.MatchesState(request, parsedState, now));
+    Check(!LauncherAuthFlow.MatchesState(request, new string('b', 43), now));
+    Check(!LauncherAuthFlow.IsValidPending(request, now.AddMinutes(11)));
+    Check(!LauncherAuthFlow.IsValidPending(request with { CodeChallenge = new string('b', 43) }, now));
+    Check(!LauncherAuthFlow.TryParseCallback(new Uri("deadsmile://evil/callback?code=" + code + "&state=" + request.State), out _, out _));
+    Check(!LauncherAuthFlow.TryParseCallback(new Uri("deadsmile://auth/callback?code=" + code + "&state=" + request.State + "&extra=1"), out _, out _));
+    Check(!LauncherAuthFlow.TryParseCallback(new Uri("deadsmile://auth/callback?code=" + code + "&code=" + code + "&state=" + request.State), out _, out _));
+});
 Add("Private IPv4 and mapped IPv6 cannot be download targets", () =>
 {
     foreach (var ip in new[] { "127.0.0.1", "10.0.0.1", "172.16.0.1", "192.168.1.1", "169.254.169.254",
@@ -362,7 +379,7 @@ Async("CSRF refresh retries one write with a fresh token", async () =>
         writes++; Check(req.Headers.GetValues("X-CSRF-Token").Single() == "token" + tokens);
         return writes == 1 ? Reply(403, "{\"error\":{\"code\":\"CSRF_VALIDATION_FAILED\"}}") : Reply(200, "{\"data\":{\"id\":\"user\"}}");
     }));
-    Check((await api.Post("/auth/launcher-login", new { email = "test", password = "test" })).S("id") == "user");
+    Check((await api.Post("/auth/launcher/exchange", new { code = new string('a', 43), state = new string('b', 43), codeVerifier = new string('c', 43) })).S("id") == "user");
     Check(tokens == 2 && writes == 2);
 });
 Async("API unauthorized responses notify session invalidation", async () =>
@@ -480,7 +497,7 @@ Async("A stale unauthorized response cannot invalidate a newer login", async () 
         req.RequestUri!.AbsolutePath.EndsWith("/auth/me") ? pending.Task :
         Task.FromResult(Reply(200, req.RequestUri.AbsolutePath.EndsWith("/csrf") ? "{\"data\":{\"token\":\"csrf\"}}" : "{\"data\":{\"id\":\"new-session\"}}"))));
     var invalidated = false; api.Invalidated += () => invalidated = true;
-    var stale = api.Get("/auth/me"); await api.Post("/auth/launcher-login", new { email = "fixture", password = "fixture" });
+    var stale = api.Get("/auth/me"); await api.Post("/auth/launcher/exchange", new { code = new string('a', 43), state = new string('b', 43), codeVerifier = new string('c', 43) });
     pending.SetResult(Reply(401, "{\"error\":{\"code\":\"UNAUTHENTICATED\"}}"));
     await RejectAsync(async () => await stale); Check(!invalidated);
 });

@@ -341,6 +341,67 @@ check("*.exe" not in build_workflow.lower() and "setup-x64" not in build_workflo
 check("*.exe" not in release_workflow.lower() and "Setup EXE" not in release_workflow, "Production release must not depend on an EXE installer")
 check(not (root / "scripts" / "test-installers.ps1").exists(), "Installer smoke tests must be replaced by MSIX-only tests")
 
+auth_flow_code = (core / "LauncherAuthFlow.cs").read_text(encoding="utf-8")
+session_store_code = (launcher / "Services" / "SessionStore.cs").read_text(encoding="utf-8")
+live_code = (core / "LiveLibrary.cs").read_text(encoding="utf-8")
+check("RandomNumberGenerator.GetBytes(32)" in auth_flow_code and
+      "SHA256.HashData" in auth_flow_code and
+      "CryptographicOperations.FixedTimeEquals" in auth_flow_code and
+      "TryParseCallback" in auth_flow_code and
+      "MatchesState" in auth_flow_code,
+      "Launcher browser handoff uses cryptographic state, PKCE S256 and constant-time callback validation")
+check("SavePendingAuth" in session_store_code and
+      "LoadPendingAuth" in session_store_code and
+      "ClearPendingAuth" in session_store_code and
+      "CryptProtectData" in session_store_code and
+      "winui-pending-auth.dat" in session_store_code,
+      "Pending browser authentication state is protected with per-user DPAPI and removed after use")
+check('POST auth/(launcher/exchange|logout)' in api_code and
+      '^auth/(launcher/exchange|logout)check(csproj.findtext(".//UseWinUI") == "true", "WinUI must be enabled")
+check(csproj.findtext(".//PublishTrimmed") == "false", "Trimming must remain disabled until runtime tested")
+check(csproj.findtext(".//WindowsAppSDKSelfContained") == "true", "Missing bundled Windows App SDK")
+check(csproj.findtext(".//SelfContained") == "true", "Missing bundled .NET")
+check(not list(root.rglob("*.pfx")), "Private certificates must not be included")
+print(f"Structural checks: {checks}; failures: {len(errors)}")
+for error in errors: print("FAIL", error)
+print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")
+sys.exit(1 if errors else 0)
+
+ in api_code and
+      "launcher-login" not in api_code and "verify-2fa" not in api_code,
+      "Launcher API allowlist exposes only the one-time browser exchange instead of collecting account passwords")
+check('private async Task CompleteBrowserSignIn(Uri callback)' in portal_code and
+      'LauncherAuthFlow.TryParseCallback(callback' in portal_code and
+      'LauncherAuthFlow.MatchesState(pending, state)' in portal_code and
+      'Api.Post("/auth/launcher/exchange"' in portal_code and
+      'Api.Get("/auth/me")' in portal_code and
+      'loginDialog?.Hide()' in portal_code,
+      "Browser callback is validated, exchanged once, account-verified and returns focus to the native launcher")
+check("newsItems.Take(2)" not in portal_code and
+      "LoadMoreNews()" in portal_code and
+      "newsOffset" in portal_code and
+      "HomeNewsScrollChanged" in portal_code and
+      "ContentPageViewChanged" in portal_code and
+      'x:Name="HomeNewsScroll"' in main_xaml,
+      "Newswire uses paginated lazy loading instead of truncating Home to two posts")
+check("NavigationViewPaneDisplayMode.Auto" in appearance_code and
+      "UpdateAdaptiveNavigation();" in appearance_code and
+      "UpdateAdaptiveNavigation();" in main_code and
+      "PreferredMinimumWidth = 640" in main_code and
+      "PreferredMinimumHeight = 480" in main_code and
+      "AppTitleBar.IsPaneToggleButtonVisible = true" in appearance_code,
+      "Launcher navigation and minimum window size adapt to compact and minimal WinUI breakpoints")
+check("DownloadStructureKey()" in main_code and
+      "UpdateDownloadProgress()" in main_code and
+      "downloadProgressViews[job.Id]" in main_code and
+      "downloads.Jobs.Any(x =>" not in main_code and
+      "ItemContainerTransitions = null" in main_code,
+      "Download progress updates existing controls without rebuilding completed or installed game cards")
+check('"video.published"' in live_code and '"video.updated"' in live_code and
+      '"video.deleted"' in live_code and '"wishlist.updated"' in live_code and
+      "game.available" not in live_code and "launcher.updated" not in live_code,
+      "Live refresh listens only to persisted API event types, including video and wishlist changes")
+
 csproj = ET.parse(launcher / "Deadsmile.Launcher.csproj")
 check(csproj.findtext(".//UseWinUI") == "true", "WinUI must be enabled")
 check(csproj.findtext(".//PublishTrimmed") == "false", "Trimming must remain disabled until runtime tested")

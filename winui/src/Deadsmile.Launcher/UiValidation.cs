@@ -142,13 +142,19 @@ public sealed partial class MainWindow
             if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible)
             {
                 var scale = bitmap.PixelWidth / Root.ActualWidth;
-                void Pixel(int x, int y, byte value, string label)
+                void Pixel(int x, int y, Windows.UI.Color expected, string label)
                 {
                     var offset = (y * bitmap.PixelWidth + x) * 4;
-                    Check(bytes[offset] == value && bytes[offset + 1] == value && bytes[offset + 2] == value && bytes[offset + 3] == 255, label + " in " + name);
+                    Check(bytes[offset] == expected.B && bytes[offset + 1] == expected.G &&
+                        bytes[offset + 2] == expected.R && bytes[offset + 3] == expected.A,
+                        label + " in " + name);
                 }
-                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), 32, "Rendered sidebar is 202020");
-                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, 39, "Rendered body is 272727");
+                var sidebarColor = ((SolidColorBrush)Shell.Background).Color;
+                var bodyColor = ((SolidColorBrush)Root.Background).Color;
+                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), sidebarColor,
+                    "Rendered sidebar matches the active EDS sidebar surface");
+                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, bodyColor,
+                    "Rendered body matches the active EDS base surface");
             }
             var file = await (await StorageFolder.GetFolderFromPathAsync(output)).CreateFileAsync(name + ".png", CreationCollisionOption.ReplaceExisting);
             using var stream = await file.OpenAsync(FileAccessMode.ReadWrite);

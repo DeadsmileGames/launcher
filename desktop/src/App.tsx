@@ -100,8 +100,12 @@ async function core<T>(command: string, payload: Loose = {}): Promise<T> {
 
 function listOf<T>(value: unknown): T[] {
   if (Array.isArray(value)) return value as T[];
-  if (value && typeof value === "object" && Array.isArray((value as Loose).items))
-    return (value as { items: T[] }).items;
+  if (value && typeof value === "object") {
+    const record = value as Loose;
+    for (const key of ["items", "sessions", "activeSessions", "games", "data"]) {
+      if (Array.isArray(record[key])) return record[key] as T[];
+    }
+  }
   return [];
 }
 
@@ -707,7 +711,7 @@ function App() {
                                   await refresh();
                                   notify("Pre-registration cancelled.");
                                 } else {
-                                  const names = String(snapshot.user?.fullName ?? "").trim().split(/\\s+/, 2);
+                                  const names = String(snapshot.user?.fullName ?? "").trim().split(/\s+/, 2);
                                   setPreorderForm({ firstName: names[0] ?? "", lastName: names[1] ?? "", age: "" });
                                   setPreorderGame(game);
                                 }
@@ -916,7 +920,7 @@ function App() {
                   <section className="account-section">
                     <h3>Two-step verification</h3>
                     <p className="account-hint">{totp.enabled ? "Two-step verification is enabled." : "Protect your account with an authenticator app."}</p>
-                    {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? "")} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
+                    {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? ("otpauth://totp/" + encodeURIComponent("Deadsmile Games:" + (snapshot.user?.email ?? snapshot.user?.username ?? "account")) + "?secret=" + encodeURIComponent(String(totpSetup.secret ?? "")) + "&issuer=Deadsmile%20Games&algorithm=SHA1&digits=6&period=30"))} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
                     {(totp.enabled || totpSetup) && <label className="settings-field"><span>Authentication code</span><input inputMode="numeric" value={totpToken} onChange={event => setTotpToken(event.target.value)} maxLength={8}/></label>}
                     <button className="secondary-action" onClick={() => void saveTotp()}>{totp.enabled ? "Disable two-step verification" : totpSetup ? "Confirm and enable" : "Set up two-step verification"}</button>
                   </section>

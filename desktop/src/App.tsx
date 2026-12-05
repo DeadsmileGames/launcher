@@ -223,6 +223,12 @@ const localized: Record<string, [string, string]> = {
   "Toggle wishlist": ["Alternar lista de desejos", "Alternar lista de deseos"],
   "Play game": ["Jogar", "Jugar"],
   "Install game": ["Instalar", "Instalar"],
+  "Add to wishlist": ["Adicionar à lista de desejos", "Añadir a la lista de deseos"],
+  "Clear all": ["Limpar tudo", "Borrar todo"],
+  "Close gallery": ["Fechar galeria", "Cerrar galería"],
+  "Previous screenshot": ["Captura anterior", "Captura anterior"],
+  "Zoom": ["Zoom", "Zoom"],
+  "Next screenshot": ["Próxima captura", "Siguiente captura"],
 };
 
 function translate(language: string, key: string): string {

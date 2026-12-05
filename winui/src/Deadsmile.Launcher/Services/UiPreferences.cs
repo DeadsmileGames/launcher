@@ -5,7 +5,7 @@ namespace Deadsmile.Launcher.Services;
 public sealed record UiPreferences
 {
     public string Theme { get; init; } = "dark";
-    public string Navigation { get; init; } = "compact";
+    public string Navigation { get; init; } = "expanded";
     public bool Animations { get; init; } = true;
     public bool RotateBanners { get; init; } = true;
     public bool AchievementToasts { get; init; } = true;

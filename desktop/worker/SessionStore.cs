@@ -1,5 +1,6 @@
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using Deadsmile.Core;
 
@@ -88,6 +89,26 @@ internal sealed class SessionStore(Storage storage)
 
 internal static class DesktopIntegration
 {
+    public static void Shortcut(InstalledGame install, Game game)
+    {
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        if (string.IsNullOrEmpty(desktop)) return;
+        var safe = string.Concat(game.Title.Where(character => !Path.GetInvalidFileNameChars().Contains(character)))
+            .Trim().TrimEnd('.', ' ');
+        if (safe.Length > 100) safe = safe[..100];
+        if (System.Text.RegularExpressions.Regex.IsMatch(safe.Split('.')[0],
+            "^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            safe = "Deadsmile " + safe;
+        if (string.IsNullOrEmpty(safe)) safe = "Deadsmile Game";
+        var path = Path.Combine(desktop, safe + ".url");
+        if (File.Exists(path) && !PointsTo(path, game.Id))
+            path = Path.Combine(desktop, safe + " - Deadsmile " + game.Id[..8] + ".url");
+        var text = "[InternetShortcut]\r\nURL=deadsmile://launch/" + Urls.Id(game.Id) +
+            "\r\nIconFile=" + install.Path + "\r\nIconIndex=0\r\n";
+        Storage.AtomicWrite(path, Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes(text)).ToArray());
+    }
+
     public static void RemoveShortcuts(string id)
     {
         var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -98,9 +119,7 @@ internal static class DesktopIntegration
             {
                 try
                 {
-                    if (new FileInfo(file).Length < 32768 &&
-                        File.ReadAllLines(file).Any(line => line.Trim().Equals(
-                            "URL=deadsmile://launch/" + id, StringComparison.OrdinalIgnoreCase)))
+                    if (new FileInfo(file).Length < 32768 && PointsTo(file, id))
                         File.Delete(file);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -108,4 +127,9 @@ internal static class DesktopIntegration
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
+
+    private static bool PointsTo(string file, string id) =>
+        new FileInfo(file).Length < 32768 &&
+        File.ReadAllLines(file).Any(line => line.Trim().Equals(
+            "URL=deadsmile://launch/" + id, StringComparison.OrdinalIgnoreCase));
 }

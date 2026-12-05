@@ -62,7 +62,7 @@ internal sealed class UiValidationHandler : HttpMessageHandler
                     game["accessType"] = "paid";
                     game["isFree"] = false;
                 }
-                if (i == 3) game["genres"] = new JsonArray("RPG");
+                if (i == 3) game["genres"] = new JsonArray { JsonValue.Create("RPG") };
                 items.Add(game);
             }
             data = new JsonObject { ["items"] = items, ["pagination"] = J.Obj(("totalPages", 1)) };
@@ -255,7 +255,6 @@ public sealed partial class MainWindow
             Check(BrowseFilters.Visibility == Visibility.Visible && FeaturedPanel.Visibility == Visibility.Collapsed &&
                 HomeNews.Visibility == Visibility.Collapsed, "Browse switches to a focused catalog with a filter rail");
             PriceFilter.SelectedIndex = 1;
-            BrowseFilterChanged(PriceFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
             Check(GameGrid.Items.Count == 5 && GameGrid.Items.Cast<Game>().All(game => game.IsFree),
                 "Free price filter excludes paid titles from Browse");
             PriceFilter.SelectedIndex = 2;
@@ -264,7 +263,6 @@ public sealed partial class MainWindow
                 "Paid price filter returns only paid titles");
             PriceFilter.SelectedIndex = 0;
             GenreFilter.SelectedItem = "RPG";
-            BrowseFilterChanged(GenreFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
             Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => game.Data.At("genres").Items().Any(genre => genre.S() == "RPG")),
                 "Genre filter uses the selected game metadata");
             ResetBrowseFiltersClick(this, new RoutedEventArgs());

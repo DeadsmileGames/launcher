@@ -48,7 +48,7 @@ public sealed partial class MainWindow : Window
     private readonly HashSet<string> wishlistIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<LauncherNotification> localNotifications = [];
     private int homeSlideIndex;
-    private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation;
+    private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation, browseMode, changingBrowseFilters;
     private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
@@ -372,6 +372,7 @@ public sealed partial class MainWindow : Window
     private void ShowPage()
     {
 
+        if (page != "explore") browseMode = false;
         if (page == "account" && User is null)
         {
             page = "explore";
@@ -391,6 +392,7 @@ public sealed partial class MainWindow : Window
         SettingsPanel.Visibility = selected is null && page == "settings" ? Visibility.Visible : Visibility.Collapsed;
         AccountPanel.Visibility = selected is null && page == "account" ? Visibility.Visible : Visibility.Collapsed;
         PageToolbar.Visibility = selected is null ? Visibility.Visible : Visibility.Collapsed;
+        StoreSubnav.Visibility = page == "explore" && selected is null ? Visibility.Visible : Visibility.Collapsed;
         AppTitleBar.IsBackButtonVisible = true;
         AppTitleBar.IsBackButtonEnabled = selected is not null || page != "explore" || history.Count > 0;
         ContentPage.Visibility = selected is null && page is "wishlist" or "news" ? Visibility.Visible : Visibility.Collapsed;
@@ -398,7 +400,7 @@ public sealed partial class MainWindow : Window
         if (selected is null) UpdateHomeHeroControls();
         CollapseLabel.Visibility = Shell.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
         if (ContentPage.Visibility == Visibility.Visible) UI(RenderContentPage);
-        PageHeading.Text = Locale.T(page switch { "library" => "Library", "downloads" => "Downloads", "settings" => "Settings", "account" => "My account", "wishlist" => "Wishlist", "news" => "Newswire", _ => "Explore" });
+        PageHeading.Text = Locale.T(page switch { "explore" => "Store", "library" => "Library", "downloads" => "Downloads", "settings" => "Settings", "account" => "My account", "wishlist" => "Wishlist", "news" => "Newswire", _ => "Store" });
         changingNavigation = true;
         try { Shell.SelectedItem = page switch { "library" => LibraryItem, "downloads" => DownloadsItem, "wishlist" => WishlistItem, "news" => NewsItem, "account" => null, _ => ExploreItem }; }
         finally { changingNavigation = false; }
@@ -422,20 +424,41 @@ public sealed partial class MainWindow : Window
         if (HomeHeroSurface.ActualWidth > 0 && FeaturedVideo.Visibility == Visibility.Visible)
         { FeaturedVideo.Width = HomeHeroSurface.ActualWidth; FeaturedVideo.Height = HomeHeroSurface.ActualHeight; }
         CatalogHeader.Width = Math.Max(0, GameGrid.ActualWidth - 16);
-        FeaturedPanel.Visibility = featuredGame is not null && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
-        FeaturedPanel.Height = Root.ActualWidth >= 1008 ? 340 : 260;
-        FeaturedSide.Visibility = Visibility.Collapsed;
-        FeaturedSideColumn.Width = new GridLength(0);
+        var browsing = page == "explore" && browseMode && selected is null;
+        BrowseFiltersColumn.Width = new GridLength(browsing ? 248 : 0);
+        BrowseFilters.Visibility = browsing ? Visibility.Visible : Visibility.Collapsed;
+        var showFeatureRail = page == "explore" && !browseMode && Root.ActualWidth >= 1160 &&
+            featuredGames.Any(game => game is not null);
+        FeaturedSide.Visibility = showFeatureRail ? Visibility.Visible : Visibility.Collapsed;
+        FeaturedSideColumn.Width = new GridLength(showFeatureRail ? 1 : 0, GridUnitType.Star);
+        FeaturedPanel.ColumnDefinitions[0].Width = new GridLength(showFeatureRail ? 1.65 : 1, GridUnitType.Star);
+        FeaturedPanel.Visibility = featuredGame is not null && !browseMode && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
+        FeaturedPanel.Height = Root.ActualWidth >= 1160 ? 360 : 280;
+        StoreDiscoverButton.Style = (Style)Application.Current.Resources[browseMode ? "SubtleButtonStyle" : "AccentButtonStyle"];
+        StoreBrowseButton.Style = (Style)Application.Current.Resources[browseMode ? "AccentButtonStyle" : "SubtleButtonStyle"];
     }
     private void RenderCatalog()
     {
+        RefreshGenreFilter();
         var query = page is "explore" or "library" ? SearchBox.Text?.Trim() ?? "" : "";
         var items = Catalog.Where(x => (page != "library" || x.InLibrary) &&
             (!(InstalledFilter.IsChecked ?? false) || installs.Installed.ContainsKey(x.Id)) &&
             x.SearchText.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
-        featuredGame = page == "explore" && selected is null && query.Length == 0 && !(InstalledFilter.IsChecked ?? false) && items.Length > 0
+        if (page == "explore" && browseMode)
+        {
+            var price = (PriceFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "all";
+            var genre = GenreFilter.SelectedItem as string;
+            items = items.Where(game =>
+                (price == "all" || (price == "free" && game.IsFree) || (price == "paid" && !game.IsFree)) &&
+                (string.IsNullOrEmpty(genre) || genre == Locale.T("All genres") ||
+                    game.Data.At("genres").Items().Any(item => item.S().Equals(genre, StringComparison.CurrentCultureIgnoreCase))))
+                .ToArray();
+        }
+        featuredGame = page == "explore" && !browseMode && selected is null && query.Length == 0 &&
+            !(InstalledFilter.IsChecked ?? false) && items.Length > 0
             ? items[homeSlideIndex % items.Length] : null;
-        var catalogItems = featuredGame is null ? items : items.Where(x => !x.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var catalogItems = featuredGame is null ? items :
+            items.Where(x => !x.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
         GameGrid.ItemsSource = catalogItems;
         if (featuredGame is null) StopHomeVideo();
         if (featuredGame is not null)
@@ -447,7 +470,20 @@ public sealed partial class MainWindow : Window
             if (selected is null && page == "explore") _ = ConfigureHomeVideo(featuredGame);
         }
         Array.Fill(featuredGames, null);
-        SecondaryFeature.Visibility = ThirdFeature.Visibility = FourthFeature.Visibility = Visibility.Collapsed;
+        var sideGames = page == "explore" && !browseMode ? catalogItems.Take(3).ToArray() : [];
+        for (var index = 0; index < featuredGames.Length; index++)
+        {
+            featuredGames[index] = index < sideGames.Length ? sideGames[index] : null;
+        }
+        SetImage(SecondaryFeaturedImage, sideGames.ElementAtOrDefault(0)?.Poster ?? "");
+        SetImage(ThirdFeaturedImage, sideGames.ElementAtOrDefault(1)?.Poster ?? "");
+        SetImage(FourthFeaturedImage, sideGames.ElementAtOrDefault(2)?.Poster ?? "");
+        SecondaryFeaturedTitle.Text = sideGames.ElementAtOrDefault(0)?.Title ?? "";
+        ThirdFeaturedTitle.Text = sideGames.ElementAtOrDefault(1)?.Title ?? "";
+        FourthFeaturedTitle.Text = sideGames.ElementAtOrDefault(2)?.Title ?? "";
+        SecondaryFeature.Visibility = sideGames.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ThirdFeature.Visibility = sideGames.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        FourthFeature.Visibility = sideGames.Length > 2 ? Visibility.Visible : Visibility.Collapsed;
         AdjustLayout();
         EmptyCatalog.Text = Locale.T(page == "library" ? "Your library is empty." : "No games found.");
         EmptyCatalog.Visibility = catalogItems.Length == 0 && featuredGame is null ? Visibility.Visible : Visibility.Collapsed;
@@ -1384,7 +1420,7 @@ public sealed partial class MainWindow : Window
             foreach (var combo in new[] { LoginLanguage, SettingsLanguage })
                 combo.SelectedIndex = Locale.Language == "pt-BR" ? 0 : Locale.Language == "en" ? 1 : 2;
             Translate(Root);
-            ExploreItem.Content = Locale.T("Explore"); LibraryItem.Content = Locale.T("Library"); DownloadsItem.Content = Locale.T("Downloads");
+            ExploreItem.Content = Locale.T("Store"); LibraryItem.Content = Locale.T("Library"); DownloadsItem.Content = Locale.T("Downloads");
             WishlistItem.Content = Locale.T("Wishlist"); NewsItem.Content = Locale.T("Newswire");
             SignInMenuItem.Text = Locale.T("Sign in"); SettingsMenuItem.Text = Locale.T("Settings"); MyAccountMenuItem.Text = Locale.T("My account"); UpdateAccount();
             LogoutButton.Text = Locale.T("Sign out"); WebsiteMenuItem.Text = Locale.T("Website");

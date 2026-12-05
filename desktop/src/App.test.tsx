@@ -151,13 +151,13 @@ function configureMocks(options: { signedIn?: boolean } = {}) {
         };
         return {};
       case "pause_download":
-        harness.runtimeState.downloads = harness.runtimeState.downloads.map((job: any) => ({ ...job, status: "paused" }));
+        harness.runtimeState = { ...harness.runtimeState, downloads: harness.runtimeState.downloads.map((job: any) => ({ ...job, status: "paused" })) };
         return {};
       case "resume_download":
-        harness.runtimeState.downloads = harness.runtimeState.downloads.map((job: any) => ({ ...job, status: "downloading" }));
+        harness.runtimeState = { ...harness.runtimeState, downloads: harness.runtimeState.downloads.map((job: any) => ({ ...job, status: "downloading" })) };
         return {};
       case "cancel_download":
-        harness.runtimeState.downloads = [];
+        harness.runtimeState = { ...harness.runtimeState, downloads: [] };
         return {};
       case "toggle_wishlist":
         harness.wishlistItems = harness.wishlistItems.some((item: any) => item.gameId === payload.gameId)
@@ -227,13 +227,15 @@ describe("launcher interaction flows", () => {
 
   it("keeps filters in Browse and removes them from Discover", async () => {
     const { user } = await renderReady();
-    expect(screen.getByText("Filters (0)")).toBeInTheDocument();
+    expect(document.querySelector(".filter-toolbar-heading")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Discover" }));
-    expect(screen.queryByText("Filters (0)")).not.toBeInTheDocument();
+    expect(document.querySelector(".filter-toolbar-heading")).not.toBeInTheDocument();
+    expect(document.querySelector(".filter-panel")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Browse" }));
-    expect(await screen.findByText("Filters (0)")).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector(".filter-toolbar-heading")).toBeInTheDocument());
+    expect(document.querySelector(".filter-panel")).toBeInTheDocument();
   });
 
   it("searches, sorts and applies a price filter to the catalog", async () => {
@@ -329,7 +331,8 @@ describe("launcher interaction flows", () => {
   it("requires sign-in before changing the Wishlist", async () => {
     configureMocks({ signedIn: false });
     const { user } = await renderReady();
-    await user.click(screen.getByRole("button", { name: "Toggle wishlist" }));
+    const wishlistButtons = screen.getAllByRole("button", { name: "Toggle wishlist" });
+    await user.click(wishlistButtons[0]);
     await waitFor(() => expect(harness.commands).toContain("start_sign_in"));
   });
 });

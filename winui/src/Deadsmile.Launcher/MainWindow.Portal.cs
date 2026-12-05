@@ -234,7 +234,73 @@ public sealed partial class MainWindow
         var previous = history.Count > 0 ? history.Pop() : ("explore", (Game?)null);
         page = previous.Item1; selected = previous.Item2; detailRevision++; ShowPage(); if (selected is not null) RenderDetail(selected);
     }
-    private void CollapseClick(object sender, RoutedEventArgs e) { Shell.IsPaneOpen = !Shell.IsPaneOpen; CollapseLabel.Visibility = Shell.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed; }
+    private void RenderQuickLaunch()
+    {
+        if (QuickLaunchRows is null) return;
+        QuickLaunchRows.Children.Clear();
+        var games = Catalog
+            .Where(game => game.CanLaunch && installs.Installed.ContainsKey(game.Id))
+            .Take(2)
+            .ToArray();
+        QuickLaunchSection.Visibility = games.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        QuickLaunchHeader.Visibility = Shell.IsPaneOpen && games.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        foreach (var game in games)
+        {
+            var cover = new Border
+            {
+                Width = 28,
+                Height = 28,
+                CornerRadius = new CornerRadius(4),
+                Background = CenteredArtwork(game.ProductIcon.Length > 0 ? game.ProductIcon : game.Poster),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            FrameworkElement content = cover;
+            if (Shell.IsPaneOpen)
+            {
+                var row = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 10,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                row.Children.Add(cover);
+                row.Children.Add(new TextBlock
+                {
+                    Text = game.Title,
+                    Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+                    MaxLines = 1,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    MaxWidth = 132
+                });
+                content = row;
+            }
+
+            var button = new Button
+            {
+                Content = content,
+                Tag = game.Id,
+                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = Shell.IsPaneOpen ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+                Padding = Shell.IsPaneOpen ? new Thickness(8, 5, 8, 5) : new Thickness(4),
+                MinWidth = 40,
+                Height = 40
+            };
+            AutomationProperties.SetName(button, Locale.T("Quick launch") + ": " + game.Title);
+            ToolTipService.SetToolTip(button, game.Title);
+            button.Click += async (_, _) => await Guard(() => LaunchWithSequence(game));
+            QuickLaunchRows.Children.Add(button);
+        }
+    }
+
+    private void CollapseClick(object sender, RoutedEventArgs e)
+    {
+        Shell.IsPaneOpen = !Shell.IsPaneOpen;
+        CollapseLabel.Visibility = Shell.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
+        RenderQuickLaunch();
+    }
     private void SearchSuggestions(string query)
     {
         searchResults.Clear(); query = query.Trim();

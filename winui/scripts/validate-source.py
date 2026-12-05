@@ -385,6 +385,12 @@ check('private Task<bool> OpenSignIn()' in portal_code and
 check('POST auth/(launcher/exchange|logout)' in api_code and
       'auth/(launcher/exchange|logout)' in api_code,
       "Native API client permits only the one-time handoff exchange for sign-in")
+check('x:Name="QuickLaunchSection"' in main_xaml and
+      'x:Name="QuickLaunchRows"' in main_xaml and
+      'private void RenderQuickLaunch()' in portal_code and
+      'game.CanLaunch && installs.Installed.ContainsKey(game.Id)' in portal_code and
+      '.Take(2)' in portal_code and 'RenderQuickLaunch();' in portal_code,
+      "Navigation quick launch only surfaces up to two installed, launchable games")
 print(f"Structural checks: {checks}; failures: {len(errors)}")
 for error in errors: print("FAIL", error)
 print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")

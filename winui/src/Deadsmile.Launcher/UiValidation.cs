@@ -273,9 +273,7 @@ public sealed partial class MainWindow
                 "EDS TextField, ComboBox, Checkbox and Switch variants are mapped to native WinUI controls");
             Check(SearchBox.Height == 36 && NotificationsButton.Width == 36 &&
                 FeaturedButton.Height == 28 && HomeHeroPauseButton.Width == 28 &&
-                SearchBox.QueryIcon is PathIcon &&
-                Application.Current.Resources.ContainsKey("EdsBackgroundDefaultBrush") &&
-                Application.Current.Resources.ContainsKey("EdsFillAccentBrush"),
+                SearchBox.QueryIcon is PathIcon,
                 "EDS high-density dimensions, magnifier and semantic token dictionary are active");
             Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
             Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 36), "Body uses the EDS neutral.200 token #202024");

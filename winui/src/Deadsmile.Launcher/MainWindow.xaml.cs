@@ -252,7 +252,7 @@ public sealed partial class MainWindow : Window
             if (User.S("id") != user) return;
             var legacyReady = User is not null && await DetectLegacyFreeInstallations(catalog);
             await installs.Refresh(catalog, id => Games.Busy(id) || downloads.Busy(id), legacyReady);
-            Catalog = catalog; RenderCatalog();
+            Catalog = catalog; RenderCatalog(); RenderQuickLaunch();
             if (User is not null)
             {
                 try

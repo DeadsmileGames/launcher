@@ -7,9 +7,13 @@
    IsPaneToggleButtonVisible="False" IsBackButtonVisible="True" IsBackButtonEnabled="False"
    BackRequested="TitleBackRequested" PaneToggleRequested="TitlePaneToggleRequested">
    <TitleBar.Content>
-    <AutoSuggestBox x:Name="SearchBox" Tag="Search games" Style="{StaticResource LauncherSearchBoxStyle}" PlaceholderText="Search games" QueryIcon="Find"
+    <AutoSuggestBox x:Name="SearchBox" Tag="Search games" Style="{StaticResource LauncherSearchBoxStyle}" PlaceholderText="Search games"
      HorizontalAlignment="Stretch" Visibility="Collapsed" TextChanged="SearchChanged" QuerySubmitted="SearchSubmitted" SuggestionChosen="SearchChosen"
-     AutomationProperties.AutomationId="GlobalSearch" AutomationProperties.Name="Search games"/>
+     AutomationProperties.AutomationId="GlobalSearch" AutomationProperties.Name="Search games">
+     <AutoSuggestBox.QueryIcon>
+      <PathIcon Width="20" Height="20" Data="M11.5 2.25a8.25 8.25 0 0 1 6.339 13.528l4.691 4.692a.75.75 0 1 1-1.06 1.06l-4.692-4.691A8.25 8.25 0 1 1 11.5 2.25m0 1.5a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5"/>
+     </AutoSuggestBox.QueryIcon>
+    </AutoSuggestBox>
    </TitleBar.Content>
    <TitleBar.RightHeader>
     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -26,11 +30,11 @@
       <StackPanel Orientation="Horizontal" Spacing="8"><PersonPicture x:Name="Avatar" Width="28" Height="28"/><TextBlock x:Name="AccountActionLabel" Text="Sign in" VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis"/></StackPanel>
       <Button.Flyout><MenuFlyout>
        <MenuFlyoutItem x:Name="Username" Text="Account" IsEnabled="False"/>
-       <MenuFlyoutItem x:Name="SettingsMenuItem" Text="Settings" Click="SettingsClick"><MenuFlyoutItem.Icon><SymbolIcon Symbol="Setting"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
-       <MenuFlyoutItem x:Name="MyAccountMenuItem" Text="My account" Click="AccountClick"><MenuFlyoutItem.Icon><SymbolIcon Symbol="Contact"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+       <MenuFlyoutItem x:Name="SettingsMenuItem" Text="Settings" Click="SettingsClick"><MenuFlyoutItem.Icon><PathIcon Width="16" Height="16" Data="M9.25 2.25a.75.75 0 0 1 .75.75v1.18a7.8 7.8 0 0 1 1.82.76l.84-.84a.75.75 0 1 1 1.06 1.06l-.84.84c.33.56.58 1.18.73 1.85H14.8a.75.75 0 0 1 0 1.5h-1.19a7.8 7.8 0 0 1-.76 1.82l.84.84a.75.75 0 1 1-1.06 1.06l-.84-.84a7.8 7.8 0 0 1-1.85.73V14.8a.75.75 0 0 1-1.5 0v-1.19a7.8 7.8 0 0 1-1.82-.76l-.84.84a.75.75 0 1 1-1.06-1.06l.84-.84a7.8 7.8 0 0 1-.73-1.85H3.6a.75.75 0 0 1 0-1.5h1.19a7.8 7.8 0 0 1 .76-1.82l-.84-.84a.75.75 0 1 1 1.06-1.06l.84.84a7.8 7.8 0 0 1 1.85-.73V3a.75.75 0 0 1 .79-.75m.75 5a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+       <MenuFlyoutItem x:Name="MyAccountMenuItem" Text="My account" Click="AccountClick"><MenuFlyoutItem.Icon><PathIcon Width="16" Height="16" Data="M12 2.25a4.75 4.75 0 1 1 0 9.5 4.75 4.75 0 0 1 0-9.5m0 1.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5M8.45 14.25h7.1a3.25 3.25 0 0 1 3.15 2.46l.8 3.2a.75.75 0 1 1-1.45.36l-.8-3.2a1.75 1.75 0 0 0-1.7-1.32h-7.1a1.75 1.75 0 0 0-1.7 1.32l-.8 3.2a.75.75 0 0 1-1.45-.36l.8-3.2a3.25 3.25 0 0 1 3.15-2.46"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
        <MenuFlyoutItem x:Name="SignInMenuItem" Text="Sign in" Click="GuestSignInClick"><MenuFlyoutItem.Icon><SymbolIcon Symbol="Contact"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
        <MenuFlyoutSeparator/>
-       <MenuFlyoutItem x:Name="WebsiteMenuItem" Text="Website" Click="WebsiteClick"><MenuFlyoutItem.Icon><SymbolIcon Symbol="World"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+       <MenuFlyoutItem x:Name="WebsiteMenuItem" Text="Website" Click="WebsiteClick"><MenuFlyoutItem.Icon><PathIcon Width="16" Height="16" Data="M12 2.25c5.385 0 9.75 4.365 9.75 9.75s-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12 6.615 2.25 12 2.25m-2.487 10.5c.065 2.116.4 3.991.894 5.36.277.766.59 1.334.899 1.696.311.364.548.444.694.444s.383-.08.694-.444c.31-.362.622-.93.899-1.697.494-1.368.83-3.243.894-5.359zm-5.727 0a8.25 8.25 0 0 0 5.772 7.132 9 9 0 0 1-.562-1.263c-.563-1.558-.919-3.613-.984-5.869zm12.202 0c-.065 2.256-.421 4.31-.984 5.87a9 9 0 0 1-.563 1.262 8.25 8.25 0 0 0 5.773-7.132zm-6.43-8.633a8.255 8.255 0 0 0-5.772 7.133h4.226c.065-2.256.421-4.31.984-5.87.165-.456.353-.882.562-1.263M12 3.75c-.146 0-.383.08-.694.444-.31.362-.622.93-.899 1.697-.494 1.368-.83 3.243-.894 5.359h4.974c-.065-2.116-.4-3.991-.894-5.36-.277-.766-.59-1.334-.899-1.696-.311-.364-.548-.444-.694-.444m2.441.367c.21.381.398.807.563 1.264.563 1.559.919 3.613.984 5.869h4.226a8.255 8.255 0 0 0-5.773-7.133"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
        <MenuFlyoutItem x:Name="LogoutButton" Text="Sign out" Click="LogoutClick"><MenuFlyoutItem.Icon><SymbolIcon Symbol="LeaveChat"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
       </MenuFlyout></Button.Flyout>
      </Button>
@@ -51,11 +55,11 @@
    IsBackButtonVisible="Collapsed" IsSettingsVisible="False" AlwaysShowHeader="False"
    Background="{ThemeResource SidebarBrush}" SelectionChanged="NavigationChanged" ItemInvoked="NavigationInvoked">
    <NavigationView.MenuItems>
-    <NavigationViewItem x:Name="ExploreItem" Content="Store" Tag="explore" AutomationProperties.AutomationId="StoreNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Home"/></NavigationViewItem.Icon></NavigationViewItem>
-    <NavigationViewItem x:Name="LibraryItem" Content="Library" Tag="library" AutomationProperties.AutomationId="LibraryNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Library"/></NavigationViewItem.Icon></NavigationViewItem>
-    <NavigationViewItem x:Name="WishlistItem" Content="Wishlist" Tag="wishlist" AutomationProperties.AutomationId="WishlistNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Favorite"/></NavigationViewItem.Icon></NavigationViewItem>
-    <NavigationViewItem x:Name="NewsItem" Content="Newswire" Tag="news" AutomationProperties.AutomationId="NewsNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Message"/></NavigationViewItem.Icon></NavigationViewItem>
-    <NavigationViewItem x:Name="DownloadsItem" Content="Downloads" Tag="downloads" AutomationProperties.AutomationId="DownloadsNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Download"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="ExploreItem" Content="Store" Tag="explore" AutomationProperties.AutomationId="StoreNavigation"><NavigationViewItem.Icon><PathIcon Width="20" Height="20" Data="M18 3.25c.756 0 1.373.36 1.84.824.463.459.822 1.055 1.093 1.649.536 1.174.817 2.53.817 3.277a3 3 0 0 1-1 2.231V18.5a2.25 2.25 0 0 1-2.25 2.25h-13a2.25 2.25 0 0 1-2.25-2.25v-7.269A3 3 0 0 1 2.25 9c0-.747.281-2.103.817-3.277.271-.594.63-1.19 1.092-1.649C4.627 3.61 5.244 3.25 6 3.25zm-13.25 15.25c0 .414.336.75.75.75h13a.75.75 0 0 0 .75-.75v-1.75H4.75zm11.75-7.52a2.99 2.99 0 0 1-4.5 0 2.99 2.99 0 0 1-4.5 0 2.99 2.99 0 0 1-2.75.978v3.292h14.5v-3.292q-.245.041-.5.042a3 3 0 0 1-2.25-1.02M6 4.75c-.244 0-.502.11-.784.39-.287.284-.554.704-.783 1.206C3.969 7.36 3.75 8.504 3.75 9a1.5 1.5 0 1 0 3 0 .75.75 0 0 1 1.5 0 1.5 1.5 0 1 0 3 0 .75.75 0 0 1 1.5 0 1.5 1.5 0 0 0 3 0 .75.75 0 0 1 1.5 0 1.5 1.5 0 1 0 3 0c0-.496-.219-1.64-.683-2.654-.229-.502-.495-.922-.783-1.206-.282-.28-.54-.39-.784-.39z"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="LibraryItem" Content="Library" Tag="library" AutomationProperties.AutomationId="LibraryNavigation"><NavigationViewItem.Icon><PathIcon Width="20" Height="20" Data="M17.076 3.25a4.75 4.75 0 0 1 4.694 4.017l1.526 9.771a3.216 3.216 0 0 1-5.597 2.613l-2.54-2.901H8.841l-2.54 2.901a3.216 3.216 0 0 1-5.597-2.613l1.527-9.771A4.75 4.75 0 0 1 6.924 3.25zm-10.152 1.5a3.25 3.25 0 0 0-3.211 2.748L2.186 17.27a1.716 1.716 0 0 0 2.987 1.394l2.763-3.158a.75.75 0 0 1 .564-.256h7a.75.75 0 0 1 .565.256l2.762 3.158a1.718 1.718 0 0 0 2.988-1.395L20.287 7.5a3.25 3.25 0 0 0-3.21-2.749zM8 7.125a.75.75 0 0 1 .75.75V9.25h1.375a.75.75 0 1 1 0 1.5H8.75v1.375a.75.75 0 0 1-1.5 0V10.75H5.875a.75.75 0 0 1 0-1.5H7.25V7.875a.75.75 0 0 1 .75-.75m7 3.125a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m2.75-3a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="WishlistItem" Content="Wishlist" Tag="wishlist" AutomationProperties.AutomationId="WishlistNavigation"><NavigationViewItem.Icon><PathIcon Width="20" Height="20" Data="M16 2.75a5.75 5.75 0 0 1 5.75 5.75c0 1.457-.647 2.976-1.519 4.38-.88 1.419-2.043 2.804-3.186 4.01a46 46 0 0 1-4.556 4.18l-.02.016-.006.004-.002.002-.461.358-.46-.358-.003-.002-.006-.004-.02-.017a15 15 0 0 1-.372-.299 45 45 0 0 1-1.037-.876c-.856-.745-2-1.793-3.147-3.003-1.143-1.207-2.306-2.592-3.186-4.011C2.897 11.476 2.25 9.957 2.25 8.5A5.75 5.75 0 0 1 12 4.371a5.73 5.73 0 0 1 4-1.621"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="NewsItem" Content="Newswire" Tag="news" AutomationProperties.AutomationId="NewsNavigation"><NavigationViewItem.Icon><PathIcon Width="20" Height="20" Data="M12 2.25c5.385 0 9.75 4.365 9.75 9.75s-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12 6.615 2.25 12 2.25m0 1.5a8.25 8.25 0 1 0 0 16.5 8.25 8.25 0 0 0 0-16.5m.077 7.504a.75.75 0 0 1 .673.746v4.5a.75.75 0 0 1-1.5 0v-3.75h-.75a.75.75 0 0 1 0-1.5H12zM12 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></NavigationViewItem.Icon></NavigationViewItem>
+    <NavigationViewItem x:Name="DownloadsItem" Content="Downloads" Tag="downloads" AutomationProperties.AutomationId="DownloadsNavigation"><NavigationViewItem.Icon><PathIcon Width="20" Height="20" Data="M20 16.25a.75.75 0 0 1 .75.75v2.5a2.25 2.25 0 0 1-2.25 2.25h-13a2.25 2.25 0 0 1-2.25-2.25V17a.75.75 0 0 1 1.5 0v2.5c0 .414.336.75.75.75h13a.75.75 0 0 0 .75-.75V17a.75.75 0 0 1 .75-.75m-8-14a.75.75 0 0 1 .75.75v12.19l2.72-2.72a.75.75 0 1 1 1.06 1.06L12 18.06l-4.53-4.53a.75.75 0 1 1 1.06-1.06l2.72 2.72V3a.75.75 0 0 1 .75-.75"/></NavigationViewItem.Icon></NavigationViewItem>
    </NavigationView.MenuItems>
    <NavigationView.PaneFooter>
     <StackPanel x:Name="NavigationPaneFooter" Padding="8,8,8,12" Spacing="8">
@@ -93,10 +97,10 @@
          </StackPanel>
          <Grid x:Name="FeaturedPanel" Height="360" Visibility="Collapsed" ColumnSpacing="14">
           <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="0"/></Grid.ColumnDefinitions>
-          <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
+          <Grid x:Name="HomeHeroSurface" CornerRadius="12" Background="{ThemeResource EdsBackgroundElevatedLowBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
            <Image x:Name="FeaturedImage" Stretch="UniformToFill"/>
            <MediaPlayerElement x:Name="FeaturedVideo" Stretch="UniformToFill" AreTransportControlsEnabled="False" IsHitTestVisible="False" Visibility="Collapsed"/>
-           <Border CornerRadius="8">
+           <Border CornerRadius="12">
             <Border.Background><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#E6000000" Offset="0"/><GradientStop Color="#80000000" Offset="0.65"/><GradientStop Color="#40000000" Offset="1"/></LinearGradientBrush></Border.Background>
             <StackPanel Padding="32" Spacing="12" VerticalAlignment="Bottom" MaxWidth="620" HorizontalAlignment="Left">
              <TextBlock x:Name="FeaturedTitle" Style="{StaticResource TitleLargeTextBlockStyle}" TextWrapping="Wrap" MaxLines="2"/>
@@ -142,7 +146,7 @@
             </Button>
            </Grid>
          </Grid>
-        <Border x:Name="HomeNews" Style="{StaticResource Panel}" Padding="16" CornerRadius="8">
+        <Border x:Name="HomeNews" Style="{StaticResource Panel}" Padding="12" CornerRadius="12">
          <Grid RowSpacing="12">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -170,14 +174,14 @@
        <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid x:Name="CatalogWrap" ItemWidth="196" Orientation="Horizontal"/></ItemsPanelTemplate></GridView.ItemsPanel>
        <GridView.ItemTemplate><DataTemplate>
         <StackPanel Width="180" Spacing="8">
-         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="8" Height="270" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="12" Height="270" BorderBrush="{ThemeResource EdsBorderFaintBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 
          </Border>
          <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
        </DataTemplate></GridView.ItemTemplate>
       </GridView>
-      <Border x:Name="BrowseFilters" Grid.Column="1" Style="{StaticResource Panel}" Padding="18" Margin="16,0,0,16" Visibility="Collapsed" VerticalAlignment="Top">
+      <Border x:Name="BrowseFilters" Grid.Column="1" Style="{StaticResource Panel}" Padding="12" Margin="16,0,0,16" Visibility="Collapsed" VerticalAlignment="Top">
        <StackPanel Spacing="12">
         <Grid ColumnSpacing="8">
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -204,7 +208,7 @@
       <StackPanel x:Name="SettingsBody" Spacing="24" HorizontalAlignment="Stretch" Padding="0,0,8,24">
        <StackPanel Spacing="12">
         <TextBlock Text="Appearance" Tag="Appearance" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20,16">
+        <Border Style="{StaticResource Panel}" Padding="12">
          <StackPanel Spacing="12">
           <Grid ColumnSpacing="16" MinHeight="36">
            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -257,7 +261,7 @@
           <ComboBox x:Name="ThemeChoice" Visibility="Collapsed" SelectionChanged="AppearanceChanged" Style="{StaticResource LauncherComboBoxStyle}"><ComboBoxItem Content="Dark" Tag="dark"/><ComboBoxItem Content="Light" Tag="light"/><ComboBoxItem Content="Use system setting" Tag="system"/></ComboBox>
          </StackPanel>
         </Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="GlobalNavigationButton" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Navigation" Tag="Navigation" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -283,25 +287,25 @@
          </StackPanel>
          <ComboBox x:Name="NavigationChoice" Visibility="Collapsed" Width="180" SelectionChanged="AppearanceChanged" Style="{StaticResource LauncherComboBoxStyle}"><ComboBoxItem Content="Compact" Tag="compact"/><ComboBoxItem Content="Expanded" Tag="expanded"/></ComboBox>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Play" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Animations" Tag="Animations" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="AnimationToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Pictures" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Rotate featured images" Tag="Rotate featured images" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="BannerToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="ViewAll" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Windows visual effects" Tag="Windows visual effects" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="MaterialsToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Favorite" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Achievement notifications" Tag="Achievement notifications" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -322,7 +326,7 @@
        
        <StackPanel Spacing="12">
         <TextBlock Text="Newswire" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Message" VerticalAlignment="Center"/>
          <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="Show Newswire on Home" Text="Show Newswire on Home" Style="{StaticResource BodyStrongTextBlockStyle}"/><TextBlock Tag="Show the two most recent stories on the home page." Text="Show the two most recent stories on the home page." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/></StackPanel>
@@ -331,7 +335,7 @@
        </StackPanel>
        <StackPanel x:Name="SupportSection" Spacing="12">
         <TextBlock Tag="Help and support" Text="Help and support" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="10">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="10">
          <TextBlock Tag="Need help? Open Deadsmile Games support." Text="Need help? Open Deadsmile Games support." TextWrapping="Wrap"/>
          <Button Tag="Open support" Content="Open support" Click="OpenSupportClick" HorizontalAlignment="Left" Style="{StaticResource LauncherButtonStyle}"/>
         </StackPanel></Border>
@@ -344,12 +348,12 @@
         </StackPanel></Border>
        </StackPanel>
        <StackPanel Spacing="12">
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Message" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Update and release notifications" Tag="Update and release notifications" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="NotificationsToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Video" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Play video backgrounds" Tag="Play video backgrounds" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="VideoToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
@@ -375,7 +379,7 @@
        <StackPanel x:Name="AccountBody" Spacing="24" HorizontalAlignment="Stretch" Padding="0,0,8,24">
         <StackPanel x:Name="ProfileSettingsSection" Spacing="12">
         <TextBlock Tag="My profile" Text="My profile" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="14">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="14">
          <StackPanel Orientation="Horizontal" Spacing="16">
           <PersonPicture x:Name="ProfileSettingsAvatar" Width="76" Height="76" DisplayName="Profile" VerticalAlignment="Center"/>
           <StackPanel Spacing="6" VerticalAlignment="Center">
@@ -398,7 +402,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfileEmailSection" Spacing="12">
         <TextBlock Tag="Email address" Text="Email address" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <TextBlock Tag="Changing your email requires confirmation. Your current address remains active until confirmation." Text="Changing your email requires confirmation. Your current address remains active until confirmation." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/>
          <TextBox x:Name="AccountNewEmail" Tag="New email address" Header="New email address" MaxLength="254" Style="{StaticResource LauncherTextBoxStyle}"/>
          <PasswordBox x:Name="AccountEmailPassword" Tag="Current password" Header="Current password" MaxLength="128" Style="{StaticResource LauncherPasswordBoxStyle}"/>
@@ -408,7 +412,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfileSecuritySection" Spacing="12">
         <TextBlock Tag="Security and active sessions" Text="Security and active sessions" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <TextBlock x:Name="TwoFactorStatus" Tag="Two-step verification status" Text="Two-step verification status" TextWrapping="Wrap"/>
          <Button x:Name="TwoFactorActionButton" Content="Set up two-step verification" Click="TwoFactorActionClick" HorizontalAlignment="Left" Style="{StaticResource LauncherButtonStyle}"/>
          <StackPanel x:Name="TwoFactorSecretPanel" Spacing="10" Visibility="Collapsed">
@@ -429,7 +433,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfilePrivacySection" Spacing="12">
         <TextBlock Tag="Privacy" Text="Privacy" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <ToggleSwitch x:Name="ShareGameActivityToggle" Tag="Share game activity" Header="Share game activity" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>
          <ToggleSwitch x:Name="SharePlaytimeToggle" Tag="Share playtime on public profile" Header="Share playtime on public profile" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>
          <ToggleSwitch x:Name="ShareAchievementsToggle" Tag="Share achievements on public profile" Header="Share achievements on public profile" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>

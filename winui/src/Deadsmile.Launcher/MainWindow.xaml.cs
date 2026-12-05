@@ -132,8 +132,6 @@ public sealed partial class MainWindow : Window
         }
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1271, 796));
         ExtendsContentIntoTitleBar = true; SetTitleBar(AppTitleBar);
-        if (AppWindowTitleBar.IsCustomizationSupported())
-        { AppWindow.TitleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(255, 32, 32, 32); AppWindow.TitleBar.ButtonForegroundColor = Colors.White; }
         AppWindow.Closing += (_, args) =>
         {
             if (Games.AnyBusy || downloads.AnyBusy || commandBusy)

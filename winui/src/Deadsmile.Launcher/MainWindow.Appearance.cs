@@ -45,13 +45,31 @@ public sealed partial class MainWindow
     private void ApplyCaptionColors()
     {
         if (!Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported()) return;
+        if (new AccessibilitySettings().HighContrast)
+        {
+            AppWindow.TitleBar.ButtonBackgroundColor = null;
+            AppWindow.TitleBar.ButtonForegroundColor = null;
+            return;
+        }
+
         var light = Root.ActualTheme == ElementTheme.Light;
-        AppWindow.TitleBar.ButtonBackgroundColor = light ? Windows.UI.Color.FromArgb(255, 243, 243, 243) : Windows.UI.Color.FromArgb(255, 32, 32, 32);
-        AppWindow.TitleBar.ButtonForegroundColor = light ? Colors.Black : Colors.White;
+        var fallbackSurface = light
+            ? Windows.UI.Color.FromArgb(255, 238, 241, 245)
+            : Windows.UI.Color.FromArgb(255, 16, 16, 20);
+        AppWindow.TitleBar.ButtonBackgroundColor =
+            (AppTitleBar.Background as SolidColorBrush)?.Color ?? fallbackSurface;
+        AppWindow.TitleBar.ButtonForegroundColor = light
+            ? Windows.UI.Color.FromArgb(255, 27, 27, 27)
+            : Windows.UI.Color.FromArgb(255, 242, 242, 242);
     }
     private void SystemColorsChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
     {
-        if (Preferences.Theme == "system") { ApplyAppearance(); if (selected is not null) RenderDetail(selected); }
+        if (Preferences.Theme == "system")
+        {
+            ApplyAppearance();
+            if (selected is not null) RenderDetail(selected);
+        }
+        else ApplyCaptionColors();
     });
     private void AppearanceChanged(object sender, SelectionChangedEventArgs e) => SaveAppearance();
     private void ThemeDarkClick(object sender, RoutedEventArgs e) => ThemeChoice.SelectedIndex = 0;

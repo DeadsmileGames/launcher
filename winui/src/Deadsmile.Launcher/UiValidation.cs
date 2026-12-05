@@ -142,13 +142,19 @@ public sealed partial class MainWindow
             if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible)
             {
                 var scale = bitmap.PixelWidth / Root.ActualWidth;
-                void Pixel(int x, int y, byte value, string label)
+                void Pixel(int x, int y, Windows.UI.Color expected, string label)
                 {
                     var offset = (y * bitmap.PixelWidth + x) * 4;
-                    Check(bytes[offset] == value && bytes[offset + 1] == value && bytes[offset + 2] == value && bytes[offset + 3] == 255, label + " in " + name);
+                    Check(bytes[offset] == expected.B && bytes[offset + 1] == expected.G &&
+                        bytes[offset + 2] == expected.R && bytes[offset + 3] == expected.A,
+                        label + " in " + name);
                 }
-                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), 32, "Rendered sidebar is 202020");
-                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, 39, "Rendered body is 272727");
+                var sidebarColor = ((SolidColorBrush)Shell.Background).Color;
+                var bodyColor = ((SolidColorBrush)Root.Background).Color;
+                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), sidebarColor,
+                    "Rendered sidebar matches the active EDS sidebar surface");
+                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, bodyColor,
+                    "Rendered body matches the active EDS base surface");
             }
             var file = await (await StorageFolder.GetFolderFromPathAsync(output)).CreateFileAsync(name + ".png", CreationCollisionOption.ReplaceExisting);
             using var stream = await file.OpenAsync(FileAccessMode.ReadWrite);
@@ -264,16 +270,23 @@ public sealed partial class MainWindow
             Check(ReferenceEquals(SearchBox.Style, Application.Current.Resources["LauncherSearchBoxStyle"]) &&
                 ReferenceEquals(NotificationsButton.Style, Application.Current.Resources["LauncherIconButtonStyle"]) &&
                 ReferenceEquals(FeaturedButton.Style, Application.Current.Resources["LauncherPrimaryButtonStyle"]),
-                "Global search, icon actions and primary actions use shared Fluent component styles");
+                "SearchInput, ActionIconButton and CTA use the EDS high-density component variants");
             Check(ReferenceEquals(PriceFilter.Style, Application.Current.Resources["LauncherComboBoxStyle"]) &&
                 ReferenceEquals(ProfileUsername.Style, Application.Current.Resources["LauncherTextBoxStyle"]) &&
                 ReferenceEquals(AccountEmailPassword.Style, Application.Current.Resources["LauncherPasswordBoxStyle"]) &&
                 ReferenceEquals(InstalledFilter.Style, Application.Current.Resources["LauncherCheckBoxStyle"]) &&
                 ReferenceEquals(ShareGameActivityToggle.Style, Application.Current.Resources["LauncherToggleSwitchStyle"]),
-                "Filters and account settings use shared native input styles");
+                "EDS TextField, ComboBox, Checkbox and Switch variants are mapped to native WinUI controls");
+            Check(SearchBox.Height == 36 && NotificationsButton.Width == 36 &&
+                FeaturedButton.Height == 28 && HomeHeroPauseButton.Width == 28 &&
+                SearchBox.QueryIcon is PathIcon,
+                "EDS high-density dimensions, magnifier and semantic token dictionary are active");
             Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
-            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 39, 39, 39), "Body color is exactly 272727");
-            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 32), "Sidebar color is exactly 202020");
+            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 36), "Body uses the EDS neutral.200 token #202024");
+            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 16, 16, 20), "Sidebar uses the EDS neutral.100 token #101014");
+            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
+                Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
+                    "Native caption buttons follow the active EDS dark sidebar surface");
             Check(GameGrid.Items.Count == 5 && featuredGame is not null &&
                 !GameGrid.Items.Cast<Game>().Any(game => game.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)),
                 "Home hero shows its featured game once and keeps remaining catalog items");
@@ -404,7 +417,10 @@ public sealed partial class MainWindow
             await Resize(640, 480); SettingsLanguage.StartBringIntoView(); await Task.Delay(300); Fits(SettingsLanguage, "Language setting fits at minimum width"); await Capture("11-settings-640");
             await Resize(1280, 800); ThemeChoice.SelectedIndex = 1; SettingsPanel.ChangeView(null, 0, null, true); await Task.Delay(300);
             Check(Root.RequestedTheme == ElementTheme.Light && ((SolidColorBrush)Root.Background).Color.R > 240, "Light theme applies immediately with native resources");
-            var lightPalette = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries["Light"];
+            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
+                Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
+                    "Native caption buttons follow the active EDS light sidebar surface");
+            var lightPalette = Application.Current.Resources;
             var mutedLightText = (SolidColorBrush)lightPalette["LauncherMutedTextBrush"];
             var lightPageBackground = (SolidColorBrush)lightPalette["BaseBrush"];
             Check(ContrastRatio(mutedLightText.Color, lightPageBackground.Color) >= 4.5, "Light theme secondary text meets WCAG AA contrast against the page background");

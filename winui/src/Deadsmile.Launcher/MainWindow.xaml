@@ -97,10 +97,10 @@
          </StackPanel>
          <Grid x:Name="FeaturedPanel" Height="360" Visibility="Collapsed" ColumnSpacing="14">
           <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="0"/></Grid.ColumnDefinitions>
-          <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource EdsBackgroundElevatedLowBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
+          <Grid x:Name="HomeHeroSurface" CornerRadius="12" Background="{ThemeResource EdsBackgroundElevatedLowBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
            <Image x:Name="FeaturedImage" Stretch="UniformToFill"/>
            <MediaPlayerElement x:Name="FeaturedVideo" Stretch="UniformToFill" AreTransportControlsEnabled="False" IsHitTestVisible="False" Visibility="Collapsed"/>
-           <Border CornerRadius="8">
+           <Border CornerRadius="12">
             <Border.Background><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#E6000000" Offset="0"/><GradientStop Color="#80000000" Offset="0.65"/><GradientStop Color="#40000000" Offset="1"/></LinearGradientBrush></Border.Background>
             <StackPanel Padding="32" Spacing="12" VerticalAlignment="Bottom" MaxWidth="620" HorizontalAlignment="Left">
              <TextBlock x:Name="FeaturedTitle" Style="{StaticResource TitleLargeTextBlockStyle}" TextWrapping="Wrap" MaxLines="2"/>
@@ -146,7 +146,7 @@
             </Button>
            </Grid>
          </Grid>
-        <Border x:Name="HomeNews" Style="{StaticResource Panel}" Padding="16" CornerRadius="8">
+        <Border x:Name="HomeNews" Style="{StaticResource Panel}" Padding="12" CornerRadius="12">
          <Grid RowSpacing="12">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -174,14 +174,14 @@
        <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid x:Name="CatalogWrap" ItemWidth="196" Orientation="Horizontal"/></ItemsPanelTemplate></GridView.ItemsPanel>
        <GridView.ItemTemplate><DataTemplate>
         <StackPanel Width="180" Spacing="8">
-         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="8" Height="270" BorderBrush="{ThemeResource EdsBorderFaintBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="12" Height="270" BorderBrush="{ThemeResource EdsBorderFaintBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 
          </Border>
          <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
        </DataTemplate></GridView.ItemTemplate>
       </GridView>
-      <Border x:Name="BrowseFilters" Grid.Column="1" Style="{StaticResource Panel}" Padding="18" Margin="16,0,0,16" Visibility="Collapsed" VerticalAlignment="Top">
+      <Border x:Name="BrowseFilters" Grid.Column="1" Style="{StaticResource Panel}" Padding="12" Margin="16,0,0,16" Visibility="Collapsed" VerticalAlignment="Top">
        <StackPanel Spacing="12">
         <Grid ColumnSpacing="8">
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -208,7 +208,7 @@
       <StackPanel x:Name="SettingsBody" Spacing="24" HorizontalAlignment="Stretch" Padding="0,0,8,24">
        <StackPanel Spacing="12">
         <TextBlock Text="Appearance" Tag="Appearance" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20,16">
+        <Border Style="{StaticResource Panel}" Padding="12">
          <StackPanel Spacing="12">
           <Grid ColumnSpacing="16" MinHeight="36">
            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -261,7 +261,7 @@
           <ComboBox x:Name="ThemeChoice" Visibility="Collapsed" SelectionChanged="AppearanceChanged" Style="{StaticResource LauncherComboBoxStyle}"><ComboBoxItem Content="Dark" Tag="dark"/><ComboBoxItem Content="Light" Tag="light"/><ComboBoxItem Content="Use system setting" Tag="system"/></ComboBox>
          </StackPanel>
         </Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="GlobalNavigationButton" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Navigation" Tag="Navigation" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -287,25 +287,25 @@
          </StackPanel>
          <ComboBox x:Name="NavigationChoice" Visibility="Collapsed" Width="180" SelectionChanged="AppearanceChanged" Style="{StaticResource LauncherComboBoxStyle}"><ComboBoxItem Content="Compact" Tag="compact"/><ComboBoxItem Content="Expanded" Tag="expanded"/></ComboBox>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Play" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Animations" Tag="Animations" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="AnimationToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Pictures" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Rotate featured images" Tag="Rotate featured images" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="BannerToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="ViewAll" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Windows visual effects" Tag="Windows visual effects" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="MaterialsToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Favorite" VerticalAlignment="Center"/>
          <TextBlock Grid.Column="1" Text="Achievement notifications" Tag="Achievement notifications" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -326,7 +326,7 @@
        
        <StackPanel Spacing="12">
         <TextBlock Text="Newswire" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Message" VerticalAlignment="Center"/>
          <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="Show Newswire on Home" Text="Show Newswire on Home" Style="{StaticResource BodyStrongTextBlockStyle}"/><TextBlock Tag="Show the two most recent stories on the home page." Text="Show the two most recent stories on the home page." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/></StackPanel>
@@ -335,7 +335,7 @@
        </StackPanel>
        <StackPanel x:Name="SupportSection" Spacing="12">
         <TextBlock Tag="Help and support" Text="Help and support" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="10">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="10">
          <TextBlock Tag="Need help? Open Deadsmile Games support." Text="Need help? Open Deadsmile Games support." TextWrapping="Wrap"/>
          <Button Tag="Open support" Content="Open support" Click="OpenSupportClick" HorizontalAlignment="Left" Style="{StaticResource LauncherButtonStyle}"/>
         </StackPanel></Border>
@@ -348,12 +348,12 @@
         </StackPanel></Border>
        </StackPanel>
        <StackPanel Spacing="12">
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Message" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Update and release notifications" Tag="Update and release notifications" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="NotificationsToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
         </Grid></Border>
-        <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16" MinHeight="36">
+        <Border Style="{StaticResource Panel}" Padding="12"><Grid ColumnSpacing="16" MinHeight="36">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Video" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="Play video backgrounds" Tag="Play video backgrounds" TextWrapping="Wrap" VerticalAlignment="Center"/>
          <ToggleSwitch x:Name="VideoToggle" Grid.Column="2" Toggled="AppearanceToggled" Style="{StaticResource LauncherToggleSwitchStyle}"/>
@@ -379,7 +379,7 @@
        <StackPanel x:Name="AccountBody" Spacing="24" HorizontalAlignment="Stretch" Padding="0,0,8,24">
         <StackPanel x:Name="ProfileSettingsSection" Spacing="12">
         <TextBlock Tag="My profile" Text="My profile" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="14">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="14">
          <StackPanel Orientation="Horizontal" Spacing="16">
           <PersonPicture x:Name="ProfileSettingsAvatar" Width="76" Height="76" DisplayName="Profile" VerticalAlignment="Center"/>
           <StackPanel Spacing="6" VerticalAlignment="Center">
@@ -402,7 +402,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfileEmailSection" Spacing="12">
         <TextBlock Tag="Email address" Text="Email address" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <TextBlock Tag="Changing your email requires confirmation. Your current address remains active until confirmation." Text="Changing your email requires confirmation. Your current address remains active until confirmation." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/>
          <TextBox x:Name="AccountNewEmail" Tag="New email address" Header="New email address" MaxLength="254" Style="{StaticResource LauncherTextBoxStyle}"/>
          <PasswordBox x:Name="AccountEmailPassword" Tag="Current password" Header="Current password" MaxLength="128" Style="{StaticResource LauncherPasswordBoxStyle}"/>
@@ -412,7 +412,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfileSecuritySection" Spacing="12">
         <TextBlock Tag="Security and active sessions" Text="Security and active sessions" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <TextBlock x:Name="TwoFactorStatus" Tag="Two-step verification status" Text="Two-step verification status" TextWrapping="Wrap"/>
          <Button x:Name="TwoFactorActionButton" Content="Set up two-step verification" Click="TwoFactorActionClick" HorizontalAlignment="Left" Style="{StaticResource LauncherButtonStyle}"/>
          <StackPanel x:Name="TwoFactorSecretPanel" Spacing="10" Visibility="Collapsed">
@@ -433,7 +433,7 @@
        </StackPanel>
        <StackPanel x:Name="ProfilePrivacySection" Spacing="12">
         <TextBlock Tag="Privacy" Text="Privacy" Style="{StaticResource SubtitleTextBlockStyle}"/>
-        <Border Style="{StaticResource Panel}" Padding="20"><StackPanel Spacing="12">
+        <Border Style="{StaticResource Panel}" Padding="12"><StackPanel Spacing="12">
          <ToggleSwitch x:Name="ShareGameActivityToggle" Tag="Share game activity" Header="Share game activity" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>
          <ToggleSwitch x:Name="SharePlaytimeToggle" Tag="Share playtime on public profile" Header="Share playtime on public profile" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>
          <ToggleSwitch x:Name="ShareAchievementsToggle" Tag="Share achievements on public profile" Header="Share achievements on public profile" OnContent="On" OffContent="Off" Style="{StaticResource LauncherToggleSwitchStyle}"/>

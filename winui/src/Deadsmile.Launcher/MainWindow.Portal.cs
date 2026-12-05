@@ -281,7 +281,7 @@ public sealed partial class MainWindow
             {
                 Content = content,
                 Tag = game.Id,
-                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                Style = (Style)Application.Current.Resources["LauncherSubtleButtonStyle"],
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = Shell.IsPaneOpen ? HorizontalAlignment.Left : HorizontalAlignment.Center,
                 Padding = Shell.IsPaneOpen ? new Thickness(8, 5, 8, 5) : new Thickness(4),
@@ -384,7 +384,7 @@ public sealed partial class MainWindow
         if (published.Length > 0) stack.Children.Add(Text(FormatDate(published), 12));
         var button = new Button
         {
-            Content = stack, Width = cardWidth, Height = 390, MinWidth = 0, MaxWidth = cardWidth,
+            Content = stack, Style = (Style)Application.Current.Resources["LauncherButtonStyle"], Width = cardWidth, Height = 390, MinWidth = 0, MaxWidth = cardWidth,
             MinHeight = 390, MaxHeight = 390, HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Top,
             Padding = new Thickness(12)
@@ -418,7 +418,7 @@ public sealed partial class MainWindow
         if (item.S("game_slug").Length > 0 && Catalog.FirstOrDefault(x => x.Slug == item.S("game_slug")) is { } related)
         {
             body.Children.Add(Text(Locale.T("Related game"), 20, true));
-            var game = new Button { Content = related.Title, HorizontalAlignment = HorizontalAlignment.Stretch };
+            var game = new Button { Content = related.Title, Style = (Style)Application.Current.Resources["LauncherButtonStyle"], HorizontalAlignment = HorizontalAlignment.Stretch };
             body.Children.Add(game);
             ContentDialog? current = null;
             game.Click += async (_, _) => { current?.Hide(); await Task.Delay(80); await Guard(() => LoadDetail(related)); };
@@ -805,8 +805,8 @@ public sealed partial class MainWindow
             LayoutVideo();
             player.MediaFailed += (_, _) => DispatcherQueue.TryEnqueue(() => { if (revision == detailRevision) video.Visibility = Visibility.Collapsed; });
             var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(16) };
-            var pause = new Button { Content = new SymbolIcon(Symbol.Pause) }; pause.Click += (_, _) => { if (player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing) { player.Pause(); pause.Content = new SymbolIcon(Symbol.Play); } else { player.Play(); pause.Content = new SymbolIcon(Symbol.Pause); } };
-            var mute = new Button { Content = new SymbolIcon(Symbol.Mute) }; mute.Click += (_, _) => { player.IsMuted = !player.IsMuted; mute.Content = new SymbolIcon(player.IsMuted ? Symbol.Mute : Symbol.Volume); };
+            var pause = new Button { Content = new SymbolIcon(Symbol.Pause), Style = (Style)Application.Current.Resources["LauncherCompactIconButtonStyle"] }; pause.Click += (_, _) => { if (player.PlaybackSession.PlaybackState == MediaPlaybackState.Playing) { player.Pause(); pause.Content = new SymbolIcon(Symbol.Play); } else { player.Play(); pause.Content = new SymbolIcon(Symbol.Pause); } };
+            var mute = new Button { Content = new SymbolIcon(Symbol.Mute), Style = (Style)Application.Current.Resources["LauncherCompactIconButtonStyle"] }; mute.Click += (_, _) => { player.IsMuted = !player.IsMuted; mute.Content = new SymbolIcon(player.IsMuted ? Symbol.Mute : Symbol.Volume); };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(pause, Locale.T("Pause")); Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(mute, Locale.T("Sound"));
             controls.Children.Add(pause); controls.Children.Add(mute); hero.Children.Add(controls); player.Play();
         }

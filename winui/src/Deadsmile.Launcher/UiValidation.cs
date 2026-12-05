@@ -247,6 +247,7 @@ public sealed partial class MainWindow
             Locale.Language = "pt-BR"; ApplyLanguage();
             Check(ProfileUsername.Header?.ToString() == "Nome de usuário", "Profile field headers translate to Portuguese");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Portuguese");
+            Check(SearchBox.PlaceholderText == "Buscar jogos", "Global search placeholder translates to Brazilian Portuguese");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartilhar atividade de jogos", "Privacy settings translate to Portuguese");
             Check((PriceFilter.Items[1] as ComboBoxItem)?.Content?.ToString() == "Gratuito" &&
                 GenreFilter.Items[0]?.ToString() == "Todos os gêneros",
@@ -254,11 +255,22 @@ public sealed partial class MainWindow
             Locale.Language = "es"; ApplyLanguage();
             Check(ProfileUsername.Header?.ToString() == "Nombre de usuario", "Profile field headers translate to Spanish");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Spanish");
+            Check(SearchBox.PlaceholderText == "Buscar juegos", "Global search placeholder translates to Spanish");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartir actividad de juegos", "Privacy settings translate to Spanish");
             Check((PriceFilter.Items[1] as ComboBoxItem)?.Content?.ToString() == "Gratis" &&
                 GenreFilter.Items[0]?.ToString() == "Todos los géneros",
                 "Browse price and genre filters update to Spanish");
             Locale.Language = originalLanguage; ApplyLanguage(); ShowPage();
+            Check(ReferenceEquals(SearchBox.Style, Application.Current.Resources["LauncherSearchBoxStyle"]) &&
+                ReferenceEquals(NotificationsButton.Style, Application.Current.Resources["LauncherIconButtonStyle"]) &&
+                ReferenceEquals(FeaturedButton.Style, Application.Current.Resources["LauncherPrimaryButtonStyle"]),
+                "Global search, icon actions and primary actions use shared Fluent component styles");
+            Check(ReferenceEquals(PriceFilter.Style, Application.Current.Resources["LauncherComboBoxStyle"]) &&
+                ReferenceEquals(ProfileUsername.Style, Application.Current.Resources["LauncherTextBoxStyle"]) &&
+                ReferenceEquals(AccountEmailPassword.Style, Application.Current.Resources["LauncherPasswordBoxStyle"]) &&
+                ReferenceEquals(InstalledFilter.Style, Application.Current.Resources["LauncherCheckBoxStyle"]) &&
+                ReferenceEquals(ShareGameActivityToggle.Style, Application.Current.Resources["LauncherToggleSwitchStyle"]),
+                "Filters and account settings use shared native input styles");
             Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
             Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 39, 39, 39), "Body color is exactly 272727");
             Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 32), "Sidebar color is exactly 202020");

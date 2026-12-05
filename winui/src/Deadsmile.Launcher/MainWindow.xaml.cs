@@ -390,8 +390,8 @@ public sealed partial class MainWindow : Window
         FeaturedPanel.ColumnDefinitions[0].Width = new GridLength(showFeatureRail ? 1.65 : 1, GridUnitType.Star);
         FeaturedPanel.Visibility = featuredGame is not null && !browseMode && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
         FeaturedPanel.Height = Root.ActualWidth >= 1040 ? 360 : 340;
-        StoreDiscoverButton.Style = (Style)Application.Current.Resources[browseMode ? "SubtleButtonStyle" : "AccentButtonStyle"];
-        StoreBrowseButton.Style = (Style)Application.Current.Resources[browseMode ? "AccentButtonStyle" : "SubtleButtonStyle"];
+        StoreDiscoverButton.Style = (Style)Application.Current.Resources[browseMode ? "LauncherSubtleButtonStyle" : "LauncherPrimaryButtonStyle"];
+        StoreBrowseButton.Style = (Style)Application.Current.Resources[browseMode ? "LauncherPrimaryButtonStyle" : "LauncherSubtleButtonStyle"];
     }
     private void RenderCatalog()
     {
@@ -593,8 +593,11 @@ public sealed partial class MainWindow : Window
     private void RefreshGameActions() { if (selected is not null) RenderDetail(selected); }
     private Button Action(string key, Func<Task> callback, bool primary = false)
     {
-        var b = new Button { Content = Locale.T(key) };
-        if (primary) b.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+        var b = new Button
+        {
+            Content = Locale.T(key),
+            Style = (Style)Application.Current.Resources[primary ? "LauncherPrimaryButtonStyle" : "LauncherButtonStyle"]
+        };
         b.Click += async (_, _) => await Guard(callback); return b;
     }
     private TextBlock Text(string text, double size = 14, bool heading = false) => new()
@@ -1050,7 +1053,7 @@ public sealed partial class MainWindow : Window
         { var verify = Action("Verify purchase", () => VerifyPurchase(game)); verify.IsEnabled = !busy; buttons.Add(verify); }
         if (options.Items.Count > 0)
         {
-            var more = new Button { Content = new SymbolIcon(Symbol.More), Flyout = options };
+            var more = new Button { Content = new SymbolIcon(Symbol.More), Style = (Style)Application.Current.Resources["LauncherIconButtonStyle"], Flyout = options };
             AutomationProperties.SetName(more, Locale.T("More options")); buttons.Add(more);
         }
         if (buttons.Count == 0) { var unavailable = Action("Unavailable", () => Task.CompletedTask); unavailable.IsEnabled = false; buttons.Add(unavailable); }
@@ -1073,7 +1076,7 @@ public sealed partial class MainWindow : Window
         AddVideoBackground(game, hero, banner, accentOverlay);
         if (heroImages.Length > 1 && game.BackgroundVideo.Length == 0)
         {
-            var pause = new Button { Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause), Margin = new Thickness(16),
+            var pause = new Button { Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause), Style = (Style)Application.Current.Resources["LauncherCompactIconButtonStyle"], Margin = new Thickness(16),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
             AutomationProperties.SetName(pause, Locale.T(heroPaused ? "Resume" : "Pause"));
             pause.Click += (_, _) => { heroPaused = !heroPaused; pause.Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause);
@@ -1510,7 +1513,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var releaseButton = new Button { Content = Locale.T("View release notes") };
+            var releaseButton = new Button { Content = Locale.T("View release notes"), Style = (Style)Application.Current.Resources["LauncherButtonStyle"] };
             AutomationProperties.SetName(releaseButton, Locale.T("View release notes"));
             AutomationProperties.SetHelpText(releaseButton, Locale.T("Open the official GitHub release notes."));
             releaseButton.Click += async (_, _) => await Guard(() =>

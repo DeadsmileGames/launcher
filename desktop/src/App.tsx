@@ -1130,9 +1130,9 @@ function App() {
                               <div><strong>{ratingSystem} {ratingLabel}</strong><small>{ratingDescription || (store.stale ? "Store metadata may be out of date." : "")}</small></div>
                             </div>
                             <div className="store-meta">
-                              {store.version && <small>{t("Version")}: {String(store.version)}</small>}
-                              {store.updatedAt && <small>{t("Last updated")}: {displayDate(store.updatedAt)}</small>}
-                              {store.stale && <small>{language === "pt-BR" ? "Informações da loja podem estar desatualizadas." : "Store information may be out of date."}</small>}
+                              {typeof store.version === "string" && store.version.length > 0 && <small>{t("Version")}: {store.version}</small>}
+                              {typeof store.updatedAt === "string" && store.updatedAt.length > 0 && <small>{t("Last updated")}: {displayDate(store.updatedAt)}</small>}
+                              {store.stale === true && <small>{language === "pt-BR" ? "Informações da loja podem estar desatualizadas." : "Store information may be out of date."}</small>}
                             </div>
                             {releaseNotes && <p className="store-release-notes">{releaseNotes}</p>}
                             <div className="store-links">

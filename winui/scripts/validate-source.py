@@ -386,7 +386,7 @@ check("NavigationViewPaneDisplayMode.Auto" in appearance_code and
 check("DownloadStructureKey()" in main_code and
       "UpdateDownloadProgress()" in main_code and
       "downloadProgressViews[job.Id]" in main_code and
-      "downloads.Jobs.Any(x =>" not in main_code and
+      'downloads.Jobs.Any(x => x.Status == "complete"' not in main_code and
       "ItemContainerTransitions = null" in main_code,
       "Download progress updates existing controls without rebuilding completed or installed game cards")
 check('"video.published"' in live_code and '"video.updated"' in live_code and

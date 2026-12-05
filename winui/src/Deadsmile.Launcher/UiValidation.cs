@@ -390,7 +390,7 @@ public sealed partial class MainWindow
             {
                 Shell.SelectedItem = item; await Task.Delay(500);
                 Check(page == expected && ContentPage.Visibility == Visibility.Visible && ContentRows.Children.Count > 0, "Connected native page: " + expected);
-                if (expected == "news" && ContentRows.Children.OfType<Grid>().FirstOrDefault() is { } initialNewsGrid)
+                if (expected == "news" && ContentRows.Children.OfType<Grid>().Any())
                 {
                     var previousCount = newsItems.Length;
                     var probeOffset = Math.Min(120, Math.Max(0, ContentPage.ScrollableHeight - 500));

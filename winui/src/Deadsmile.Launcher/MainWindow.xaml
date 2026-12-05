@@ -58,9 +58,15 @@
     <NavigationViewItem x:Name="DownloadsItem" Content="Downloads" Tag="downloads" AutomationProperties.AutomationId="DownloadsNavigation"><NavigationViewItem.Icon><SymbolIcon Symbol="Download"/></NavigationViewItem.Icon></NavigationViewItem>
    </NavigationView.MenuItems>
    <NavigationView.PaneFooter>
-    <Button x:Name="CollapseButton" Tag="Collapse navigation" Margin="12,8" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="CollapseClick" AutomationProperties.Name="Collapse navigation">
-     <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="GlobalNavigationButton"/><TextBlock x:Name="CollapseLabel" Tag="Collapse" Text="Collapse" VerticalAlignment="Center" Visibility="Collapsed"/></StackPanel>
-    </Button>
+    <StackPanel x:Name="NavigationPaneFooter" Padding="8,8,8,12" Spacing="8">
+     <StackPanel x:Name="QuickLaunchSection" Spacing="4" Visibility="Collapsed">
+      <TextBlock x:Name="QuickLaunchHeader" Tag="Quick launch" Text="Quick launch" Margin="8,2,0,4" FontSize="12" Foreground="{ThemeResource LauncherMutedTextBrush}"/>
+      <StackPanel x:Name="QuickLaunchRows" Spacing="4"/>
+     </StackPanel>
+     <Button x:Name="CollapseButton" Tag="Collapse navigation" Margin="4,4,4,0" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="CollapseClick" AutomationProperties.Name="Collapse navigation">
+      <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="GlobalNavigationButton"/><TextBlock x:Name="CollapseLabel" Tag="Collapse" Text="Collapse" VerticalAlignment="Center" Visibility="Collapsed"/></StackPanel>
+     </Button>
+    </StackPanel>
    </NavigationView.PaneFooter>
    <Grid x:Name="PageLayout" Background="{ThemeResource BaseBrush}" Padding="24,16,24,24" RowSpacing="16">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>

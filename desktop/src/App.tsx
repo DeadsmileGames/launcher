@@ -1102,7 +1102,7 @@ function App() {
     <div className={appClasses}>
       <div className="window-chrome" data-tauri-drag-region>
         <div className="preview-navigation" data-tauri-drag-region>
-          <button className="preview-brand-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("My account")}>
+          <button className="preview-brand-button" onClick={() => changeView("discover")} aria-label={t("Store")}>
             <span className="preview-wordmark">DEADSMILE</span><span className="preview-brand-sub">GAMES</span><Icon name="chevron" size={12}/>
           </button>
           <div className="preview-history">
@@ -1357,7 +1357,7 @@ function App() {
                     ) : (
                       <div className="catalog-grid library-grid">
                         {displayedGames.map(game => (
-                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language}
+                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={true} showPrice={false}
                             onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                         ))}
                         {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? t("Your library is empty.") : t("Your wishlist is empty.")}</div>}
@@ -1624,8 +1624,8 @@ function App() {
   );
 }
 
-function GameCard({ game, installed, inWishlist, language, onOpen, onWishlist, onPrimary }: {
-  game: Game; installed: boolean; inWishlist: boolean; language: string; onOpen: () => void; onWishlist: () => void; onPrimary: () => void;
+function GameCard({ game, installed, inWishlist, language, showPrice, onOpen, onWishlist, onPrimary }: {
+  game: Game; installed: boolean; inWishlist: boolean; language: string; showPrice: boolean; onOpen: () => void; onWishlist: () => void; onPrimary: () => void;
 }) {
   const image = coverOf(game);
   const t = (key: string) => translate(language, key);
@@ -1638,7 +1638,7 @@ function GameCard({ game, installed, inWishlist, language, onOpen, onWishlist, o
         </div>
         <div className="game-info">
           <h2>{game.title}</h2>
-          <div className="game-card-meta"><span className="game-price">{priceOf(game, language)}</span><span className="game-card-status">{installed ? t("Installed") : available ? t("Download available") : t("Coming soon")}</span></div>
+          <div className="game-card-meta">{showPrice && <span className="game-price">{priceOf(game, language)}</span>}<span className="game-card-status">{installed ? t("Installed") : available ? t("Download available") : t("Coming soon")}</span></div>
         </div>
       </button>
       <div className="game-card-actions">

@@ -775,3 +775,34 @@ body { color: var(--preview-text); font-family: "Segoe UI", Arial, sans-serif; f
 .notification-list { min-height:0; }
 .notification-list .notification-row { padding:12px 9px; }
 .notification-list .notification-row:hover { background:#2a2a2a; }
+
+
+/* Final density pass against the Preview reference proportions. */
+:root { --preview-rail-width:210px; }
+.window-chrome { height:39px; flex-basis:39px; }
+.preview-brand-button { min-width:118px; }
+.workspace-toolbar { height:47px; flex-basis:47px; }
+.preview-footer { height:36px; flex-basis:36px; }
+.preview-social-rail { padding:15px 12px 9px; }
+.catalog-grid, .loading-grid, .library-grid {
+  grid-template-columns:repeat(auto-fill,minmax(116px,1fr));
+  gap:20px 12px;
+}
+.game-cover { aspect-ratio:3/4; }
+.game-card-actions { top:6px; right:6px; }
+.game-card-actions button { min-width:25px; height:25px; padding:0 6px; }
+.game-info h2 { font-size:11px; }
+.game-card-meta { min-height:16px; padding-top:4px; }
+.game-card-status, .game-price { font-size:9px; }
+@media (max-width:1180px) {
+  :root { --preview-rail-width:195px; }
+  .catalog-grid, .loading-grid, .library-grid { grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); }
+}
+@media (max-width:980px) {
+  .catalog-grid, .loading-grid, .library-grid { grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); }
+}
+@media (max-width:700px) {
+  .window-chrome { height:40px; flex-basis:40px; }
+  .workspace-toolbar { min-height:46px; }
+  .preview-footer { height:36px; flex-basis:36px; }
+}

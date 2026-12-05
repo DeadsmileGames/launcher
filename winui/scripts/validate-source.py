@@ -223,7 +223,8 @@ check('x:Name="HomeHeroPreviousButton"' in main_xaml and 'x:Name="HomeHeroNextBu
       "HomeHeroPreviousClick" in portal_code and "HomeHeroNextClick" in portal_code,
       "Home hero provides previous/next controls with handlers")
 check('Tapped="HomeHeroSurfaceTapped"' in main_xaml and "private async void HomeHeroSurfaceTapped" in main_code and
-      'HomeHeroPauseButton" Width="36"' in main_xaml and
+      'x:Name="HomeHeroPauseButton"' in main_xaml and
+      'Style="{StaticResource LauncherCompactIconButtonStyle}"' in main_xaml and
       "new SymbolIcon(homeHeroPaused ? Symbol.Play : Symbol.Pause)" in portal_code,
       "Home hero surface opens game details and pause uses an icon")
 check('x:Name="SettingsMenuItem"' in main_xaml and 'x:Name="MyAccountMenuItem"' in main_xaml and
@@ -347,6 +348,50 @@ check(csproj.findtext(".//PublishTrimmed") == "false", "Trimming must remain dis
 check(csproj.findtext(".//WindowsAppSDKSelfContained") == "true", "Missing bundled Windows App SDK")
 check(csproj.findtext(".//SelfContained") == "true", "Missing bundled .NET")
 check(not list(root.rglob("*.pfx")), "Private certificates must not be included")
+check('x:Name="StoreSubnav"' in main_xaml and
+      'x:Name="StoreDiscoverButton"' in main_xaml and 'x:Name="StoreBrowseButton"' in main_xaml and
+      'StoreDiscoverClick' in portal_code and 'StoreBrowseClick' in portal_code and
+      'ExploreItem.Content = Locale.T("Store")' in main_code,
+      "Store has distinct Discover and Browse navigation while preserving the existing route contract")
+check('x:Name="BrowseFilters"' in main_xaml and 'x:Name="PriceFilter"' in main_xaml and
+      'x:Name="GenreFilter"' in main_xaml and 'ResetBrowseFiltersClick' in portal_code and
+      'price == "free" && game.IsFree' in main_code and
+      'game.Data.At("genres").Items()' in portal_code,
+      "Browse filters are functional, data-backed and localized")
+check('var showFeatureRail' in main_code and 'featuredGames.Any(game => game is not null)' in main_code and
+      'var sideGames = page == "explore" && !browseMode' in main_code and
+      'SetImage(SecondaryFeaturedImage' in main_code and
+      'FeaturedSideColumn.Width = new GridLength(showFeatureRail ? 1 : 0' in main_code,
+      "Store hero rail is populated from the catalog and adapts to viewport width")
+check('PointerEntered="GameCardPointerEntered"' in main_xaml and
+      'PointerExited="GameCardPointerExited"' in main_xaml and
+      'private void GameCardPointerEntered' in main_code and
+      'private void GameCardPointerExited' in main_code and
+      'if (!MotionEnabled)' in main_code and 'Duration = TimeSpan.FromMilliseconds(150)' in main_code,
+      "Game cover hover feedback uses restrained motion and respects motion preferences")
+check('public string Navigation { get; init; } = "expanded";' in
+      (launcher / "Services" / "UiPreferences.cs").read_text(encoding="utf-8"),
+      "Expanded store navigation is the first-run default")
+check('x:Name="LoginPanel"' not in main_xaml and 'x:Name="LoginLayout"' not in main_xaml and
+      "LoginClick" not in main_code and "launcher-login" not in main_code,
+      "Launcher no longer embeds an email/password login form")
+check('private Task<bool> OpenSignIn()' in portal_code and
+      'client=launcher&state=' in portal_code and 'code_challenge=' in portal_code and
+      'RandomNumberGenerator.GetBytes(32)' in portal_code and
+      'CryptographicOperations.FixedTimeEquals' in portal_code and
+      'Api.Post("/auth/launcher/exchange"' in portal_code and
+      'deadsmile://auth/callback' in main_code and
+      'TryReadLauncherAuthCallback(value, out var code, out var state)' in main_code,
+      "Browser sign-in uses an in-memory state, PKCE verifier and validated app-protocol callback")
+check('POST auth/(launcher/exchange|logout)' in api_code and
+      'auth/(launcher/exchange|logout)' in api_code,
+      "Native API client permits only the one-time handoff exchange for sign-in")
+check('x:Name="QuickLaunchSection"' in main_xaml and
+      'x:Name="QuickLaunchRows"' in main_xaml and
+      'private void RenderQuickLaunch()' in portal_code and
+      'game.CanLaunch && installs.Installed.ContainsKey(game.Id)' in portal_code and
+      '.Take(2)' in portal_code and 'RenderQuickLaunch();' in portal_code,
+      "Navigation quick launch only surfaces up to two installed, launchable games")
 print(f"Structural checks: {checks}; failures: {len(errors)}")
 for error in errors: print("FAIL", error)
 print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")

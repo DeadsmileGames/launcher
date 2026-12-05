@@ -38,6 +38,29 @@
     </ResourceDictionary>
    </ResourceDictionary.ThemeDictionaries>
    <x:Double x:Key="ContentDialogMaxWidth">900</x:Double>
+
+   <!-- Shared component styles: semantic aliases keep WinUI's native templates and states. -->
+   <Style x:Key="LauncherButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}"/>
+   <Style x:Key="LauncherPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}"/>
+   <Style x:Key="LauncherSubtleButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}"/>
+   <Style x:Key="LauncherIconButtonStyle" TargetType="Button" BasedOn="{StaticResource LauncherSubtleButtonStyle}">
+    <Setter Property="Width" Value="40"/><Setter Property="Height" Value="40"/><Setter Property="MinWidth" Value="40"/>
+    <Setter Property="Padding" Value="8"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   </Style>
+   <Style x:Key="LauncherCompactIconButtonStyle" TargetType="Button" BasedOn="{StaticResource LauncherIconButtonStyle}">
+    <Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/><Setter Property="MinWidth" Value="36"/><Setter Property="Padding" Value="4"/>
+   </Style>
+   <Style x:Key="LauncherSearchBoxStyle" TargetType="AutoSuggestBox" BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}">
+    <Setter Property="MinWidth" Value="180"/><Setter Property="MaxWidth" Value="600"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="VerticalAlignment" Value="Center"/>
+   </Style>
+   <Style x:Key="LauncherComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+   </Style>
+   <Style x:Key="LauncherTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}"/>
+   <Style x:Key="LauncherPasswordBoxStyle" TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}"/>
+   <Style x:Key="LauncherCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}"/>
+   <Style x:Key="LauncherToggleSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}"/>
    <Style x:Key="Panel" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
     <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>

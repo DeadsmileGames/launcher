@@ -19,7 +19,6 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.Windows.AppLifecycle;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
-using VirtualKey = Windows.System.VirtualKey;
 
 namespace Deadsmile.Launcher;
 
@@ -48,11 +47,11 @@ public sealed partial class MainWindow : Window
     private readonly HashSet<string> wishlistIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<LauncherNotification> localNotifications = [];
     private int homeSlideIndex;
-    private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation;
+    private bool homeHeroPaused, homeHeroAnimating, notificationsUnread, profileLoaded, profileLoading, changingNavigation, browseMode, changingBrowseFilters;
     private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
-    private bool ready, refreshing, refreshAgain, twoFactor, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
+    private bool ready, refreshing, refreshAgain, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
     private int downloadDirty = 1, detailRevision;
     private string? pendingLaunch;
     private Image? heroImage;
@@ -210,59 +209,17 @@ public sealed partial class MainWindow : Window
     private async Task Enter(bool alreadyLoaded = false)
     {
         LauncherLog.Info("Auth", $"entering launcher shell; state={(User is null ? "guest" : "authenticated")}; already_loaded={alreadyLoaded}");
-        LoginPanel.Visibility = Visibility.Collapsed; Shell.Visibility = Visibility.Visible;
+        Shell.Visibility = Visibility.Visible;
         SearchBox.Visibility = Visibility.Visible; AccountButton.Visibility = Visibility.Visible;
         AppTitleBar.IsPaneToggleButtonVisible = false; AppTitleBar.IsBackButtonVisible = true;
-        UpdateAccount(); PasswordBox.Password = ""; CodeBox.Text = ""; LoginError.IsOpen = false;
-        if (!alreadyLoaded) await Refresh(); ShowPage(); loginDialog?.Hide();
+        UpdateAccount();
+        if (!alreadyLoaded) await Refresh(); ShowPage();
 #if !UI_VALIDATION
         live.Start(User is not null); if (User is not null) achievements.Start(User.S("id"));
 #endif
         if (User is not null && pendingLaunch is { } id)
         { pendingLaunch = null; var game = Catalog.FirstOrDefault(x => x.Id == id); if (game is not null) await Guard(() => LaunchWithSequence(game)); }
     }
-    private async void LoginClick(object sender, RoutedEventArgs e) => await SignIn();
-    private async void LoginKeyDown(object sender, KeyRoutedEventArgs e)
-    { if (e.Key == VirtualKey.Enter) { e.Handled = true; await SignIn(); } }
-    private async Task SignIn()
-    {
-        if (authenticating) return;
-        authenticating = true; LoginButton.IsEnabled = false; LoginError.IsOpen = false; LoginError.Severity = InfoBarSeverity.Error;
-        try
-        {
-            var n = twoFactor ? await Api.Post("/auth/verify-2fa", new { token = CodeBox.Text.Trim() }) :
-                await Api.Post("/auth/launcher-login", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            if (n.B("requiresTwoFactor"))
-            {
-                twoFactor = true; LoginHeading.Text = Locale.T("Verify sign in"); LoginBackButton.Visibility = Visibility.Visible; CredentialsPanel.Visibility = Visibility.Collapsed; CodeBox.Visibility = Visibility.Visible;
-                CodeBox.Text = ""; CodeBox.Focus(FocusState.Programmatic); LoginButton.Content = Locale.T("Verify");
-            }
-            else { User = await Api.Get("/auth/me"); await Enter(); }
-        }
-        catch (Exception ex)
-        {
-            LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true;
-            ResendButton.Visibility = ex is LauncherException { Code: "EMAIL_NOT_VERIFIED" } ? Visibility.Visible : Visibility.Collapsed;
-        }
-        finally { authenticating = false; LoginButton.IsEnabled = true; UpdateBusy(); }
-    }
-    private async void ResendClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return; authenticating = true;
-        try { await Api.Post("/auth/resend-email", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            LoginError.Message = Locale.T("Verification email sent."); LoginError.Severity = InfoBarSeverity.Success; LoginError.IsOpen = true; }
-        catch (Exception ex) { LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true; }
-        finally { authenticating = false; }
-    }
-    private void LoginBackClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return;
-        twoFactor = false; LoginHeading.Text = Locale.T("Sign in"); CodeBox.Text = ""; CodeBox.Visibility = Visibility.Collapsed;
-        CredentialsPanel.Visibility = Visibility.Visible; LoginBackButton.Visibility = Visibility.Collapsed;
-        LoginButton.Content = Locale.T("Sign in"); LoginError.IsOpen = false;
-    }
-    private void RegisterClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/register");
-    private void ForgotClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/forgot-password");
     private void WebsiteClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website);
     private async void LogoutClick(object sender, RoutedEventArgs e)
     {
@@ -295,7 +252,7 @@ public sealed partial class MainWindow : Window
             if (User.S("id") != user) return;
             var legacyReady = User is not null && await DetectLegacyFreeInstallations(catalog);
             await installs.Refresh(catalog, id => Games.Busy(id) || downloads.Busy(id), legacyReady);
-            Catalog = catalog; RenderCatalog();
+            Catalog = catalog; RenderCatalog(); RenderQuickLaunch();
             if (User is not null)
             {
                 try
@@ -372,6 +329,7 @@ public sealed partial class MainWindow : Window
     private void ShowPage()
     {
 
+        if (page != "explore") browseMode = false;
         if (page == "account" && User is null)
         {
             page = "explore";
@@ -391,14 +349,15 @@ public sealed partial class MainWindow : Window
         SettingsPanel.Visibility = selected is null && page == "settings" ? Visibility.Visible : Visibility.Collapsed;
         AccountPanel.Visibility = selected is null && page == "account" ? Visibility.Visible : Visibility.Collapsed;
         PageToolbar.Visibility = selected is null ? Visibility.Visible : Visibility.Collapsed;
+        StoreSubnav.Visibility = page == "explore" && selected is null ? Visibility.Visible : Visibility.Collapsed;
         AppTitleBar.IsBackButtonVisible = true;
         AppTitleBar.IsBackButtonEnabled = selected is not null || page != "explore" || history.Count > 0;
         ContentPage.Visibility = selected is null && page is "wishlist" or "news" ? Visibility.Visible : Visibility.Collapsed;
-        HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome && newsItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HomeNews.Visibility = page == "explore" && !browseMode && Preferences.ShowNewswireOnHome && newsItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (selected is null) UpdateHomeHeroControls();
         CollapseLabel.Visibility = Shell.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
         if (ContentPage.Visibility == Visibility.Visible) UI(RenderContentPage);
-        PageHeading.Text = Locale.T(page switch { "library" => "Library", "downloads" => "Downloads", "settings" => "Settings", "account" => "My account", "wishlist" => "Wishlist", "news" => "Newswire", _ => "Explore" });
+        PageHeading.Text = Locale.T(page switch { "explore" => "Store", "library" => "Library", "downloads" => "Downloads", "settings" => "Settings", "account" => "My account", "wishlist" => "Wishlist", "news" => "Newswire", _ => "Store" });
         changingNavigation = true;
         try { Shell.SelectedItem = page switch { "library" => LibraryItem, "downloads" => DownloadsItem, "wishlist" => WishlistItem, "news" => NewsItem, "account" => null, _ => ExploreItem }; }
         finally { changingNavigation = false; }
@@ -406,8 +365,7 @@ public sealed partial class MainWindow : Window
     }
     private void AdjustLayout()
     {
-        if (LoginLayout is null || GameGrid is null) return;
-        LoginLayout.MinHeight = 0;
+        if (GameGrid is null) return;
         SearchBox.Width = Root.ActualWidth < 900 ? 180 : Math.Clamp(Root.ActualWidth * 0.4, 180, 600);
         AppTitleBar.Title = "Deadsmile Games Launcher";
         if (ContentPage.ActualWidth > 0) ContentRows.Width = Math.Max(0, ContentPage.ActualWidth - 16);
@@ -422,20 +380,41 @@ public sealed partial class MainWindow : Window
         if (HomeHeroSurface.ActualWidth > 0 && FeaturedVideo.Visibility == Visibility.Visible)
         { FeaturedVideo.Width = HomeHeroSurface.ActualWidth; FeaturedVideo.Height = HomeHeroSurface.ActualHeight; }
         CatalogHeader.Width = Math.Max(0, GameGrid.ActualWidth - 16);
-        FeaturedPanel.Visibility = featuredGame is not null && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
-        FeaturedPanel.Height = Root.ActualWidth >= 1008 ? 340 : 260;
-        FeaturedSide.Visibility = Visibility.Collapsed;
-        FeaturedSideColumn.Width = new GridLength(0);
+        var browsing = page == "explore" && browseMode && selected is null;
+        BrowseFiltersColumn.Width = new GridLength(browsing ? 248 : 0);
+        BrowseFilters.Visibility = browsing ? Visibility.Visible : Visibility.Collapsed;
+        var showFeatureRail = page == "explore" && !browseMode && Root.ActualWidth >= 840 &&
+            featuredGames.Any(game => game is not null);
+        FeaturedSide.Visibility = showFeatureRail ? Visibility.Visible : Visibility.Collapsed;
+        FeaturedSideColumn.Width = new GridLength(showFeatureRail ? 1 : 0, GridUnitType.Star);
+        FeaturedPanel.ColumnDefinitions[0].Width = new GridLength(showFeatureRail ? 1.65 : 1, GridUnitType.Star);
+        FeaturedPanel.Visibility = featuredGame is not null && !browseMode && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
+        FeaturedPanel.Height = Root.ActualWidth >= 1040 ? 360 : 340;
+        StoreDiscoverButton.Style = (Style)Application.Current.Resources[browseMode ? "LauncherSubtleButtonStyle" : "LauncherPrimaryButtonStyle"];
+        StoreBrowseButton.Style = (Style)Application.Current.Resources[browseMode ? "LauncherPrimaryButtonStyle" : "LauncherSubtleButtonStyle"];
     }
     private void RenderCatalog()
     {
+        RefreshGenreFilter();
         var query = page is "explore" or "library" ? SearchBox.Text?.Trim() ?? "" : "";
         var items = Catalog.Where(x => (page != "library" || x.InLibrary) &&
             (!(InstalledFilter.IsChecked ?? false) || installs.Installed.ContainsKey(x.Id)) &&
             x.SearchText.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
-        featuredGame = page == "explore" && selected is null && query.Length == 0 && !(InstalledFilter.IsChecked ?? false) && items.Length > 0
+        if (page == "explore" && browseMode)
+        {
+            var price = (PriceFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "all";
+            var genre = GenreFilter.SelectedItem as string;
+            items = items.Where(game =>
+                (price == "all" || (price == "free" && game.IsFree) || (price == "paid" && !game.IsFree)) &&
+                (string.IsNullOrEmpty(genre) || genre == Locale.T("All genres") ||
+                    game.Data.At("genres").Items().Any(item => item.S().Equals(genre, StringComparison.CurrentCultureIgnoreCase))))
+                .ToArray();
+        }
+        featuredGame = page == "explore" && !browseMode && selected is null && query.Length == 0 &&
+            !(InstalledFilter.IsChecked ?? false) && items.Length > 0
             ? items[homeSlideIndex % items.Length] : null;
-        var catalogItems = featuredGame is null ? items : items.Where(x => !x.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var catalogItems = featuredGame is null ? items :
+            items.Where(x => !x.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
         GameGrid.ItemsSource = catalogItems;
         if (featuredGame is null) StopHomeVideo();
         if (featuredGame is not null)
@@ -447,7 +426,20 @@ public sealed partial class MainWindow : Window
             if (selected is null && page == "explore") _ = ConfigureHomeVideo(featuredGame);
         }
         Array.Fill(featuredGames, null);
-        SecondaryFeature.Visibility = ThirdFeature.Visibility = FourthFeature.Visibility = Visibility.Collapsed;
+        var sideGames = page == "explore" && !browseMode ? catalogItems.Take(3).ToArray() : [];
+        for (var index = 0; index < featuredGames.Length; index++)
+        {
+            featuredGames[index] = index < sideGames.Length ? sideGames[index] : null;
+        }
+        SetImage(SecondaryFeaturedImage, sideGames.ElementAtOrDefault(0)?.Poster ?? "");
+        SetImage(ThirdFeaturedImage, sideGames.ElementAtOrDefault(1)?.Poster ?? "");
+        SetImage(FourthFeaturedImage, sideGames.ElementAtOrDefault(2)?.Poster ?? "");
+        SecondaryFeaturedTitle.Text = sideGames.ElementAtOrDefault(0)?.Title ?? "";
+        ThirdFeaturedTitle.Text = sideGames.ElementAtOrDefault(1)?.Title ?? "";
+        FourthFeaturedTitle.Text = sideGames.ElementAtOrDefault(2)?.Title ?? "";
+        SecondaryFeature.Visibility = sideGames.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ThirdFeature.Visibility = sideGames.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        FourthFeature.Visibility = sideGames.Length > 2 ? Visibility.Visible : Visibility.Collapsed;
         AdjustLayout();
         EmptyCatalog.Text = Locale.T(page == "library" ? "Your library is empty." : "No games found.");
         EmptyCatalog.Visibility = catalogItems.Length == 0 && featuredGame is null ? Visibility.Visible : Visibility.Collapsed;
@@ -576,7 +568,7 @@ public sealed partial class MainWindow : Window
         if (int.TryParse(((Button)sender).Tag?.ToString(), out var index) && index >= 0 && index < featuredGames.Length && featuredGames[index] is { } game)
             await LoadDetail(game);
     }
-    private void FilterChanged(object sender, RoutedEventArgs e) { if (ready) RenderCatalog(); }
+    private void FilterChanged(object sender, RoutedEventArgs e) { if (ready && !changingBrowseFilters) RenderCatalog(); }
     private async void GameClick(object sender, ItemClickEventArgs e)
     { if (e.ClickedItem is Game game) await LoadDetail(game); }
     private async Task LoadDetail(Game game)
@@ -601,8 +593,11 @@ public sealed partial class MainWindow : Window
     private void RefreshGameActions() { if (selected is not null) RenderDetail(selected); }
     private Button Action(string key, Func<Task> callback, bool primary = false)
     {
-        var b = new Button { Content = Locale.T(key) };
-        if (primary) b.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+        var b = new Button
+        {
+            Content = Locale.T(key),
+            Style = (Style)Application.Current.Resources[primary ? "LauncherPrimaryButtonStyle" : "LauncherButtonStyle"]
+        };
         b.Click += async (_, _) => await Guard(callback); return b;
     }
     private TextBlock Text(string text, double size = 14, bool heading = false) => new()
@@ -657,6 +652,7 @@ public sealed partial class MainWindow : Window
         if (sender is Border card && card.DataContext is Game game)
         {
             card.Background = CenteredArtwork(game.Poster);
+            card.RenderTransform = new ScaleTransform();
             card.ContextFlyout = BuildGameContextFlyout(game);
             var upcoming = !game.IsReleased && game.Data.S("status") is "announced" or "in_development";
             var parent = VisualTreeHelper.GetParent(card) as StackPanel;
@@ -696,6 +692,48 @@ public sealed partial class MainWindow : Window
             }
         }
     }
+    private void GameCardPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is not Border card) return;
+        if (card.Tag is not Brush) card.Tag = card.BorderBrush;
+        card.BorderBrush = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        card.BorderThickness = new Thickness(2);
+        AnimateGameCard(card, 1.025);
+    }
+
+    private void GameCardPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is not Border card) return;
+        if (card.Tag is Brush previous) card.BorderBrush = previous;
+        card.BorderThickness = new Thickness(1);
+        AnimateGameCard(card, 1);
+    }
+
+    private void AnimateGameCard(Border card, double scaleValue)
+    {
+        if (card.RenderTransform is not ScaleTransform scale) return;
+        if (!MotionEnabled)
+        {
+            scale.ScaleX = scaleValue;
+            scale.ScaleY = scaleValue;
+            return;
+        }
+        var storyboard = new Storyboard();
+        foreach (var property in new[] { "ScaleX", "ScaleY" })
+        {
+            var animation = new DoubleAnimation
+            {
+                To = scaleValue,
+                Duration = TimeSpan.FromMilliseconds(150),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(animation, scale);
+            Storyboard.SetTargetProperty(animation, property);
+            storyboard.Children.Add(animation);
+        }
+        storyboard.Begin();
+    }
+
     private static ImageBrush CenteredArtwork(string value)
     {
         ImageSource source;
@@ -1015,7 +1053,7 @@ public sealed partial class MainWindow : Window
         { var verify = Action("Verify purchase", () => VerifyPurchase(game)); verify.IsEnabled = !busy; buttons.Add(verify); }
         if (options.Items.Count > 0)
         {
-            var more = new Button { Content = new SymbolIcon(Symbol.More), Flyout = options };
+            var more = new Button { Content = new SymbolIcon(Symbol.More), Style = (Style)Application.Current.Resources["LauncherIconButtonStyle"], Flyout = options };
             AutomationProperties.SetName(more, Locale.T("More options")); buttons.Add(more);
         }
         if (buttons.Count == 0) { var unavailable = Action("Unavailable", () => Task.CompletedTask); unavailable.IsEnabled = false; buttons.Add(unavailable); }
@@ -1038,7 +1076,7 @@ public sealed partial class MainWindow : Window
         AddVideoBackground(game, hero, banner, accentOverlay);
         if (heroImages.Length > 1 && game.BackgroundVideo.Length == 0)
         {
-            var pause = new Button { Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause), Margin = new Thickness(16),
+            var pause = new Button { Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause), Style = (Style)Application.Current.Resources["LauncherCompactIconButtonStyle"], Margin = new Thickness(16),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };
             AutomationProperties.SetName(pause, Locale.T(heroPaused ? "Resume" : "Pause"));
             pause.Click += (_, _) => { heroPaused = !heroPaused; pause.Content = new SymbolIcon(heroPaused ? Symbol.Play : Symbol.Pause);
@@ -1340,7 +1378,7 @@ public sealed partial class MainWindow : Window
     }
     private static string Bytes(long value) => value >= 1073741824 ? (value / 1073741824.0).ToString("0.0") + " GB" :
         value >= 1048576 ? (value / 1048576.0).ToString("0.0") + " MB" : value >= 1024 ? (value / 1024.0).ToString("0") + " KB" : value + " B";
-    private bool AllBusy => Games.AnyBusy || downloads.AnyBusy || commandBusy || connecting || authenticating || refreshing;
+    private bool AllBusy => Games.AnyBusy || downloads.AnyBusy || commandBusy || connecting || refreshing;
     private void UpdateBusy()
     {
         if (!ready) return;
@@ -1381,29 +1419,40 @@ public sealed partial class MainWindow : Window
         changingLanguage = true;
         try
         {
-            foreach (var combo in new[] { LoginLanguage, SettingsLanguage })
+            foreach (var combo in new[] { SettingsLanguage })
                 combo.SelectedIndex = Locale.Language == "pt-BR" ? 0 : Locale.Language == "en" ? 1 : 2;
             Translate(Root);
-            ExploreItem.Content = Locale.T("Explore"); LibraryItem.Content = Locale.T("Library"); DownloadsItem.Content = Locale.T("Downloads");
+            ExploreItem.Content = Locale.T("Store"); LibraryItem.Content = Locale.T("Library"); DownloadsItem.Content = Locale.T("Downloads");
             WishlistItem.Content = Locale.T("Wishlist"); NewsItem.Content = Locale.T("Newswire");
             SignInMenuItem.Text = Locale.T("Sign in"); SettingsMenuItem.Text = Locale.T("Settings"); MyAccountMenuItem.Text = Locale.T("My account"); UpdateAccount();
             LogoutButton.Text = Locale.T("Sign out"); WebsiteMenuItem.Text = Locale.T("Website");
             FeaturedButton.Content = Locale.T("View details");
             AppearanceLabels();
-            UpdateHomeHeroControls(); RefreshTwoFactorLabels();
+            UpdateHomeHeroControls();
             AutomationProperties.SetName(AccountButton, Locale.T(User is null ? "Sign in" : "Settings"));
             UpdateNotificationsIcon(Preferences.Notifications);
             AutomationProperties.SetName(SearchBox, Locale.T("Search games"));
             AutomationProperties.SetName(CollapseButton, Locale.T("Collapse navigation"));
             AutomationProperties.SetName(NavigationCompactCard, Locale.T("Compact navigation layout"));
             AutomationProperties.SetName(NavigationExpandedCard, Locale.T("Expanded navigation layout"));
-            EmailBox.Header = Locale.T("Email or username"); PasswordBox.Header = Locale.T("Password");
-            CodeBox.Header = Locale.T("Authentication code"); SearchBox.PlaceholderText = Locale.T("Search games");
-            InstalledFilter.Content = Locale.T("Installed only"); LoginLanguage.Header = Locale.T("Language");
+            SearchBox.PlaceholderText = Locale.T("Search games");
+            InstalledFilter.Content = Locale.T("Installed only");
+            foreach (var item in PriceFilter.Items.OfType<ComboBoxItem>())
+            {
+                var label = item.Tag?.ToString() switch
+                {
+                    "all" => "Any price",
+                    "free" => "Free",
+                    "paid" => "Paid",
+                    _ => null
+                };
+                if (label is not null) item.Content = Locale.T(label);
+            }
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
             foreach (var item in NavigationChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "compact" => "Compact", _ => "Expanded" });
+            RefreshGenreFilter();
         }
         finally { changingLanguage = false; }
     }
@@ -1464,7 +1513,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var releaseButton = new Button { Content = Locale.T("View release notes") };
+            var releaseButton = new Button { Content = Locale.T("View release notes"), Style = (Style)Application.Current.Resources["LauncherButtonStyle"] };
             AutomationProperties.SetName(releaseButton, Locale.T("View release notes"));
             AutomationProperties.SetHelpText(releaseButton, Locale.T("Open the official GitHub release notes."));
             releaseButton.Click += async (_, _) => await Guard(() =>
@@ -1523,6 +1572,14 @@ public sealed partial class MainWindow : Window
             args.Data is Windows.ApplicationModel.Activation.LaunchActivatedEventArgs launch ? launch.Arguments :
             string.Join(" ", Environment.GetCommandLineArgs().Skip(1));
         var uri = Regex.Match(value, @"deadsmile://launch/[0-9a-fA-F-]{36}").Value;
+        if (value.StartsWith("deadsmile://auth/callback", StringComparison.OrdinalIgnoreCase))
+        {
+            if (TryReadLauncherAuthCallback(value, out var code, out var state))
+                UI(() => CompleteBrowserSignIn(code, state));
+            else
+                UI(() => { Notify(Locale.T("The sign-in request is invalid or expired.")); return Task.CompletedTask; });
+            return;
+        }
         var id = Urls.LaunchId(uri);
         if (id is null)
         {

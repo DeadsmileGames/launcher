@@ -1140,7 +1140,6 @@ function App() {
               <Icon name="download" size={17}/>
               {jobs.some(isDownloadBusy) && <i className="sidebar-download-dot"/>}
             </button>
-            <button className="sidebar-icon-button" onClick={() => setDrawer("settings")} aria-label={t("Settings")} title={t("Settings")}><Icon name="settings" size={17}/></button>
           </div>
         </aside>
 

@@ -415,7 +415,8 @@ public sealed partial class MainWindow
                         "Live Newswire refresh retains all previously loaded pages");
                     Check(Math.Abs(ContentPage.VerticalOffset - Math.Min(liveOffset, ContentPage.ScrollableHeight)) <= 3,
                         "Live Newswire refresh preserves the reading position");
-                    if (newsGrid is null) throw new InvalidOperationException("Newswire grid disappeared after paging");
+                    if (liveGrid is null) throw new InvalidOperationException("Newswire grid disappeared after live refresh");
+                    newsGrid = liveGrid;
                     var wideColumns = newsGrid.ColumnDefinitions.Count;
                     var wideViewport = PageLayout.ActualWidth;
                     Check(wideColumns >= 3, $"Newswire uses three columns at the wide viewport ({wideViewport:0} DIPs, {wideColumns} columns)");

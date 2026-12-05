@@ -37,6 +37,10 @@ type Game = Loose & {
   trailerUrl?: string;
   screenshots?: string[];
   microsoftStore?: { images?: { url?: string; width?: number; height?: number }[] };
+  offers?: { provider?: string; href?: string }[];
+  purchaseUrl?: string;
+  purchase_url?: string;
+  preorderWindowOpen?: boolean;
 };
 type NewsItem = Loose & {
   slug: string;
@@ -59,10 +63,10 @@ type DownloadJob = {
 };
 type User = { id?: string; username?: string; email?: string; fullName?: string; avatarUrl?: string; bio?: string; websiteUrl?: string; location?: string };
 type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; preferences?: Loose };
-type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[] };
+type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[] };
 type View = "discover" | "browse" | "news" | "library" | "wishlist";
 type Detail = { kind: "game"; game: Game } | { kind: "news"; news: NewsItem } | null;
-type Drawer = "downloads" | "settings" | "account" | null;
+type Drawer = "downloads" | "settings" | "account" | "notifications" | null;
 
 const emptySnapshot: Snapshot = { games: [], news: [], user: null, installed: [], downloads: [] };
 const emptyRuntime: Runtime = { user: null, installed: [], downloads: [], running: [], achievementToasts: [] };
@@ -74,6 +78,7 @@ const iconPaths: Record<string, ReactNode> = {
   search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></>,
   heart: <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/>,
   download: <><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v4h16v-4"/></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
   settings: <><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2-2 2-2-1.2a7.8 7.8 0 0 1-1.7.7l-.6 2.2h-2.8l-.6-2.2a7.8 7.8 0 0 1-1.7-.7l-2 1.2-2-2 1.2-2a7.8 7.8 0 0 1-.7-1.7L3 12.7V9.9l2.2-.6a7.8 7.8 0 0 1 .7-1.7l-1.2-2 2-2 2 1.2a7.8 7.8 0 0 1 1.7-.7l.6-2.2h2.8l.6 2.2a7.8 7.8 0 0 1 1.7.7l2-1.2 2 2-1.2 2a7.8 7.8 0 0 1 .7 1.7l2.2.6v2.8l-2.2.6a7.8 7.8 0 0 1-.7 1.7Z" transform="translate(0 1) scale(.92)"/></>,
   user: <><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></>,
   back: <><path d="m14.5 5-7 7 7 7"/><path d="M8 12h12"/></>,
@@ -181,6 +186,8 @@ function App() {
   });
   const [sessions, setSessions] = useState<Loose[]>([]);
   const [totp, setTotp] = useState<Loose>({});
+  const [achievementItems, setAchievementItems] = useState<Loose[]>([]);
+  const [notifications, setNotifications] = useState<Loose[]>([]);
   const [totpSetup, setTotpSetup] = useState<Loose | null>(null);
   const [preorderGame, setPreorderGame] = useState<Game | null>(null);
   const [preorderForm, setPreorderForm] = useState({ firstName: "", lastName: "", age: "" });
@@ -220,6 +227,13 @@ function App() {
     try {
       const result = await core<Runtime>("get_runtime_state");
       setRuntime(result);
+      if (result.notifications?.length) {
+        setNotifications(previous => [...result.notifications!, ...previous].filter((item, index, all) =>
+          all.findIndex(other => other.id === item.id) === index).slice(0, 50));
+        const newest = result.notifications[0];
+        const payload = newest.payload && typeof newest.payload === "object" ? newest.payload as Loose : {};
+        notify(String(payload.title ?? newest.event_type ?? "New Deadsmile update"));
+      }
       if (result.achievementToasts?.length) {
         const enabled = settings.achievementToasts !== false;
         if (enabled) {
@@ -358,14 +372,18 @@ function App() {
     setDetailData(null);
     setDetailLoading(true);
     try {
-      const result = await core<Game>("get_game_details", { slug: game.slug, language });
+      const [result] = await Promise.all([
+        core<Game>("get_game_details", { slug: game.slug, language }),
+        snapshot.user ? core<unknown>("get_achievements", { gameId: game.id }).then(value => setAchievementItems(listOf<Loose>(value))).catch(() => setAchievementItems([])) : Promise.resolve(setAchievementItems([])),
+      ]);
       setDetailData(result);
     } catch {
       setDetailData(game);
+      setAchievementItems([]);
     } finally {
       setDetailLoading(false);
     }
-  }, [language]);
+  }, [language, snapshot.user]);
 
   const openNews = useCallback(async (news: NewsItem) => {
     setDetail({ kind: "news", news });
@@ -396,8 +414,13 @@ function App() {
     if (!snapshot.user) { await signIn(); return; }
     if (installedIds.has(game.id)) {
       try {
-        await core("launch_game", { gameId: game.id });
-        notify(language === "pt-BR" ? "Jogo iniciado." : "Game launched.");
+        if (runtime.running.some(item => item.gameId === game.id)) {
+          await core("stop_game", { gameId: game.id });
+          notify(language === "pt-BR" ? "Jogo encerrado." : "Game stopped.");
+        } else {
+          await core("launch_game", { gameId: game.id });
+          notify(language === "pt-BR" ? "Jogo iniciado." : "Game launched.");
+        }
         await refreshRuntime();
       } catch (reason) { notify(String(reason)); }
       return;
@@ -571,6 +594,41 @@ function App() {
     } catch (reason) { notify(String(reason)); }
   };
 
+  const checkGameUpdate = async (game: Game) => {
+    try {
+      const result = await core<{ available: boolean }>("check_game_update", { gameId: game.id });
+      await refreshRuntime();
+      if (result.available) { setDrawer("downloads"); notify(language === "pt-BR" ? "Atualização adicionada aos downloads." : "Update added to downloads."); }
+      else notify(language === "pt-BR" ? "O jogo já está atualizado." : "The game is up to date.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const verifyPurchase = async (game: Game) => {
+    if (!snapshot.user) { await signIn(); return; }
+    try {
+      await core("verify_purchase", { gameId: game.id });
+      await refresh();
+      notify(language === "pt-BR" ? "Licença verificada." : "Purchase verified.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const openNotification = (item: Loose) => {
+    const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
+    const kind = String(item.event_type ?? "");
+    const id = String(payload.gameId ?? payload.game_id ?? payload.id ?? "");
+    const slug = String(payload.slug ?? payload.game_slug ?? payload.gameSlug ?? payload.newsSlug ?? "");
+    setDrawer(null);
+    if (kind.startsWith("news.")) {
+      const story = snapshot.news.find(news => news.slug === slug);
+      if (story) void openNews(story);
+      else changeView("news");
+      return;
+    }
+    const game = games.find(value => value.id === id || value.slug === slug);
+    if (game) void openGame(game);
+    else changeView("browse");
+  };
+
   const removeGame = async (game: Game) => {
     try {
       await core("uninstall_game", { gameId: game.id });
@@ -695,13 +753,22 @@ function App() {
                           <div className="detail-meta">{(game.genres ?? []).slice(0, 4).join(" · ")}</div>
                           <div className="detail-actions">
                             <button className="primary-action" onClick={() => void runPrimaryAction(game)}>
-                              {installed ? (runningIds.has(game.id) ? "Running" : "Play") :
+                              {installed ? (runningIds.has(game.id) ? "Stop" : "Play") :
                                 game.status !== "released" ? (game.preorderRegistered ? "Pre-registered" : "Pre-register") :
                                 "Install"}
                             </button>
                             <button className={"square-action " + (inWishlist ? "liked" : "")} onClick={() => void toggleWishlist(game)} aria-label="Add to wishlist"><Icon name="heart"/></button>
+                            {installed && <button className="square-action" onClick={() => void checkGameUpdate(game)} aria-label="Update game"><Icon name="refresh"/></button>}
                             {installed && <button className="square-action" onClick={() => void removeGame(game)} aria-label="Uninstall"><Icon name="download"/></button>}
                           </div>
+                          {installed && <button className="secondary-action detail-update" onClick={() => void checkGameUpdate(game)}>Update game</button>}
+                          {!installed && game.accessType === "paid" && game.owned && !game.inLibrary && <button className="secondary-action" onClick={() => void verifyPurchase(game)}>Verify purchase</button>}
+                          {Array.isArray(game.offers) && game.offers.filter(offer => typeof offer.href === "string" && offer.href.startsWith("https://") && (offer.provider === "itch" || offer.provider === "microsoft")).map(offer => {
+                            const href = offer.href as string;
+                            const provider = offer.provider === "itch" ? "itch.io" : "Microsoft Store";
+                            const safe = offer.provider === "itch" ? (() => { try { const host = new URL(href).hostname; return host === "itch.io" || host.endsWith(".itch.io"); } catch { return false; } })() : true;
+                            return safe ? <button className="secondary-action" key={href} onClick={() => void openUrl(href)}>{isFree(game) ? "Get on " : "Buy on "}{provider}</button> : null;
+                          })}
                           {game.status !== "released" && game.preorderEnabled && (
                             <button className="secondary-action" onClick={async () => {
                               if (!snapshot.user) { await signIn(); return; }
@@ -733,6 +800,13 @@ function App() {
                           <small>{installed ? "Installed" : game.downloadAvailable ? "Download available" : "Unavailable"}</small>
                         </aside>
                       </div>
+                      {snapshot.user && <section className="achievement-section"><div className="section-heading"><div><span className="eyebrow">GAME PROGRESS</span><h2>Achievements</h2></div></div>
+                        {achievementItems.length === 0 ? <p className="empty-achievements">No achievements yet.</p> : <div className="achievement-grid">{achievementItems.map((achievement, index) => {
+                          const unlocked = Boolean(achievement.unlocked_at ?? achievement.unlockedAt);
+                          const hidden = Boolean(achievement.hidden) && !unlocked;
+                          return <article className={"achievement-card " + (unlocked ? "unlocked" : "")} key={String(achievement.key ?? index)}><span className="achievement-state">{unlocked ? "UNLOCKED" : "LOCKED"} · {Number(achievement.points ?? 0)} XP</span><strong>{hidden ? "Hidden achievement" : String(achievement.title ?? "Achievement")}</strong><p>{hidden ? "" : String(achievement.description ?? "")}</p></article>;
+                        })}</div>}
+                      </section>}
                     </>
                   );
                 })()}
@@ -844,6 +918,18 @@ function App() {
 
       {drawer && (
         <div className="overlay" onMouseDown={event => { if (event.target === event.currentTarget) setDrawer(null); }}>
+          {drawer === "notifications" && (
+            <section className="side-drawer">
+              <header><div><span className="eyebrow">ACCOUNT ACTIVITY</span><h2>Notifications</h2></div><button className="icon-button" onClick={() => { setNotifications([]); setDrawer(null); }}><Icon name="close"/></button></header>
+              <div className="drawer-content notification-list">
+                {notifications.length === 0 ? <div className="drawer-empty"><Icon name="bell" size={28}/><strong>You are all caught up.</strong><span>Game releases, updates and news will appear here.</span></div> : notifications.map((item, index) => {
+                  const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
+                  return <button className="notification-row" key={String(item.id ?? index)} onClick={() => openNotification(item)}><span className="notification-kind">{String(item.event_type ?? "UPDATE").replace(".", " · ").toUpperCase()}</span><strong>{String(payload.title ?? "Deadsmile Games update")}</strong><small>{displayDate(item.created_at ?? item.createdAt)}</small></button>;
+                })}
+              </div>
+            </section>
+          )}
+
           {drawer === "downloads" && (
             <section className="side-drawer">
               <header><div><span className="eyebrow">DOWNLOAD MANAGER</span><h2>Downloads</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>

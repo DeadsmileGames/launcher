@@ -305,3 +305,24 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .preorder-modal-head h2 { margin: 7px 0 0; font-size: 17px; }
 .preorder-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
 .theme-light .preorder-modal { background: #fff; color: #222; border-color: #d5d7dc; }
+
+
+.notification-action { position: relative; }
+.notification-count { position: absolute; top: 1px; right: 0; min-width: 14px; height: 14px; display: grid; place-items: center; border-radius: 9px; background: #d34350; color: #fff; font-size: 8px; font-style: normal; font-weight: 700; border: 1px solid #101014; }
+.notification-row { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 13px 0; text-align: left; border: 0; border-bottom: 1px solid #303038; background: transparent; color: #eee; }
+.notification-row:hover { color: #fff; background: #222229; }
+.notification-row strong { font-size: 11px; font-weight: 600; }
+.notification-row small { color: #888891; font-size: 9px; }
+.notification-kind { color: #64c4e9; font-size: 8px; font-weight: 650; letter-spacing: .9px; }
+.achievement-section { padding: 24px 3px 32px; border-top: 1px solid #2b2b32; margin-top: 5px; }
+.achievement-section h2 { font-size: 18px; margin: 7px 0 0; }
+.achievement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+.achievement-card { border: 1px solid #34343c; background: #19191f; border-radius: 4px; padding: 13px; min-width: 0; }
+.achievement-card.unlocked { border-color: #365848; background: #17221c; }
+.achievement-card strong { display: block; font-size: 11px; margin: 8px 0 4px; }
+.achievement-card p { margin: 0; color: #9999a2; font-size: 10px; line-height: 1.5; }
+.achievement-state { font-size: 8px; letter-spacing: .8px; color: #898991; font-weight: 650; }
+.achievement-card.unlocked .achievement-state { color: #80c59b; }
+.empty-achievements { color: #888891; font-size: 11px; margin-top: 14px; }
+.detail-update { margin-top: 9px; }
+@media (max-width: 620px) { .achievement-grid { grid-template-columns: 1fr; } }

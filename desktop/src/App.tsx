@@ -161,7 +161,6 @@ const localized: Record<string, [string, string]> = {
   "Installed games appear here": ["Os jogos instalados aparecerão aqui", "Los juegos instalados aparecerán aquí"],
   "Loading details…": ["Carregando detalhes…", "Cargando detalles…"],
   "Visit ESRB ratings guide": ["Consultar guia de classificação ESRB", "Consultar guía de clasificación ESRB"],
-  "Achievements": ["Conquistas", "Logros"],
   "Hidden achievement": ["Conquista oculta", "Logro oculto"],
   "Achievement": ["Conquista", "Logro"],
   "Updates from the studio": ["Atualizações do estúdio", "Actualizaciones del estudio"],
@@ -185,24 +184,18 @@ const localized: Record<string, [string, string]> = {
   "Types": ["Tipos", "Tipos"],
   "Apps": ["Aplicativos", "Aplicaciones"],
   "Editor": ["Editor", "Editor"],
-  "You are all caught up.": ["Você está em dia.", "Estás al día."],
   "Game releases, updates and news will appear here.": ["Lançamentos, atualizações e notícias dos jogos aparecerão aqui.", "Aquí aparecerán lanzamientos, actualizaciones y noticias de los juegos."],
   "Downloads, paused jobs and completed installations will appear here.": ["Downloads, downloads pausados e instalações concluídas aparecerão aqui.", "Aquí aparecerán las descargas, las descargas pausadas y las instalaciones completadas."],
   "Pause": ["Pausar", "Pausar"],
   "Resume": ["Retomar", "Reanudar"],
   "Preferences": ["Preferências", "Preferencias"],
   "Deadsmile account": ["Conta Deadsmile", "Cuenta Deadsmile"],
-  "Account": ["Conta", "Cuenta"],
   "Sign in to your account": ["Entre na sua conta", "Inicia sesión en tu cuenta"],
   "Connect your account to use the library, downloads, wishlist and cloud features.": ["Conecte sua conta para usar a biblioteca, downloads, lista de desejos e recursos na nuvem.", "Conecta tu cuenta para usar la biblioteca, las descargas, la lista de deseos y las funciones en la nube."],
-  "Sign out": ["Sair", "Cerrar sesión"],
   "Username": ["Nome de usuário", "Nombre de usuario"],
   "Bio": ["Biografia", "Biografía"],
   "Website": ["Site", "Sitio web"],
   "Location": ["Localização", "Ubicación"],
-  "Save profile": ["Salvar perfil", "Guardar perfil"],
-  "Save privacy settings": ["Salvar configurações de privacidade", "Guardar configuración de privacidad"],
-  "Share game activity": ["Compartilhar atividade dos jogos", "Compartir actividad de juegos"],
   "Two-step verification is enabled.": ["A verificação em duas etapas está ativada.", "La verificación en dos pasos está activada."],
   "Protect your account with an authenticator app.": ["Proteja sua conta com um aplicativo autenticador.", "Protege tu cuenta con una aplicación de autenticación."],
   "Connected to itch.io.": ["Conectado ao itch.io.", "Conectado a itch.io."],
@@ -220,9 +213,6 @@ const localized: Record<string, [string, string]> = {
   "No results found.": ["Nenhum resultado encontrado.", "No se encontraron resultados."],
   "No results found": ["Nenhum resultado encontrado", "No se encontraron resultados"],
   "Newswire": ["Newswire", "Newswire"],
-  "Settings": ["Configurações", "Configuración"],
-  "Free": ["Gratuito", "Gratis"],
-  "Paid": ["Pago", "De pago"],
   "Queued": ["Na fila", "En cola"],
   "Downloading": ["Baixando", "Descargando"],
   "Extracting": ["Extraindo", "Extrayendo"],
@@ -231,6 +221,8 @@ const localized: Record<string, [string, string]> = {
   "Completed": ["Concluído", "Completado"],
   "Installing": ["Instalando", "Instalando"],
   "Toggle wishlist": ["Alternar lista de desejos", "Alternar lista de deseos"],
+  "Play game": ["Jogar", "Jugar"],
+  "Install game": ["Instalar", "Instalar"],
 };
 
 function translate(language: string, key: string): string {
@@ -1591,7 +1583,7 @@ function GameCard({ game, installed, inWishlist, language, onOpen, onWishlist, o
       </button>
       <div className="game-card-actions">
         <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={15}/></button>
-        <button aria-label={installed ? "Play game" : "Install game"} onClick={onPrimary}><Icon name={installed ? "play" : "download"} size={15}/></button>
+        <button aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}><Icon name={installed ? "play" : "download"} size={15}/></button>
       </div>
     </article>
   );

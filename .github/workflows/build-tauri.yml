@@ -39,9 +39,10 @@ jobs:
         shell: pwsh
         run: |
           $request = '{"id":1,"command":"get_settings","payload":{}}'
-          $response = $request | & "desktop/src-tauri/binaries/Deadsmile.Worker.exe"
+          $response = @($request | & "desktop/src-tauri/binaries/Deadsmile.Worker.exe" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
           if ($LASTEXITCODE -ne 0) { throw "Worker exited with code $LASTEXITCODE" }
-          $reply = $response | ConvertFrom-Json
+          if ($response.Count -ne 1) { throw "Worker RPC must emit exactly one compact JSON line; received $($response.Count) lines: $response" }
+          $reply = $response[0] | ConvertFrom-Json
           if ($reply.id -ne 1 -or $reply.ok -ne $true -or $null -eq $reply.data) {
             throw "Worker RPC smoke test failed: $response"
           }

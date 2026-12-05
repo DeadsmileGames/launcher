@@ -47,7 +47,10 @@ internal static class Program
 
     private static async Task Reply<T>(T value)
     {
-        await Console.Out.WriteLineAsync(JsonSerializer.Serialize(value, Storage.JsonOptions));
+        // The worker protocol is line-delimited JSON. Storage.JsonOptions is intentionally
+        // indented for files, so never use it for stdout RPC frames.
+        var rpcOptions = new JsonSerializerOptions(Storage.JsonOptions) { WriteIndented = false };
+        await Console.Out.WriteLineAsync(JsonSerializer.Serialize(value, rpcOptions));
         await Console.Out.FlushAsync();
     }
 }

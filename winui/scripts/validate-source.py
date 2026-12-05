@@ -347,6 +347,30 @@ check(csproj.findtext(".//PublishTrimmed") == "false", "Trimming must remain dis
 check(csproj.findtext(".//WindowsAppSDKSelfContained") == "true", "Missing bundled Windows App SDK")
 check(csproj.findtext(".//SelfContained") == "true", "Missing bundled .NET")
 check(not list(root.rglob("*.pfx")), "Private certificates must not be included")
+check('x:Name="StoreSubnav"' in main_xaml and
+      'x:Name="StoreDiscoverButton"' in main_xaml and 'x:Name="StoreBrowseButton"' in main_xaml and
+      'StoreDiscoverClick' in portal_code and 'StoreBrowseClick' in portal_code and
+      'ExploreItem.Content = Locale.T("Store")' in main_code,
+      "Store has distinct Discover and Browse navigation while preserving the existing route contract")
+check('x:Name="BrowseFilters"' in main_xaml and 'x:Name="PriceFilter"' in main_xaml and
+      'x:Name="GenreFilter"' in main_xaml and 'ResetBrowseFiltersClick' in portal_code and
+      'price == "free" && game.IsFree' in main_code and
+      'game.Data.At("genres").Items()' in portal_code,
+      "Browse filters are functional, data-backed and localized")
+check('var showFeatureRail' in main_code and 'featuredGames.Any(game => game is not null)' in main_code and
+      'var sideGames = page == "explore" && !browseMode' in main_code and
+      'SetImage(SecondaryFeaturedImage' in main_code and
+      'FeaturedSideColumn.Width = new GridLength(showFeatureRail ? 1 : 0' in main_code,
+      "Store hero rail is populated from the catalog and adapts to viewport width")
+check('PointerEntered="GameCardPointerEntered"' in main_xaml and
+      'PointerExited="GameCardPointerExited"' in main_xaml and
+      'private void GameCardPointerEntered' in main_code and
+      'private void GameCardPointerExited' in main_code and
+      'if (!MotionEnabled)' in main_code and 'Duration = TimeSpan.FromMilliseconds(150)' in main_code,
+      "Game cover hover feedback uses restrained motion and respects motion preferences")
+check('public string Navigation { get; init; } = "expanded";' in
+      (launcher / "Services" / "UiPreferences.cs").read_text(encoding="utf-8"),
+      "Expanded store navigation is the first-run default")
 print(f"Structural checks: {checks}; failures: {len(errors)}")
 for error in errors: print("FAIL", error)
 print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")

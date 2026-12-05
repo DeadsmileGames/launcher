@@ -117,7 +117,7 @@ impl Drop for WorkerBridge {
 }
 
 #[tauri::command]
-fn core_call(
+async fn core_call(
     command: String,
     payload: Value,
     bridge: State<'_, Arc<Mutex<WorkerBridge>>>,

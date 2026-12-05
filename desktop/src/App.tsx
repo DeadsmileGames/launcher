@@ -269,7 +269,7 @@ function App() {
   const [profileForm, setProfileForm] = useState({ username: "", bio: "", websiteUrl: "", location: "" });
   const [updates, setUpdates] = useState<Loose | null>(null);
   const callbackSeen = useRef(new Set<string>());
-  const currentWindow = getCurrentWindow();
+  const currentWindow = useMemo(() => getCurrentWindow(), []);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [featuredPaused, setFeaturedPaused] = useState(false);
 
@@ -825,7 +825,7 @@ function App() {
 
             <div className="topbar-spacer"/>
             <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><Icon name="heart" size={17}/><span>{t("Wishlist")}</span></button>
-            <button className="top-action" onClick={() => setDrawer("downloads")}><Icon name="download" size={17}/><span>Downloads</span></button>
+            <button className={"top-action " + (drawer === "notifications" ? "selected" : "")} onClick={() => setDrawer("notifications")} aria-label={t("Notifications")}><Icon name="bell" size={17}/><span>{t("Notifications")}</span></button>
             <div className="account-wrap">
               <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label="Account menu">
                 {snapshot.user?.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : <span>{snapshot.user?.username?.slice(0, 1).toUpperCase() || "D"}</span>}
@@ -1009,17 +1009,17 @@ function App() {
                           <aside className="filter-panel">
                             <div className="filter-heading"><strong>Filters</strong><button onClick={handleStoreReset}>Reset</button></div>
                             <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Keywords"/></label>
-                            <details open><summary>{t("Events")}</summary><p className="filter-muted">No active events</p></details>
-                            <details open><summary>{t("Price")}</summary>
+                            <details><summary>{t("Events")}</summary><p className="filter-muted">No active events</p></details>
+                            <details><summary>{t("Price")}</summary>
                               <label className="filter-option"><input type="radio" checked={priceFilter === "all"} onChange={() => setPriceFilter("all")}/> Any price</label>
                               <label className="filter-option"><input type="radio" checked={priceFilter === "free"} onChange={() => setPriceFilter("free")}/> Free</label>
                               <label className="filter-option"><input type="radio" checked={priceFilter === "paid"} onChange={() => setPriceFilter("paid")}/> Paid</label>
                             </details>
-                            <details open><summary>{t("Genre")}</summary>
+                            <details><summary>{t("Genre")}</summary>
                               <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">All genres</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
                             </details>
                             <details><summary>Features</summary><p className="filter-muted">Game features</p></details>
-                            <details><summary>Types</summary><label className="filter-option"><input type="checkbox" disabled/> Apps</label><label className="filter-option"><input type="checkbox" disabled/> Editor</label></details>
+                            <details open><summary>Types</summary><label className="filter-option"><input type="checkbox" disabled/> Apps</label><label className="filter-option"><input type="checkbox" disabled/> Editor</label></details>
                           </aside>
                         )}
                       </div>

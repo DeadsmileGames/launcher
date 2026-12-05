@@ -110,7 +110,7 @@
    <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="EdsFillAccentBrush"/>
    <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
    <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
-   <Thickness x:Key="TextControlThemePadding">10,5,10,5</Thickness>
+   <Thickness x:Key="TextControlThemePadding">10,6,10,6</Thickness>
    <x:Double x:Key="TextControlThemeMinHeight">36</x:Double>
 
    <!-- EDS high-density ComboBox resources. -->
@@ -1006,7 +1006,7 @@
  <!-- EDS SearchInput: standard-lg (36px), compact pill, magnifier and native clear/suggestion behavior. -->
  <Style x:Key="LauncherSearchBoxStyle" TargetType="AutoSuggestBox" BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="14"/>
+  <Setter Property="FontSize" Value="12"/>
   <Setter Property="Height" Value="36"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="MinWidth" Value="180"/>
@@ -1032,14 +1032,14 @@
  </Style>
  <Style x:Key="LauncherTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="14"/>
+  <Setter Property="FontSize" Value="12"/>
   <Setter Property="MinHeight" Value="36"/>
-  <Setter Property="Padding" Value="10,5"/>
+  <Setter Property="Padding" Value="10,6"/>
   <Setter Property="CornerRadius" Value="8"/>
  </Style>
  <Style x:Key="LauncherPasswordBoxStyle" TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="14"/>
+  <Setter Property="FontSize" Value="12"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="Padding" Value="10,5"/>
   <Setter Property="CornerRadius" Value="8"/>

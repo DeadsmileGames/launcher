@@ -383,13 +383,13 @@ public sealed partial class MainWindow : Window
         var browsing = page == "explore" && browseMode && selected is null;
         BrowseFiltersColumn.Width = new GridLength(browsing ? 248 : 0);
         BrowseFilters.Visibility = browsing ? Visibility.Visible : Visibility.Collapsed;
-        var showFeatureRail = page == "explore" && !browseMode && Root.ActualWidth >= 1160 &&
+        var showFeatureRail = page == "explore" && !browseMode && Root.ActualWidth >= 840 &&
             featuredGames.Any(game => game is not null);
         FeaturedSide.Visibility = showFeatureRail ? Visibility.Visible : Visibility.Collapsed;
         FeaturedSideColumn.Width = new GridLength(showFeatureRail ? 1 : 0, GridUnitType.Star);
         FeaturedPanel.ColumnDefinitions[0].Width = new GridLength(showFeatureRail ? 1.65 : 1, GridUnitType.Star);
         FeaturedPanel.Visibility = featuredGame is not null && !browseMode && Root.ActualHeight >= 600 ? Visibility.Visible : Visibility.Collapsed;
-        FeaturedPanel.Height = Root.ActualWidth >= 1160 ? 360 : 280;
+        FeaturedPanel.Height = Root.ActualWidth >= 1040 ? 360 : 340;
         StoreDiscoverButton.Style = (Style)Application.Current.Resources[browseMode ? "SubtleButtonStyle" : "AccentButtonStyle"];
         StoreBrowseButton.Style = (Style)Application.Current.Resources[browseMode ? "AccentButtonStyle" : "SubtleButtonStyle"];
     }

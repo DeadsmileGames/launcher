@@ -234,6 +234,7 @@ const localized: Record<string, [string, string]> = {
   "Failed": ["Falhou", "Falló"],
   "Completed": ["Concluído", "Completado"],
   "Installing": ["Instalando", "Instalando"],
+  "Toggle wishlist": ["Alternar lista de desejos", "Alternar lista de deseos"],
 };
 
 function translate(language: string, key: string): string {
@@ -1129,8 +1130,8 @@ function App() {
           </div>
 
           <div className="sidebar-bottom">
-            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label="Downloads"><Icon name="download"/><span>{t("Downloads")}</span><b>{jobs.filter(isDownloadBusy).length || ""}</b></button>
-            <button className="sidebar-bottom-button" onClick={() => setDrawer("settings")} aria-label="Settings"><Icon name="settings"/><span>{t("Settings")}</span></button>
+            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label={t("Downloads")}><Icon name="download"/><span>{t("Downloads")}</span><b>{jobs.filter(isDownloadBusy).length || ""}</b></button>
+            <button className="sidebar-bottom-button" onClick={() => setDrawer("settings")} aria-label={t("Settings")}><Icon name="settings"/><span>{t("Settings")}</span></button>
           </div>
         </aside>
 
@@ -1348,7 +1349,7 @@ function App() {
                 ) : view === "library" || view === "wishlist" ? (
                   <section className="store-content">
                     <div className="store-toolbar">
-                      <div><div className="eyebrow">YOUR GAMES</div><h1>{pageTitle}</h1></div>
+                      <div><div className="eyebrow">{t("Your games").toUpperCase()}</div><h1>{pageTitle}</h1></div>
                       <div className="toolbar-controls"><button className="filter-toggle" onClick={() => void refresh()}><Icon name="refresh" size={15}/> {t("Refresh")}</button></div>
                     </div>
                     {!snapshot.user ? (
@@ -1372,7 +1373,7 @@ function App() {
                           <span className="eyebrow">{isPt ? "ESCOLHA SUA PRÓXIMA AVENTURA" : language === "es" ? "ELIGE TU PRÓXIMA AVENTURA" : "PICK YOUR NEXT ADVENTURE"}</span>
                           <h1>{featured.title}</h1>
                           <p>{featured.shortDescription ?? featured.description ?? ""}</p>
-                          <div className="discover-actions"><button className="primary-action" onClick={() => void openGame(featured)}>{isPt ? "Ver detalhes" : language === "es" ? "Ver detalles" : "View details"}</button>{featuredGames.length > 1 && <button className="secondary-action" onClick={() => setFeaturedPaused(value => !value)}>{featuredPaused ? (isPt ? "Retomar" : language === "es" ? "Reanudar" : "Resume") : (isPt ? "Pausar" : language === "es" ? "Pausar" : "Pause")}</button>}</div>
+                          <div className="discover-actions"><button className="primary-action" onClick={() => void openGame(featured)}>{t("View details")}</button>{featuredGames.length > 1 && <button className="secondary-action" onClick={() => setFeaturedPaused(value => !value)}>{featuredPaused ? t("Resume") : t("Pause")}</button>}</div>
                         </div>
                       </div>
                     )}
@@ -1563,7 +1564,7 @@ function App() {
           <label className="settings-field"><span>{t("Last name")}</span><input value={preorderForm.lastName} onChange={event => setPreorderForm({ ...preorderForm, lastName: event.target.value })} maxLength={100} required/></label>
           <label className="settings-field"><span>{t("Age")}</span><input type="number" min="1" max="120" value={preorderForm.age} onChange={event => setPreorderForm({ ...preorderForm, age: event.target.value })} required/></label>
           <p className="account-hint">{t("A confirmation message will be sent to")} {snapshot.user?.email ?? t("your account email")}.</p>
-          <div className="preorder-modal-actions"><button type="button" className="secondary-action" onClick={() => setPreorderGame(null)}>Cancel</button><button type="submit" className="primary-action">{t("Pre-register")}</button></div>
+          <div className="preorder-modal-actions"><button type="button" className="secondary-action" onClick={() => setPreorderGame(null)}>{t("Cancel")}</button><button type="submit" className="primary-action">{t("Pre-register")}</button></div>
         </form>
       </div>}
 
@@ -1593,7 +1594,7 @@ function GameCard({ game, installed, inWishlist, language, onOpen, onWishlist, o
         <div className="game-info"><h2>{game.title}</h2><div className="game-price">{priceOf(game, language)}</div></div>
       </button>
       <div className="game-card-actions">
-        <button className={inWishlist ? "liked" : ""} aria-label="Toggle wishlist" onClick={onWishlist}><Icon name="heart" size={15}/></button>
+        <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={15}/></button>
         <button aria-label={installed ? "Play game" : "Install game"} onClick={onPrimary}><Icon name={installed ? "play" : "download"} size={15}/></button>
       </div>
     </article>

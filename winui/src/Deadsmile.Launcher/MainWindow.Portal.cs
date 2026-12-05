@@ -613,12 +613,15 @@ public sealed partial class MainWindow
     private void StoreDiscoverClick(object sender, RoutedEventArgs e)
     {
         browseMode = false;
+        HomeNews.Visibility = Preferences.ShowNewswireOnHome && newsItems.Length > 0
+            ? Visibility.Visible : Visibility.Collapsed;
         RenderCatalog();
     }
 
     private void StoreBrowseClick(object sender, RoutedEventArgs e)
     {
         browseMode = true;
+        HomeNews.Visibility = Visibility.Collapsed;
         RenderCatalog();
     }
 

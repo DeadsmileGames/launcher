@@ -477,7 +477,7 @@ function App() {
   const currentWindow = useMemo(() => getCurrentWindow(), []);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [featuredPaused, setFeaturedPaused] = useState(false);
-  const [density, setDensity] = useState<"low" | "high">(() => window.matchMedia("(max-width: 1120px)").matches ? "high" : "low");
+  const [density, setDensity] = useState<"low" | "high">(() => (window.matchMedia?.("(max-width: 1120px)")?.matches ?? false) ? "high" : "low");
 
   const notify = useCallback((message: string) => {
     setNotice(message);
@@ -485,7 +485,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 1120px)");
+    const media = window.matchMedia?.("(max-width: 1120px)");
+    if (!media) return;
     const updateDensity = () => setDensity(media.matches ? "high" : "low");
     updateDensity();
     media.addEventListener("change", updateDensity);

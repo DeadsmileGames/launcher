@@ -185,7 +185,7 @@ program_code = (launcher / "Program.cs").read_text(encoding="utf-8")
 
 # Epic Design System: validate official semantic tokens and the native WinUI component port.
 eds_themes = re.findall(
-    r'<ResourceDictionary x:Key="(Default|Light|HighContrast)">([\\s\\S]*?)</ResourceDictionary>',
+    r'<ResourceDictionary x:Key="(Default|Light|HighContrast)">([\s\S]*?)</ResourceDictionary>',
     eds_xaml,
 )
 theme_keys_valid = len(eds_themes) == 3 and {name for name, _ in eds_themes} == {"Default", "Light", "HighContrast"}

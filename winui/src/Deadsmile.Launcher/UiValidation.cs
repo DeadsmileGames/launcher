@@ -220,7 +220,7 @@ public sealed partial class MainWindow
             Check(FeaturedSide.Visibility == Visibility.Visible && SecondaryFeature.Visibility == Visibility.Visible &&
                 ThirdFeature.Visibility == Visibility.Visible && FourthFeature.Visibility == Visibility.Visible &&
                 FeaturedSideColumn.Width.Value > 0 && FeaturedPanel.Visibility == Visibility.Visible,
-                "Store hero presents one editorial feature with three contextual side picks");
+                $"Store hero presents one editorial feature with three contextual side picks (root={Root.ActualWidth:0}x{Root.ActualHeight:0}; hero={FeaturedPanel.ActualWidth:0}x{FeaturedPanel.ActualHeight:0}; rail={FeaturedSide.Visibility}; entries={string.Join(",", featuredGames.Select(game => game?.Title ?? "empty"))})");
             var firstHero = featuredGame?.Id;
             homeHeroPaused = true;
             homeSlideIndex = 1;

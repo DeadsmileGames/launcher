@@ -29,22 +29,36 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "category": "Game",
     "shortDescription": "Deadsmile Games desktop launcher",
     "longDescription": "Discover, download and manage Deadsmile Games.",
-    "resources": ["binaries/Deadsmile.Worker.exe"],
+    "resources": [
+      "binaries/Deadsmile.Worker.exe"
+    ],
     "windows": {
       "nsis": {
         "displayLanguageSelector": false,
-        "languages": ["English", "PortugueseBR", "Spanish"]
+        "languages": [
+          "English",
+          "PortugueseBR",
+          "Spanish"
+        ]
       }
-    }
+    },
+    "icon": [
+      "icons/icon.ico"
+    ]
   },
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["deadsmile"]
+        "schemes": [
+          "deadsmile"
+        ]
       }
     }
   }

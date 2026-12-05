@@ -403,7 +403,7 @@ public sealed partial class MainWindow
     {
         if (page != "news" || !newsHasMore || newsLoading || ContentPage.ScrollableHeight <= 0) return;
         if (ContentPage.ScrollableHeight - ContentPage.VerticalOffset <= 320)
-            await Guard(LoadMoreNews);
+            await Guard(() => LoadMoreNews());
     }
     private Button NewsCard(JsonNode item, double cardWidth = 300)
     {

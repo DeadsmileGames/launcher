@@ -693,6 +693,7 @@ public sealed partial class MainWindow : Window
         if (sender is Border card && card.DataContext is Game game)
         {
             card.Background = CenteredArtwork(game.Poster);
+            card.RenderTransform = new ScaleTransform();
             card.ContextFlyout = BuildGameContextFlyout(game);
             var upcoming = !game.IsReleased && game.Data.S("status") is "announced" or "in_development";
             var parent = VisualTreeHelper.GetParent(card) as StackPanel;
@@ -732,6 +733,48 @@ public sealed partial class MainWindow : Window
             }
         }
     }
+    private void GameCardPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is not Border card) return;
+        if (card.Tag is not Brush) card.Tag = card.BorderBrush;
+        card.BorderBrush = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        card.BorderThickness = new Thickness(2);
+        AnimateGameCard(card, 1.025);
+    }
+
+    private void GameCardPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is not Border card) return;
+        if (card.Tag is Brush previous) card.BorderBrush = previous;
+        card.BorderThickness = new Thickness(1);
+        AnimateGameCard(card, 1);
+    }
+
+    private void AnimateGameCard(Border card, double scaleValue)
+    {
+        if (card.RenderTransform is not ScaleTransform scale) return;
+        if (!MotionEnabled)
+        {
+            scale.ScaleX = scaleValue;
+            scale.ScaleY = scaleValue;
+            return;
+        }
+        var storyboard = new Storyboard();
+        foreach (var property in new[] { "ScaleX", "ScaleY" })
+        {
+            var animation = new DoubleAnimation
+            {
+                To = scaleValue,
+                Duration = TimeSpan.FromMilliseconds(150),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(animation, scale);
+            Storyboard.SetTargetProperty(animation, property);
+            storyboard.Children.Add(animation);
+        }
+        storyboard.Begin();
+    }
+
     private static ImageBrush CenteredArtwork(string value)
     {
         ImageSource source;

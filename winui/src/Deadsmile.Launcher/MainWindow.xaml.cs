@@ -1375,7 +1375,7 @@ public sealed partial class MainWindow : Window
     }
     private static string Bytes(long value) => value >= 1073741824 ? (value / 1073741824.0).ToString("0.0") + " GB" :
         value >= 1048576 ? (value / 1048576.0).ToString("0.0") + " MB" : value >= 1024 ? (value / 1024.0).ToString("0") + " KB" : value + " B";
-    private bool AllBusy => Games.AnyBusy || downloads.AnyBusy || commandBusy || connecting || authenticating || refreshing;
+    private bool AllBusy => Games.AnyBusy || downloads.AnyBusy || commandBusy || connecting || refreshing;
     private void UpdateBusy()
     {
         if (!ready) return;

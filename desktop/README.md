@@ -50,3 +50,8 @@ On Windows with the .NET 10 SDK, Node 24, Rust stable and the WebView2 runtime:
 4. Build the Windows installers with `npm run tauri build`.
 
 The `Build Deadsmile Tauri Launcher` workflow publishes the worker, smoke-tests its RPC, runs the TypeScript/frontend build, checks Rust formatting, runs Rust tests, builds Windows installers and uploads them as an Actions artifact.
+
+
+## Desktop UI foundation
+
+The desktop interface consumes Epic Design System semantic tokens from `@epicgames/eds-tokens` (MIT) and the Inter typeface from `@epicgames/epic-typeface-inter` (SIL Open Font License 1.1). The launcher’s layout and interactions are implemented independently; it does not use Epic Games marks, logos or brand artwork. This attribution does not imply Epic Games endorsement.

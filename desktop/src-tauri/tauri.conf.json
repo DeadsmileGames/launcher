@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Deadsmile Games Launcher",
+  "productName": "Launcher",
   "version": "1.0.5",
   "identifier": "com.deadsmilegames.launcher",
   "build": {
@@ -13,11 +13,11 @@
     "windows": [
       {
         "label": "main",
-        "title": "Deadsmile Games Launcher",
+        "title": "Launcher",
         "width": 1360,
         "height": 850,
-        "minWidth": 940,
-        "minHeight": 620,
+        "minWidth": 720,
+        "minHeight": 520,
         "resizable": true,
         "decorations": false,
         "center": true
@@ -34,8 +34,8 @@
       "msi"
     ],
     "category": "Game",
-    "shortDescription": "Deadsmile Games desktop launcher",
-    "longDescription": "Discover, download and manage Deadsmile Games.",
+    "shortDescription": "Game launcher",
+    "longDescription": "Discover, download and manage games.",
     "resources": [
       "binaries/Deadsmile.Worker.exe"
     ],

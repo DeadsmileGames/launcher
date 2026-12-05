@@ -45,9 +45,11 @@ internal static class Program
         return 0;
     }
 
+    private static readonly JsonSerializerOptions RpcOptions = new(Storage.JsonOptions) { WriteIndented = false };
+
     private static async Task Reply<T>(T value)
     {
-        await Console.Out.WriteLineAsync(JsonSerializer.Serialize(value, Storage.JsonOptions));
+        await Console.Out.WriteLineAsync(JsonSerializer.Serialize(value, RpcOptions));
         await Console.Out.FlushAsync();
     }
 }

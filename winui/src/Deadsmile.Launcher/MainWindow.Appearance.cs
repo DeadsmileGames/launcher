@@ -31,6 +31,7 @@ public sealed partial class MainWindow
             NewswireToggle.IsOn = Preferences.ShowNewswireOnHome;
             Shell.PaneDisplayMode = Preferences.Navigation == "expanded" ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftCompact;
             Shell.IsPaneOpen = Preferences.Navigation == "expanded" && Root.ActualWidth >= 1008;
+            RenderQuickLaunch();
             foreach (var surface in new FrameworkElement[] { CatalogPanel, DetailPanel, DownloadsPanel, SettingsPanel })
                 surface.Transitions = MotionEnabled ? new TransitionCollection { new EntranceThemeTransition { FromVerticalOffset = 24, IsStaggeringEnabled = false } } : null;
             DetailContent.ChildrenTransitions = MotionEnabled ? new TransitionCollection { new ContentThemeTransition() } : null;

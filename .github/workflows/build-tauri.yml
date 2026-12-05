@@ -35,6 +35,16 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Publish the retained .NET core bridge
         run: dotnet publish desktop/worker/Deadsmile.Worker.csproj -c Release -r win-x64 --self-contained true -o desktop/src-tauri/binaries
+      - name: Smoke-test the bundled .NET worker RPC
+        shell: pwsh
+        run: |
+          $request = '{"id":1,"command":"get_settings","payload":{}}'
+          $response = $request | & "desktop/src-tauri/binaries/Deadsmile.Worker.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Worker exited with code $LASTEXITCODE" }
+          $reply = $response | ConvertFrom-Json
+          if ($reply.id -ne 1 -or $reply.ok -ne $true -or $null -eq $reply.data) {
+            throw "Worker RPC smoke test failed: $response"
+          }
       - name: Install frontend dependencies
         working-directory: desktop
         run: npm install

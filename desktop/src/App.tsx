@@ -322,7 +322,7 @@ function App() {
     } catch {
       // Keep the last known runtime snapshot while the worker recovers.
     }
-  }, [notify, settings.achievementToasts]);
+  }, [notify, settings.achievementToasts, settings.notifications]);
 
   useEffect(() => {
     let alive = true;

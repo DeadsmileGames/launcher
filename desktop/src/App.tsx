@@ -760,12 +760,12 @@ function App() {
     setSort("newest");
   };
 
+  const isPt = language === "pt-BR";
+  const t = (key: string) => translate(language, key);
   const pageTitle = t(view === "discover" ? "Discover" : view === "browse" ? "Browse" : view === "news" ? "News" : view === "library" ? "Library" : "Wishlist");
   const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;
   const jobs = runtime.downloads ?? snapshot.downloads ?? [];
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
-  const isPt = language === "pt-BR";
-  const t = (key: string) => translate(language, key);
 
   return (
     <div className={"app-frame " + (settings.theme === "light" ? "theme-light" : settings.theme === "system" ? "theme-system" : "")}>

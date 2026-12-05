@@ -393,11 +393,8 @@ public sealed partial class MainWindow
                 if (expected == "news" && ContentRows.Children.OfType<Grid>().Any())
                 {
                     var previousCount = newsItems.Length;
-                    var probeOffset = Math.Min(120, Math.Max(0, ContentPage.ScrollableHeight - 500));
-                    ContentPage.ChangeView(null, probeOffset, null, true);
-                    await Task.Delay(150);
-                    var preservedOffset = ContentPage.VerticalOffset;
-                    ContentPage.ChangeView(null, ContentPage.ScrollableHeight, null, true);
+                    var preservedOffset = ContentPage.ScrollableHeight;
+                    ContentPage.ChangeView(null, preservedOffset, null, true);
                     await Task.Delay(650);
                     var newsGrid = ContentRows.Children.OfType<Grid>().FirstOrDefault();
                     Check(newsItems.Length == previousCount + 4 && newsGrid?.Children.Count == previousCount + 4,

@@ -345,7 +345,9 @@ public sealed partial class MainWindow
                     await RenderContentPage();
                     DispatcherQueue.TryEnqueue(() =>
                     {
+                        if (page != "news") return;
                         ContentRows.UpdateLayout();
+                        ContentPage.UpdateLayout();
                         ContentPage.ChangeView(null, Math.Min(previousOffset, ContentPage.ScrollableHeight), null, true);
                     });
                 }

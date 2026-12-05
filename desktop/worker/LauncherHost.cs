@@ -21,6 +21,7 @@ internal sealed class LauncherHost : IDisposable
     private readonly LiveLibrary live;
     private readonly LauncherReleaseService releases = new();
     private readonly ConcurrentQueue<object> achievementToasts = new();
+    private readonly ConcurrentQueue<JsonNode> liveNotifications = new();
     private Game[] catalog = [];
     private JsonNode? user;
     private string? pendingState;
@@ -44,6 +45,7 @@ internal sealed class LauncherHost : IDisposable
 
         achievements.Unlocked += (gameId, item) =>
             achievementToasts.Enqueue(new { gameId, achievement = item.DeepClone() });
+        live.EventReceived += item => liveNotifications.Enqueue(item.DeepClone());
         downloads.Installed += (install, game) =>
         {
             try { DesktopIntegration.Shortcut(install, game); }
@@ -72,6 +74,9 @@ internal sealed class LauncherHost : IDisposable
             "get_runtime_state" => RuntimeState(),
             "get_game_details" => await GameDetails(payload),
             "get_news_item" => await NewsItem(payload),
+            "get_achievements" => await GetAchievements(payload),
+            "check_game_update" => await CheckGameUpdate(payload),
+            "verify_purchase" => await VerifyPurchase(payload),
             "get_library" => await Library(),
             "get_wishlist" => await Wishlist(),
             "toggle_wishlist" => await ToggleWishlist(payload),
@@ -142,6 +147,8 @@ internal sealed class LauncherHost : IDisposable
     {
         var toasts = new List<object>();
         while (achievementToasts.TryDequeue(out var item)) toasts.Add(item);
+        var notifications = new List<JsonNode>();
+        while (liveNotifications.TryDequeue(out var notification)) notifications.Add(notification.DeepClone());
         return new
         {
             user = user?.DeepClone(),
@@ -154,7 +161,8 @@ internal sealed class LauncherHost : IDisposable
                 startedAt = item.Started,
                 processId = item.Process.Id
             }).ToArray(),
-            achievementToasts = toasts
+            achievementToasts = toasts,
+            notifications
         };
     }
 
@@ -276,6 +284,37 @@ internal sealed class LauncherHost : IDisposable
         if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[A-Za-z0-9_.%\\-]{1,384}$"))
             throw new LauncherException("INVALID_RESPONSE");
         return await api.Delete("/account/sessions/" + Uri.EscapeDataString(id));
+    }
+
+    private async Task<JsonNode?> GetAchievements(JsonObject payload)
+    {
+        RequireAccount();
+        var id = GameId(payload);
+        return await api.Get("/platform/achievements/" + id);
+    }
+
+    private async Task<object> CheckGameUpdate(JsonObject payload)
+    {
+        RequireAccount();
+        var id = GameId(payload);
+        if (!installs.Installed.TryGetValue(id, out var installed))
+            throw new LauncherException("GAME_NOT_INSTALLED");
+        if (games.Busy(id) || downloads.Busy(id))
+            throw new LauncherException("GAME_BUSY");
+        var metadata = await api.Metadata(id);
+        if (Versions.Compare(metadata.Version, installed.Version) <= 0)
+            return new { available = false, state = RuntimeState() };
+        var game = FindGame(payload);
+        downloads.Enqueue(game);
+        return new { available = true, state = RuntimeState() };
+    }
+
+    private async Task<object> VerifyPurchase(JsonObject payload)
+    {
+        RequireAccount();
+        var id = GameId(payload);
+        await api.Post("/library/" + id, null);
+        return await PublicState();
     }
 
     private async Task<object?> SyncLibrary()

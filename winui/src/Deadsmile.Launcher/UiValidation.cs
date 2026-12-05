@@ -258,7 +258,6 @@ public sealed partial class MainWindow
             Check(GameGrid.Items.Count == 5 && GameGrid.Items.Cast<Game>().All(game => game.IsFree),
                 "Free price filter excludes paid titles from Browse");
             PriceFilter.SelectedIndex = 2;
-            BrowseFilterChanged(PriceFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
             Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => !game.IsFree),
                 "Paid price filter returns only paid titles");
             PriceFilter.SelectedIndex = 0;

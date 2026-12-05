@@ -7,9 +7,13 @@
    IsPaneToggleButtonVisible="False" IsBackButtonVisible="True" IsBackButtonEnabled="False"
    BackRequested="TitleBackRequested" PaneToggleRequested="TitlePaneToggleRequested">
    <TitleBar.Content>
-    <AutoSuggestBox x:Name="SearchBox" Tag="Search games" Style="{StaticResource LauncherSearchBoxStyle}" PlaceholderText="Search games" QueryIcon="Find"
+    <AutoSuggestBox x:Name="SearchBox" Tag="Search games" Style="{StaticResource LauncherSearchBoxStyle}" PlaceholderText="Search games"
      HorizontalAlignment="Stretch" Visibility="Collapsed" TextChanged="SearchChanged" QuerySubmitted="SearchSubmitted" SuggestionChosen="SearchChosen"
-     AutomationProperties.AutomationId="GlobalSearch" AutomationProperties.Name="Search games"/>
+     AutomationProperties.AutomationId="GlobalSearch" AutomationProperties.Name="Search games">
+     <AutoSuggestBox.QueryIcon>
+      <PathIcon Data="M11.5 2.25a8.25 8.25 0 0 1 6.339 13.528l4.691 4.692a.75.75 0 1 1-1.06 1.06l-4.692-4.691A8.25 8.25 0 1 1 11.5 2.25m0 1.5a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5"/>
+     </AutoSuggestBox.QueryIcon>
+    </AutoSuggestBox>
    </TitleBar.Content>
    <TitleBar.RightHeader>
     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -93,7 +97,7 @@
          </StackPanel>
          <Grid x:Name="FeaturedPanel" Height="360" Visibility="Collapsed" ColumnSpacing="14">
           <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition x:Name="FeaturedSideColumn" Width="0"/></Grid.ColumnDefinitions>
-          <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
+          <Grid x:Name="HomeHeroSurface" CornerRadius="8" Background="{ThemeResource EdsBackgroundElevatedLowBrush}" IsTapEnabled="True" Tapped="HomeHeroSurfaceTapped">
            <Image x:Name="FeaturedImage" Stretch="UniformToFill"/>
            <MediaPlayerElement x:Name="FeaturedVideo" Stretch="UniformToFill" AreTransportControlsEnabled="False" IsHitTestVisible="False" Visibility="Collapsed"/>
            <Border CornerRadius="8">
@@ -170,7 +174,7 @@
        <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid x:Name="CatalogWrap" ItemWidth="196" Orientation="Horizontal"/></ItemsPanelTemplate></GridView.ItemsPanel>
        <GridView.ItemTemplate><DataTemplate>
         <StackPanel Width="180" Spacing="8">
-         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="8" Height="270" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="8" Height="270" BorderBrush="{ThemeResource EdsBorderFaintBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 
          </Border>
          <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>

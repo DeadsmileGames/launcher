@@ -1180,9 +1180,9 @@ function App() {
             </nav>
 
             <div className="topbar-spacer"/>
-            <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><Icon name="heart" size={16}/><span>{t("Wishlist")}</span></button>
+            <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><span>{t("Wishlist")}</span></button>
             <button className={"top-icon-button notification-action " + (drawer === "notifications" ? "selected" : "")} onClick={() => setDrawer("notifications")} aria-label={t("Notifications")} title={t("Notifications")}>
-              <Icon name="users" size={16}/>{notifications.length > 0 && <i className="notification-count">{Math.min(notifications.length, 9)}</i>}
+              <Icon name="bell" size={16}/>{notifications.length > 0 && <i className="notification-count">{Math.min(notifications.length, 9)}</i>}
             </button>
             <div className="account-wrap">
               <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("Account menu")}>

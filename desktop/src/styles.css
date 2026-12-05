@@ -1150,3 +1150,12 @@ body { background:var(--app-bg); color:var(--text); font-family:Inter,"Segoe UI"
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
 }
+
+
+/* Align the sort row with the filter heading; game posters begin below it. */
+.store-toolbar:not(.store-toolbar-library) .toolbar-controls { transform:translateY(40px); }
+.catalog-layout > .catalog-grid { padding-top:23px; }
+@media (max-width:700px) {
+  .store-toolbar:not(.store-toolbar-library) .toolbar-controls { transform:none; }
+  .catalog-layout > .catalog-grid { padding-top:0; }
+}

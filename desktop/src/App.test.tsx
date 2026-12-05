@@ -167,9 +167,23 @@ function configureMocks(options: { signedIn?: boolean } = {}) {
       case "update_account":
       case "update_privacy":
         return payload;
-      case "start_sign_in":
       case "launch_game":
+        harness.runtimeState = {
+          ...harness.runtimeState,
+          running: [...harness.runtimeState.running.filter((item: any) => item.gameId !== payload.gameId), {
+            gameId: payload.gameId,
+            title: "Alpha",
+            startedAt: new Date().toISOString(),
+          }],
+        };
+        return {};
       case "stop_game":
+        harness.runtimeState = {
+          ...harness.runtimeState,
+          running: harness.runtimeState.running.filter((item: any) => item.gameId !== payload.gameId),
+        };
+        return {};
+      case "start_sign_in":
       case "logout":
         return {};
       case "check_update":
@@ -282,6 +296,34 @@ describe("launcher interaction flows", () => {
 
     await waitFor(() => expect(harness.commands).toContain("save_settings"));
     expect(document.querySelector(".app-frame")).toHaveClass("theme-light");
+  });
+
+  it("launches an installed game and exposes Stop while it is running", async () => {
+    harness.publicState.installed = [{ id: "game-alpha" }];
+    harness.runtimeState.installed = [{ id: "game-alpha" }];
+    const { user } = await renderReady();
+
+    await user.click(screen.getByRole("button", { name: "Play game" }));
+    await waitFor(() => expect(harness.commands).toContain("launch_game"));
+    await screen.findByRole("button", { name: "Stop game" });
+
+    await user.click(screen.getByRole("button", { name: "Stop game" }));
+    await waitFor(() => expect(harness.commands).toContain("stop_game"));
+    await screen.findByRole("button", { name: "Play game" });
+  });
+
+  it("opens the account panel and saves profile changes", async () => {
+    const { user } = await renderReady();
+
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await user.click(screen.getByRole("button", { name: "My account" }));
+    await screen.findByRole("heading", { name: "Account", level: 2 });
+
+    await user.clear(screen.getByLabelText("Username"));
+    await user.type(screen.getByLabelText("Username"), "UpdatedPlayer");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+
+    await waitFor(() => expect(harness.commands).toContain("update_account"));
   });
 
   it("requires sign-in before changing the Wishlist", async () => {

@@ -230,6 +230,7 @@ const localized: Record<string, [string, string]> = {
   "Recent": ["Recentes", "Recientes"],
   "No recent activity.": ["Sem atividades recentes.", "Sin actividad reciente."],
   "Play game": ["Jogar", "Jugar"],
+  "Stop game": ["Parar jogo", "Detener juego"],
   "Install game": ["Instalar", "Instalar"],
   "Add to wishlist": ["Adicionar à lista de desejos", "Añadir a la lista de deseos"],
   "Clear all": ["Limpar tudo", "Borrar todo"],
@@ -1646,7 +1647,7 @@ function GameCard({ game, installed, running, inWishlist, language, showPrice, o
       </button>
       <div className="game-card-actions">
         <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={14}/></button>
-        <button className="game-card-primary" aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}>{running ? t("Stop") : installed ? t("Play") : available ? t("Install") : t("Coming soon")}</button>
+        <button className="game-card-primary" aria-label={running ? t("Stop game") : installed ? t("Play game") : t("Install game")} onClick={onPrimary}>{running ? t("Stop") : installed ? t("Play") : available ? t("Install") : t("Coming soon")}</button>
       </div>
     </article>
   );

@@ -23,19 +23,19 @@
    <SolidColorBrush x:Key="EdsForegroundDisabledBrush" Color="#A6FFFFFF"/>
    <SolidColorBrush x:Key="EdsForegroundAccentBrush" Color="#FF33BFFF"/>
    <SolidColorBrush x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"/>
-   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#04FFFFFF"/>
-   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#09FFFFFF"/>
-   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#03FFFFFF"/>
+   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#26FFFFFF"/>
+   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#59FFFFFF"/>
+   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#1AFFFFFF"/>
    <SolidColorBrush x:Key="EdsFillTransparentBrush" Color="#00000000"/>
    <SolidColorBrush x:Key="EdsFillInputBrush" Color="#A6000000"/>
    <SolidColorBrush x:Key="EdsFillAccentBrush" Color="#FF33BFFF"/>
    <SolidColorBrush x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"/>
-   <SolidColorBrush x:Key="EdsBorderStrongBrush" Color="#04FFFFFF"/>
-   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#09FFFFFF"/>
-   <SolidColorBrush x:Key="EdsBorderSubduedBrush" Color="#03FFFFFF"/>
-   <SolidColorBrush x:Key="EdsBorderFaintBrush" Color="#01FFFFFF"/>
+   <SolidColorBrush x:Key="EdsBorderStrongBrush" Color="#26FFFFFF"/>
+   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#59FFFFFF"/>
+   <SolidColorBrush x:Key="EdsBorderSubduedBrush" Color="#1AFFFFFF"/>
+   <SolidColorBrush x:Key="EdsBorderFaintBrush" Color="#0DFFFFFF"/>
    <SolidColorBrush x:Key="EdsBorderFocusBrush" Color="#FFFFFFFF"/>
-   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#04FFFFFF"/>
+   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#26FFFFFF"/>
 
    <!-- Existing application surfaces, now resolved from EDS semantic tokens. -->
    <StaticResource x:Key="BaseBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
@@ -323,19 +323,19 @@
    <SolidColorBrush x:Key="EdsForegroundDisabledBrush" Color="#FF8A929D"/>
    <SolidColorBrush x:Key="EdsForegroundAccentBrush" Color="#FF258CBB"/>
    <SolidColorBrush x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"/>
-   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#04000000"/>
-   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#09000000"/>
-   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#03000000"/>
+   <SolidColorBrush x:Key="EdsFillSubtleBrush" Color="#26000000"/>
+   <SolidColorBrush x:Key="EdsFillSubtleHoverBrush" Color="#59000000"/>
+   <SolidColorBrush x:Key="EdsFillSubduedBrush" Color="#1A000000"/>
    <SolidColorBrush x:Key="EdsFillTransparentBrush" Color="#00000000"/>
    <SolidColorBrush x:Key="EdsFillInputBrush" Color="#FFFFFFFF"/>
    <SolidColorBrush x:Key="EdsFillAccentBrush" Color="#FF33BFFF"/>
    <SolidColorBrush x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"/>
    <SolidColorBrush x:Key="EdsBorderStrongBrush" Color="#26000000"/>
-   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#45000000"/>
+   <SolidColorBrush x:Key="EdsBorderStrongHoverBrush" Color="#59000000"/>
    <SolidColorBrush x:Key="EdsBorderSubduedBrush" Color="#1A000000"/>
    <SolidColorBrush x:Key="EdsBorderFaintBrush" Color="#0D000000"/>
    <SolidColorBrush x:Key="EdsBorderFocusBrush" Color="#FF202020"/>
-   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#0D000000"/>
+   <SolidColorBrush x:Key="EdsFillDisabledBrush" Color="#26000000"/>
 
    <StaticResource x:Key="BaseBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
    <StaticResource x:Key="SidebarBrush" ResourceKey="EdsBackgroundSidebarBrush"/>

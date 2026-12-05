@@ -202,6 +202,24 @@ check('Source="EpicDesignSystem.xaml"' in app_xaml and
       'x:Key="EdsFillAccentHoverBrush" Color="#FF69D0FF"' in eds_xaml and
       'x:Key="EdsForegroundOnAccentBrush" Color="#FF0A2633"' in eds_xaml,
       "EDS high-density neutral, accent and on-accent semantic tokens are loaded by the application")
+check(all(fragment in eds_xaml for fragment in (
+      'x:Key="EdsFillSubtleBrush" Color="#26FFFFFF"',
+      'x:Key="EdsFillSubtleHoverBrush" Color="#59FFFFFF"',
+      'x:Key="EdsFillSubduedBrush" Color="#1AFFFFFF"',
+      'x:Key="EdsBorderStrongBrush" Color="#26FFFFFF"',
+      'x:Key="EdsBorderStrongHoverBrush" Color="#59FFFFFF"',
+      'x:Key="EdsBorderSubduedBrush" Color="#1AFFFFFF"',
+      'x:Key="EdsBorderFaintBrush" Color="#0DFFFFFF"',
+      'x:Key="EdsFillDisabledBrush" Color="#26FFFFFF"',
+      'x:Key="EdsFillSubtleBrush" Color="#26000000"',
+      'x:Key="EdsFillSubtleHoverBrush" Color="#59000000"',
+      'x:Key="EdsFillSubduedBrush" Color="#1A000000"',
+      'x:Key="EdsBorderStrongBrush" Color="#26000000"',
+      'x:Key="EdsBorderStrongHoverBrush" Color="#59000000"',
+      'x:Key="EdsBorderSubduedBrush" Color="#1A000000"',
+      'x:Key="EdsBorderFaintBrush" Color="#0D000000"',
+      'x:Key="EdsFillDisabledBrush" Color="#26000000"')),
+      "EDS dark and light alpha surfaces match the official high-density semantic token values")
 check(all(f'<ResourceDictionary x:Key="{theme}"' in eds_xaml for theme in ("Default", "Light", "HighContrast")) and
       'x:Key="ButtonBackgroundPointerOver"' in eds_xaml and
       'x:Key="AccentButtonBackgroundPointerOver"' in eds_xaml and

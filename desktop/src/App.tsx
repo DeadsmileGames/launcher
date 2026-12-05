@@ -1357,7 +1357,7 @@ function App() {
                     ) : (
                       <div className="catalog-grid library-grid">
                         {displayedGames.map(game => (
-                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={true} showPrice={false}
+                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={false}
                             onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                         ))}
                         {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? t("Your library is empty.") : t("Your wishlist is empty.")}</div>}
@@ -1391,7 +1391,7 @@ function App() {
                       <div className={"catalog-layout " + (filterOpen ? "" : "filters-hidden")}>
                         <div className="catalog-grid">
                           {filteredGames.map(game => (
-                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language}
+                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)} language={language} showPrice={true}
                               onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
                           ))}
                           {filteredGames.length === 0 && <div className="empty-state">{t("No games match these filters.")}</div>}

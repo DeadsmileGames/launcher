@@ -371,6 +371,20 @@ check('PointerEntered="GameCardPointerEntered"' in main_xaml and
 check('public string Navigation { get; init; } = "expanded";' in
       (launcher / "Services" / "UiPreferences.cs").read_text(encoding="utf-8"),
       "Expanded store navigation is the first-run default")
+check('x:Name="LoginPanel"' not in main_xaml and 'x:Name="LoginLayout"' not in main_xaml and
+      "LoginClick" not in main_code and "launcher-login" not in main_code,
+      "Launcher no longer embeds an email/password login form")
+check('private Task<bool> OpenSignIn()' in portal_code and
+      'client=launcher&state=' in portal_code and 'code_challenge=' in portal_code and
+      'RandomNumberGenerator.GetBytes(32)' in portal_code and
+      'CryptographicOperations.FixedTimeEquals' in portal_code and
+      'Api.Post("/auth/launcher/exchange"' in portal_code and
+      'deadsmile://auth/callback' in main_code and
+      'TryReadLauncherAuthCallback(value, out var code, out var state)' in main_code,
+      "Browser sign-in uses an in-memory state, PKCE verifier and validated app-protocol callback")
+check('POST auth/(launcher/exchange|logout)' in api_code and
+      'auth/(launcher/exchange|logout)' in api_code,
+      "Native API client permits only the one-time handoff exchange for sign-in")
 print(f"Structural checks: {checks}; failures: {len(errors)}")
 for error in errors: print("FAIL", error)
 print("C# compilation, C# tests, packaging and Windows UI tests: NOT RUN by this validator.")

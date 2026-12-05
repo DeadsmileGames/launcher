@@ -361,7 +361,9 @@
     "Paid": "Paid",
     "Genre": "Genre",
     "All genres": "All genres",
-    "Reset filters": "Reset filters"
+    "Reset filters": "Reset filters",
+    "Sign in opened in your browser. Complete the process there and return here.": "Sign in opened in your browser. Complete the process there and return here.",
+    "The sign-in request is invalid or expired.": "The sign-in request is invalid or expired."
   },
   "pt-BR": {
     "Achievement unlocked": "Conquista desbloqueada",
@@ -725,7 +727,9 @@
     "Paid": "Pago",
     "Genre": "Gênero",
     "All genres": "Todos os gêneros",
-    "Reset filters": "Limpar filtros"
+    "Reset filters": "Limpar filtros",
+    "Sign in opened in your browser. Complete the process there and return here.": "O login foi aberto no navegador. Conclua o processo por lá e volte para cá.",
+    "The sign-in request is invalid or expired.": "A solicitação de login é inválida ou expirou."
   },
   "es": {
     "Achievement unlocked": "Logro desbloqueado",
@@ -1089,6 +1093,8 @@
     "Paid": "De pago",
     "Genre": "Género",
     "All genres": "Todos los géneros",
-    "Reset filters": "Restablecer filtros"
+    "Reset filters": "Restablecer filtros",
+    "Sign in opened in your browser. Complete the process there and return here.": "El inicio de sesión se abrió en el navegador. Completa el proceso allí y vuelve aquí.",
+    "The sign-in request is invalid or expired.": "La solicitud de inicio de sesión no es válida o ha caducado."
   }
 }

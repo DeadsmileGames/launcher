@@ -62,6 +62,9 @@ type NewsItem = Loose & {
   slug: string;
   title: string;
   excerpt?: string;
+  body?: string;
+  game_slug?: string;
+  gameSlug?: string;
   image?: string;
   coverImage?: string;
   publishedAt?: string;
@@ -292,6 +295,22 @@ function displayDate(value: unknown): string {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
 }
 
+function plainNewsBody(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/<\\/(p|div|li|h[1-6])\\s*>|<br\\s*\\/?\\s*>/gi, "\\n\\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/[ \\t]+\\n/g, "\\n")
+    .replace(/\\n{3,}/g, "\\n\\n")
+    .trim();
+}
+
 async function sendBackgroundNotification(title: string, body: string) {
   if (document.hasFocus()) return;
   try {
@@ -313,6 +332,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [sort, setSort] = useState("newest");
   const [priceFilter, setPriceFilter] = useState("all");
   const [genreFilter, setGenreFilter] = useState("all");
@@ -546,6 +566,24 @@ function App() {
     if (sort === "newest") result.sort((a, b) => String(b.releaseDate ?? "").localeCompare(String(a.releaseDate ?? "")));
     return result;
   }, [games, query, priceFilter, genreFilter, sort]);
+
+  const searchSuggestions = useMemo(() => {
+    const value = query.trim().toLocaleLowerCase();
+    if (!value) return [];
+    const matches = games.filter(game =>
+      [game.title, game.description, game.shortDescription, game.developer, game.publisher, ...(game.genres ?? [])]
+        .filter(Boolean).join(" ").toLocaleLowerCase().includes(value)
+    ).slice(0, 8).map(game => ({ kind: "game" as const, id: game.id, label: game.title, game }));
+    if (matches.length) return matches;
+    const actions = [
+      { kind: "action" as const, id: "settings", label: t("Settings"), action: "settings" },
+      { kind: "action" as const, id: "news", label: t("News"), action: "news" },
+      { kind: "action" as const, id: "library", label: t("Library"), action: "library" },
+      { kind: "action" as const, id: "wishlist", label: t("Wishlist"), action: "wishlist" },
+      { kind: "action" as const, id: "downloads", label: t("Downloads"), action: "downloads" },
+    ];
+    return actions.filter(item => item.label.toLocaleLowerCase().includes(value)).slice(0, 5);
+  }, [games, query, language]);
 
   const installedGames = games.filter(game => installedIds.has(game.id));
   const libraryGames = games.filter(game => game.inLibrary || game.owned || installedIds.has(game.id) || libraryIds.has(game.id));
@@ -1005,9 +1043,24 @@ function App() {
             <button className="back-button" aria-label="Back" onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("browse")}><Icon name="back"/></button>
             <label className="search-box">
               <Icon name="search" size={16}/>
-              <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isPt ? "Pesquisar na loja" : "Search store"} aria-label="Search store"/>
-              {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><Icon name="close" size={13}/></button>}
+              <input value={query} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={event => setQuery(event.target.value)} placeholder={isPt ? "Pesquisar na loja" : "Search store"} aria-label="Search store"/>
+              {query && <button className="clear-search" onMouseDown={event => event.preventDefault()} onClick={() => setQuery("")} aria-label="Clear search"><Icon name="close" size={13}/></button>}
             </label>
+            {searchFocused && query.trim() && <div className="search-suggestions">
+              {searchSuggestions.length === 0 ? <div className="search-suggestion-empty">{language === "pt-BR" ? "Nenhum resultado encontrado." : language === "es" ? "No se encontraron resultados." : "No results found."}</div> :
+                searchSuggestions.map(item => <button key={item.id} className="search-suggestion" onMouseDown={event => event.preventDefault()} onClick={() => {
+                  setSearchFocused(false);
+                  setQuery("");
+                  if (item.kind === "game") void openGame(item.game);
+                  else if (item.action === "settings") setDrawer("settings");
+                  else if (item.action === "downloads") setDrawer("downloads");
+                  else if (item.action === "library") void loadLibrary();
+                  else if (item.action === "wishlist") void loadWishlist();
+                  else if (item.action === "news") changeView("news");
+                }}>
+                  {item.kind === "game" ? <><span className="suggestion-cover">{coverOf(item.game) ? <img src={coverOf(item.game)} alt=""/> : item.game.title.slice(0,1)}</span><span>{item.label}</span></> : <><Icon name={item.action === "settings" ? "settings" : item.action === "downloads" ? "download" : item.action === "library" ? "library" : item.action === "wishlist" ? "heart" : "news"} size={16}/><span>{item.label}</span></>}
+                </button>)}
+            </div>}
 
             <nav className="store-tabs">
               <button className={view === "discover" ? "selected" : ""} onClick={() => changeView("discover")}>{t("Discover")}</button>
@@ -1163,7 +1216,20 @@ function App() {
                       <h1>{news.title}</h1>
                       <div className="news-date">{displayDate(news.publishedAt ?? news.published_at)}</div>
                       {image && <img src={image} alt=""/>}
-                      <p>{news.excerpt ?? ""}</p>
+                      {news.excerpt && <p className="news-excerpt">{news.excerpt}</p>}
+                      <div className="news-body">{plainNewsBody(news.body ?? news.content ?? news.article ?? news.excerpt)}</div>
+                      {(() => {
+                        const slug = String(news.game_slug ?? news.gameSlug ?? "");
+                        const related = games.find(game => game.slug === slug);
+                        return related ? <section className="related-game">
+                          <span className="eyebrow">{language === "pt-BR" ? "JOGO RELACIONADO" : language === "es" ? "JUEGO RELACIONADO" : "RELATED GAME"}</span>
+                          <button className="related-game-button" onClick={() => void openGame(related)}>
+                            <span className="related-game-cover">{coverOf(related) ? <img src={coverOf(related)} alt=""/> : related.title.slice(0,1)}</span>
+                            <strong>{related.title}</strong>
+                            <span>{language === "pt-BR" ? "Ver jogo" : language === "es" ? "Ver juego" : "View game"}</span>
+                          </button>
+                        </section> : null;
+                      })()}
                     </article>
                   );
                 })()}

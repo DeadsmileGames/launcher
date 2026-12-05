@@ -1085,7 +1085,6 @@ function App() {
     setSort("newest");
   };
 
-  const isPt = language === "pt-BR";
   const t = (key: string) => translate(language, key);
   const pageTitle = t(view === "discover" ? "Discover" : view === "browse" ? "Browse" : view === "news" ? "News" : view === "library" ? "Library" : "Wishlist");
   const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;

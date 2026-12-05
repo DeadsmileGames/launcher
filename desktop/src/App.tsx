@@ -221,6 +221,11 @@ const localized: Record<string, [string, string]> = {
   "Completed": ["Concluído", "Completado"],
   "Installing": ["Instalando", "Instalando"],
   "Toggle wishlist": ["Alternar lista de desejos", "Alternar lista de deseos"],
+  "Games": ["Jogos", "Juegos"],
+  "Search library": ["Pesquisar biblioteca", "Buscar biblioteca"],
+  "Activity": ["Atividade", "Actividad"],
+  "Recent": ["Recentes", "Recientes"],
+  "No recent activity.": ["Sem atividades recentes.", "Sin actividad reciente."],
   "Play game": ["Jogar", "Jugar"],
   "Install game": ["Instalar", "Instalar"],
   "Add to wishlist": ["Adicionar à lista de desejos", "Añadir a la lista de deseos"],
@@ -426,7 +431,8 @@ function App() {
   const [sort, setSort] = useState("newest");
   const [priceFilter, setPriceFilter] = useState("all");
   const [genreFilter, setGenreFilter] = useState("all");
-  const [filterOpen, setFilterOpen] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [accountMenu, setAccountMenu] = useState(false);
   const [notice, setNotice] = useState("");
@@ -1079,6 +1085,9 @@ function App() {
   const pageTitle = t(view === "discover" ? "Discover" : view === "browse" ? "Browse" : view === "news" ? "News" : view === "library" ? "Library" : "Wishlist");
   const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;
   const jobs = runtime.downloads ?? snapshot.downloads ?? [];
+  const activeDownload = jobs.find(isDownloadBusy);
+  const isStoreView = view === "discover" || view === "browse";
+  const isLibraryView = view === "library" || view === "wishlist";
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
   const appClasses = [
     "app-frame",
@@ -1091,95 +1100,91 @@ function App() {
   return (
     <div className={appClasses}>
       <div className="window-chrome" data-tauri-drag-region>
-        <span className="chrome-product" data-tauri-drag-region>DEADSMILE GAMES</span>
-        <div className="window-controls">
-          <button aria-label={t("Minimize")} onClick={() => void currentWindow.minimize()}><span>−</span></button>
-          <button aria-label={t("Maximize")} onClick={() => void currentWindow.toggleMaximize()}><span>□</span></button>
-          <button aria-label={t("Close")} className="close-window" onClick={() => void currentWindow.close()}><Icon name="close" size={13}/></button>
+        <div className="preview-navigation" data-tauri-drag-region>
+          <button className="preview-brand-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("My account")}>
+            <span className="preview-wordmark">DEADSMILE</span><span className="preview-brand-sub">GAMES</span><Icon name="chevron" size={12}/>
+          </button>
+          <div className="preview-history">
+            <button className="preview-history-button" aria-label={t("Back")} onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("discover")}><Icon name="back" size={15}/></button>
+            <button className="preview-history-button preview-forward" aria-label={t("Forward")} onClick={() => changeView("browse")}><Icon name="back" size={15}/></button>
+          </div>
+          <nav className="primary-tabs" aria-label="Main navigation">
+            <button className={isStoreView ? "active" : ""} onClick={() => changeView("discover")}>{t("Store")}</button>
+            <button className={isLibraryView ? "active" : ""} onClick={() => void loadLibrary()}>{t("Library")}</button>
+            <button className={view === "news" ? "active" : ""} onClick={() => changeView("news")}>{t("Newswire")}</button>
+          </nav>
+        </div>
+
+        <div className="topbar-right">
+          <button className={"top-icon-button notification-action " + (drawer === "notifications" ? "selected" : "")} onClick={() => setDrawer("notifications")} aria-label={t("Notifications")}>
+            <Icon name="bell" size={16}/>{notifications.length > 0 && <i className="notification-count">{Math.min(notifications.length, 9)}</i>}
+          </button>
+          <button className="top-icon-button" onClick={() => setDrawer("settings")} aria-label={t("Settings")}><Icon name="settings" size={16}/></button>
+          <div className="account-wrap">
+            <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("Account menu")}>
+              {snapshot.user?.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : <span>{snapshot.user?.username?.slice(0, 1).toUpperCase() || "D"}</span>}
+              {snapshot.user && <i className="online-dot"/>}
+            </button>
+            {accountMenu && <div className="account-menu">
+              {snapshot.user ? (
+                <>
+                  <div className="account-menu-user"><strong>{snapshot.user.username ?? t("Account")}</strong><small>{snapshot.user.email ?? ""}</small></div>
+                  <button onClick={() => void openAccount()}><Icon name="user" size={16}/> {t("My account")}</button>
+                  <button onClick={() => setDrawer("settings")}><Icon name="settings" size={16}/> {t("Settings")}</button>
+                  <button onClick={() => void logout()}>{t("Sign out")}</button>
+                </>
+              ) : <button onClick={() => void signIn()}><Icon name="user" size={16}/> {t("Sign in")}</button>}
+            </div>}
+          </div>
+          <div className="window-controls">
+            <button aria-label={t("Minimize")} onClick={() => void currentWindow.minimize()}><span>−</span></button>
+            <button aria-label={t("Maximize")} onClick={() => void currentWindow.toggleMaximize()}><span>□</span></button>
+            <button aria-label={t("Close")} className="close-window" onClick={() => void currentWindow.close()}><Icon name="close" size={13}/></button>
+          </div>
         </div>
       </div>
 
       <div className="launcher-layout">
-        <aside className="sidebar">
-          <div className="brand-lockup">
-            <div className="brand-symbol">D</div>
-            <div className="brand-wordmark"><strong>DEADSMILE</strong><span>GAMES</span></div>
-          </div>
-
-          <div className="sidebar-label">{t("Store").toUpperCase()}</div>
-          <nav className="side-nav">
-            <button className={view === "discover" || view === "browse" ? "active" : ""} onClick={() => changeView("browse")}><Icon name="store"/><span>{t("Store")}</span></button>
-            <button className={view === "library" ? "active" : ""} onClick={() => void loadLibrary()}><Icon name="library"/><span>{t("Library")}</span></button>
-          </nav>
-
-          <div className="quick-section">
-            <div className="sidebar-section-title">{t("Quick launch").toUpperCase()}</div>
-            {installedGames.slice(0, 4).map(game => (
-              <button className="quick-game" key={game.id} onClick={() => void runPrimaryAction(game)} title={game.title}>
-                <span className="quick-cover">{coverOf(game) ? <img src={coverOf(game)} alt=""/> : game.title.slice(0, 1)}</span>
-                <span>{game.title}</span>
-              </button>
-            ))}
-            {installedGames.length === 0 && <div className="quick-empty">{t("Installed games appear here")}</div>}
-          </div>
-
-          <div className="sidebar-bottom">
-            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label={t("Downloads")}><Icon name="download"/><span>{t("Downloads")}</span><b>{jobs.filter(isDownloadBusy).length || ""}</b></button>
-            <button className="sidebar-bottom-button" onClick={() => setDrawer("settings")} aria-label={t("Settings")}><Icon name="settings"/><span>{t("Settings")}</span></button>
-          </div>
-        </aside>
-
         <main className="main-region">
-          <header className="topbar">
-            <button className="back-button" aria-label={t("Back")} onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("browse")}><Icon name="back"/></button>
-            <label className="search-box">
-              <Icon name="search" size={16}/>
-              <input value={query} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={event => setQuery(event.target.value)} placeholder={t("Search store")} aria-label={t("Search store")}/>
-              {query && <button className="clear-search" onMouseDown={event => event.preventDefault()} onClick={() => setQuery("")} aria-label={t("Clear search")}><Icon name="close" size={13}/></button>}
-            </label>
-            {searchFocused && query.trim() && <div className="search-suggestions">
-              {searchSuggestions.length === 0 ? <div className="search-suggestion-empty">{language === "pt-BR" ? "Nenhum resultado encontrado." : language === "es" ? "No se encontraron resultados." : "No results found."}</div> :
-                searchSuggestions.map(item => <button key={item.id} className="search-suggestion" onMouseDown={event => event.preventDefault()} onClick={() => {
-                  setSearchFocused(false);
-                  setQuery("");
-                  if (item.kind === "game") void openGame(item.game);
-                  else if (item.action === "settings") setDrawer("settings");
-                  else if (item.action === "downloads") setDrawer("downloads");
-                  else if (item.action === "library") void loadLibrary();
-                  else if (item.action === "wishlist") void loadWishlist();
-                  else if (item.action === "news") changeView("news");
-                }}>
-                  {item.kind === "game" ? <><span className="suggestion-cover">{coverOf(item.game) ? <img src={coverOf(item.game)} alt=""/> : item.game.title.slice(0,1)}</span><span>{item.label}</span></> : <><Icon name={item.action === "settings" ? "settings" : item.action === "downloads" ? "download" : item.action === "library" ? "library" : item.action === "wishlist" ? "heart" : "news"} size={16}/><span>{item.label}</span></>}
-                </button>)}
-            </div>}
-
-            <nav className="store-tabs">
-              <button className={view === "discover" ? "selected" : ""} onClick={() => changeView("discover")}>{t("Discover")}</button>
-              <button className={view === "browse" ? "selected" : ""} onClick={() => changeView("browse")}>{t("Browse")}</button>
-              <button className={view === "news" ? "selected" : ""} onClick={() => changeView("news")}>{t("News")}</button>
+          <div className="workspace-toolbar">
+            <nav className="workspace-tabs" aria-label="Page navigation">
+              {isStoreView && <>
+                <button className={view === "discover" ? "active" : ""} onClick={() => changeView("discover")}>{t("Discover")}</button>
+                <button className={view === "browse" ? "active" : ""} onClick={() => changeView("browse")}>{t("Browse")}</button>
+              </>}
+              {isLibraryView && <>
+                <button className={view === "library" ? "active" : ""} onClick={() => void loadLibrary()}>{t("Games")}</button>
+                <button className={view === "wishlist" ? "active" : ""} onClick={() => void loadWishlist()}>{t("Wishlist")}</button>
+              </>}
+              {view === "news" && <span>{t("Newswire")}</span>}
             </nav>
-
-            <div className="topbar-spacer"/>
-            <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><Icon name="heart" size={17}/><span>{t("Wishlist")}</span></button>
-            <button className={"top-action " + (drawer === "notifications" ? "selected" : "")} onClick={() => setDrawer("notifications")} aria-label={t("Notifications")}><Icon name="bell" size={17}/><span>{t("Notifications")}</span></button>
-            <div className="account-wrap">
-              <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label={t("Account menu")}>
-                {snapshot.user?.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : <span>{snapshot.user?.username?.slice(0, 1).toUpperCase() || "D"}</span>}
-                {snapshot.user && <i className="online-dot"/>}
-              </button>
-              {accountMenu && <div className="account-menu">
-                {snapshot.user ? (
-                  <>
-                    <div className="account-menu-user"><strong>{snapshot.user.username ?? "Account"}</strong><small>{snapshot.user.email ?? ""}</small></div>
-                    <button onClick={() => void openAccount()}><Icon name="user" size={16}/> {t("My account")}</button>
-                    <button onClick={() => setDrawer("settings")}><Icon name="settings" size={16}/> {t("Settings")}</button>
-                    <button onClick={() => void logout()}>{t("Sign out")}</button>
-                  </>
-                ) : <button onClick={() => void signIn()}><Icon name="user" size={16}/> {t("Sign in")}</button>}
+            <div className="workspace-toolbar-actions">
+              {view !== "news" && <div className="preview-search-wrap">
+                <label className="search-box">
+                  <Icon name="search" size={15}/>
+                  <input value={query} onFocus={() => setSearchFocused(true)} onBlur={() => setSearchFocused(false)} onChange={event => setQuery(event.target.value)} placeholder={t(isLibraryView ? "Search library" : "Search store")} aria-label={t(isLibraryView ? "Search library" : "Search store")}/>
+                  {query && <button className="clear-search" onMouseDown={event => event.preventDefault()} onClick={() => setQuery("")} aria-label={t("Clear search")}><Icon name="close" size={13}/></button>}
+                </label>
+                {searchFocused && query.trim() && <div className="search-suggestions">
+                  {searchSuggestions.length === 0 ? <div className="search-suggestion-empty">{language === "pt-BR" ? "Nenhum resultado encontrado." : language === "es" ? "No se encontraron resultados." : "No results found."}</div> :
+                    searchSuggestions.map(item => <button key={item.id} className="search-suggestion" onMouseDown={event => event.preventDefault()} onClick={() => {
+                      setSearchFocused(false);
+                      setQuery("");
+                      if (item.kind === "game") void openGame(item.game);
+                      else if (item.action === "settings") setDrawer("settings");
+                      else if (item.action === "downloads") setDrawer("downloads");
+                      else if (item.action === "library") void loadLibrary();
+                      else if (item.action === "wishlist") void loadWishlist();
+                      else if (item.action === "news") changeView("news");
+                    }}>
+                      {item.kind === "game" ? <><span className="suggestion-cover">{coverOf(item.game) ? <img src={coverOf(item.game)} alt=""/> : item.game.title.slice(0,1)}</span><span>{item.label}</span></> : <><Icon name={item.action === "settings" ? "settings" : item.action === "downloads" ? "download" : item.action === "library" ? "library" : item.action === "wishlist" ? "heart" : "news"} size={16}/><span>{item.label}</span></>}
+                    </button>)}
+                </div>}
               </div>}
+              {view !== "news" && <label className="sort-control"><span>{t("Show")}:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{t("New Release")}</option><option value="title">{t("Alphabetical")}</option><option value="price">{t("Price")}</option></select><Icon name="chevron" size={12}/></label>}
+              {isStoreView && <button className={"filter-toggle " + (filterOpen ? "active" : "")} onClick={() => setFilterOpen(value => !value)}><Icon name="filter" size={15}/>{t("Filters")}</button>}
             </div>
-          </header>
-
+          </div>
           <div className="content-scroll">
             {detail ? (
               <section className="detail-view">
@@ -1416,7 +1421,52 @@ function App() {
             )}
           </div>
         </main>
+
+        <aside className="preview-social-rail">
+          <div className="social-rail-heading">{t("Activity")}</div>
+          {snapshot.user ? (
+            <button className="social-account" onClick={() => void openAccount()}>
+              <span className="social-avatar">{snapshot.user.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : (snapshot.user.username ?? "D").slice(0,1).toUpperCase()}</span>
+              <span><strong>{snapshot.user.username ?? t("Account")}</strong><small>{snapshot.user.email ?? ""}</small></span>
+              <Icon name="chevron" size={12}/>
+            </button>
+          ) : (
+            <div className="social-signin"><span>{t("Sign in to your account")}</span><button onClick={() => void signIn()}>{t("Sign in")}</button></div>
+          )}
+          <div className="social-section-heading">
+            <strong>{t("Notifications")}</strong>
+            <button onClick={() => setDrawer("notifications")}>{t("View all")}</button>
+          </div>
+          <div className="social-notifications">
+            {notifications.slice(0, 7).map((item, index) => {
+              const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
+              return <button className="social-notification" key={String(item.id ?? index)} onClick={() => openNotification(item)}>
+                <span className="social-notification-kind">{String(item.event_type ?? "UPDATE").replace(".", " · ").toUpperCase()}</span>
+                <strong>{String(payload.title ?? "Deadsmile Games update")}</strong>
+                <small>{displayDate(item.created_at ?? item.createdAt)}</small>
+              </button>;
+            })}
+            {notifications.length === 0 && <div className="social-empty">{t("No recent activity.")}</div>}
+          </div>
+          <div className="social-rail-bottom">
+            <button onClick={() => setDrawer("settings")}><Icon name="settings" size={14}/>{t("Settings")}</button>
+            <button onClick={() => setDrawer("downloads")}><Icon name="download" size={14}/>{t("Downloads")}</button>
+          </div>
+        </aside>
       </div>
+
+      <footer className="preview-footer">
+        <div className="recent-games-wrap">
+          <button className="recent-button" onClick={() => setRecentOpen(value => !value)}><Icon name="clock" size={14}/>{t("Recent")}<Icon name="chevron" size={11}/></button>
+          {recentOpen && <div className="recent-games-menu">
+            {installedGames.length > 0 ? installedGames.slice(0, 8).map(game => <button key={game.id} onClick={() => { setRecentOpen(false); void runPrimaryAction(game); }}><span className="recent-game-cover">{coverOf(game) ? <img src={coverOf(game)} alt=""/> : game.title.slice(0,1)}</span><span>{game.title}</span></button>) : <span className="recent-empty">{t("Installed games appear here")}</span>}
+          </div>}
+        </div>
+        <button className="downloads-footer-button" onClick={() => setDrawer("downloads")}><Icon name="download" size={14}/>{t("Downloads")}{jobs.some(isDownloadBusy) && <span className="downloads-count">{jobs.filter(isDownloadBusy).length}</span>}</button>
+        <div className="footer-download-state">
+          {activeDownload && <><span>{activeDownload.title}</span><span className="footer-progress"><i style={{width: Math.max(0,Math.min(100,activeDownload.percent))+"%"}}/></span><small>{Math.round(activeDownload.percent)}%</small></>}
+        </div>
+      </footer>
 
       {drawer && (
         <div className="overlay" onMouseDown={event => { if (event.target === event.currentTarget) setDrawer(null); }}>
@@ -1578,18 +1628,21 @@ function GameCard({ game, installed, inWishlist, language, onOpen, onWishlist, o
 }) {
   const image = coverOf(game);
   const t = (key: string) => translate(language, key);
+  const available = game.status === "released";
   return (
     <article className="game-card">
       <button className="game-card-open" onClick={onOpen}>
         <div className="game-cover">
           {image ? <img src={image} alt="" loading="lazy"/> : <div className="cover-fallback">{game.title.slice(0, 1)}</div>}
-          <span className="game-type">{t("Base game")}</span>
         </div>
-        <div className="game-info"><h2>{game.title}</h2><div className="game-price">{priceOf(game, language)}</div></div>
+        <div className="game-info">
+          <h2>{game.title}</h2>
+          <div className="game-card-meta"><span className="game-price">{priceOf(game, language)}</span><span className="game-card-status">{installed ? t("Installed") : available ? t("Download available") : t("Coming soon")}</span></div>
+        </div>
       </button>
       <div className="game-card-actions">
-        <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={15}/></button>
-        <button aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}><Icon name={installed ? "play" : "download"} size={15}/></button>
+        <button className={inWishlist ? "liked" : ""} aria-label={t("Toggle wishlist")} onClick={onWishlist}><Icon name="heart" size={14}/></button>
+        <button className="game-card-primary" aria-label={installed ? t("Play game") : t("Install game")} onClick={onPrimary}>{installed ? t("Play") : available ? t("Install") : t("Coming soon")}</button>
       </div>
     </article>
   );

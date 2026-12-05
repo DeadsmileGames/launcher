@@ -184,6 +184,17 @@ native_code = (launcher / "Services" / "NativeWindow.cs").read_text(encoding="ut
 program_code = (launcher / "Program.cs").read_text(encoding="utf-8")
 
 # Epic Design System: validate official semantic tokens and the native WinUI component port.
+eds_themes = re.findall(
+    r'<ResourceDictionary x:Key="(Default|Light|HighContrast)">([\\s\\S]*?)</ResourceDictionary>',
+    eds_xaml,
+)
+theme_keys_valid = len(eds_themes) == 3 and {name for name, _ in eds_themes} == {"Default", "Light", "HighContrast"}
+theme_keys_unique = all(
+    len(keys := re.findall(r'x:Key="([^"]+)"', body)) == len(set(keys))
+    for _, body in eds_themes
+)
+check(theme_keys_valid and theme_keys_unique,
+      "EDS resource dictionaries contain exactly three themes with no duplicate keys")
 check('Source="EpicDesignSystem.xaml"' in app_xaml and
       'x:Key="EdsBackgroundDefaultBrush" Color="#FF202024"' in eds_xaml and
       'x:Key="EdsBackgroundSidebarBrush" Color="#FF101014"' in eds_xaml and
@@ -212,10 +223,11 @@ check('FontSize" Value="12"' in eds_xaml and 'FontSize" Value="14"' in eds_xaml 
       'FontSize" Value="18"' in eds_xaml and 'FontSize" Value="28"' in eds_xaml and
       'FontSize" Value="36"' in eds_xaml and
       'TextControlThemeMinHeight">36</x:Double>' in eds_xaml and
-      'Height" Value="28"' in eds_xaml and 'Height" Value="36"' in eds_xaml and
+      'Height" Value="28"' in eds_xaml and 'Height" Value="32"' in eds_xaml and 'Height" Value="36"' in eds_xaml and
+      'CornerRadius" Value="5"' in eds_xaml and 'CornerRadius" Value="6"' in eds_xaml and
       'CornerRadius" Value="12"' in eds_xaml and
       'x:Key="EdsInterFontFamily">Inter</FontFamily>' in eds_xaml,
-      "EDS high-density typography, control dimensions, card radius and Inter family mapping are present")
+      "EDS high-density typography, input/action dimensions, radii and Inter family mapping are present")
 check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Data="M11.5 2.25a8.25 8.25' in main_xaml and
       'EdsBackgroundElevatedLowBrush' in main_xaml and 'EdsBorderFaintBrush' in main_xaml and
       'CardBackgroundFillColorDefaultBrush' not in main_xaml and

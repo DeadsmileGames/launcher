@@ -1446,6 +1446,7 @@ public sealed partial class MainWindow : Window
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
             foreach (var item in NavigationChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "compact" => "Compact", _ => "Expanded" });
+            RefreshGenreFilter();
         }
         finally { changingLanguage = false; }
     }

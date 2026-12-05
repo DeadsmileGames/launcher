@@ -496,7 +496,7 @@ public sealed partial class MainWindow
             var allGenres = Locale.T("All genres");
             GenreFilter.Items.Add(allGenres);
             foreach (var genre in genres) GenreFilter.Items.Add(genre);
-            GenreFilter.SelectedItem = genres.Contains(previous, StringComparer.CurrentCultureIgnoreCase)
+            GenreFilter.SelectedItem = previous is not null && genres.Contains(previous, StringComparer.CurrentCultureIgnoreCase)
                 ? previous : allGenres;
         }
         finally { changingBrowseFilters = false; }

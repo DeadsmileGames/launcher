@@ -224,11 +224,12 @@ check('FontSize" Value="12"' in eds_xaml and 'FontSize" Value="14"' in eds_xaml 
       'FontSize" Value="36"' in eds_xaml and
       'TextControlThemeMinHeight">36</x:Double>' in eds_xaml and
       'Height" Value="28"' in eds_xaml and 'Height" Value="32"' in eds_xaml and 'Height" Value="36"' in eds_xaml and
-      'CornerRadius" Value="5"' in eds_xaml and 'CornerRadius" Value="6"' in eds_xaml and
+      'CornerRadius" Value="5"' in eds_xaml and 'CornerRadius" Value="8"' in eds_xaml and
       'CornerRadius" Value="12"' in eds_xaml and
       'x:Key="EdsInterFontFamily">Inter</FontFamily>' in eds_xaml,
       "EDS high-density typography, input/action dimensions, radii and Inter family mapping are present")
-check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Data="M11.5 2.25a8.25 8.25' in main_xaml and
+check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Width="20" Height="20" Data="M11.5 2.25a8.25 8.25' in main_xaml and
+      'x:Key="LauncherSearchBoxStyle"' in eds_xaml and 'CornerRadius" Value="18"' in eds_xaml and
       'EdsBackgroundElevatedLowBrush' in main_xaml and 'EdsBorderFaintBrush' in main_xaml and
       'CardBackgroundFillColorDefaultBrush' not in main_xaml and
       'CardStrokeColorDefaultBrush' not in main_xaml,

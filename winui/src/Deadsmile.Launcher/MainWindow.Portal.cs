@@ -199,6 +199,7 @@ public sealed partial class MainWindow
             LoginPanel.Visibility = Visibility.Collapsed;
             loginDialog?.Hide();
             await Enter();
+            await ConfirmBrowserSignIn(pending!.State);
             Notify(Locale.T("Signed in successfully."), InfoBarSeverity.Success);
             LauncherLog.Info("Auth", "external browser sign-in completed; account_verified=true");
         }
@@ -217,6 +218,24 @@ public sealed partial class MainWindow
             UpdateBusy();
         }
     }
+    private async Task ConfirmBrowserSignIn(string state)
+    {
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                await Api.Post("/auth/launcher/complete", new { state });
+                LauncherLog.Info("Auth", "browser sign-in completion acknowledged by launcher");
+                return;
+            }
+            catch (Exception ex)
+            {
+                LauncherLog.Warning("Auth", $"browser sign-in completion acknowledgement failed; attempt={attempt}; exception={ex.GetType().Name}");
+                if (attempt < 3) await Task.Delay(TimeSpan.FromMilliseconds(350 * attempt));
+            }
+        }
+    }
+
     private void UpdateAccount()
     {
         var loggedIn = User is not null;

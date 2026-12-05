@@ -356,17 +356,19 @@ check("SavePendingAuth" in session_store_code and
       "CryptProtectData" in session_store_code and
       "winui-pending-auth.dat" in session_store_code,
       "Pending browser authentication state is protected with per-user DPAPI and removed after use")
-check("POST auth/(launcher/exchange|logout)" in api_code and
-      "^auth/(launcher/exchange|logout)$" in api_code and
+check("POST auth/(launcher/(exchange|complete)|logout)" in api_code and
+      "^auth/(launcher/(exchange|complete)|logout)$" in api_code and
       "launcher-login" not in api_code and "verify-2fa" not in api_code,
-      "Launcher API allowlist exposes only the one-time browser exchange instead of collecting account passwords")
+      "Launcher API allowlist exposes only one-time browser exchange and completion instead of collecting account passwords")
 check('private async Task CompleteBrowserSignIn(Uri callback)' in portal_code and
       'LauncherAuthFlow.TryParseCallback(callback' in portal_code and
       'LauncherAuthFlow.MatchesState(pending, state)' in portal_code and
       'Api.Post("/auth/launcher/exchange"' in portal_code and
       'Api.Get("/auth/me")' in portal_code and
+      'await ConfirmBrowserSignIn(pending!.State);' in portal_code and
+      'Api.Post("/auth/launcher/complete"' in portal_code and
       "loginDialog?.Hide()" in portal_code,
-      "Browser callback is validated, exchanged once, account-verified and returns focus to the native launcher")
+      "Browser callback is validated, exchanged once, account-verified, acknowledged and returns focus to the native launcher")
 check("newsItems.Take(2)" not in portal_code and
       "LoadMoreNews()" in portal_code and
       "newsOffset" in portal_code and

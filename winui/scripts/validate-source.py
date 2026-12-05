@@ -385,6 +385,9 @@ check("RefreshLiveContent" in main_code and
       "if (page is \"news\" or \"wishlist\")" in portal_code and
       "Live Newswire refresh retains all previously loaded pages" in (launcher / "UiValidation.cs").read_text(encoding="utf-8"),
       "Live changes refresh the visible Newswire/Wishlist views without dropping loaded stories")
+check("Root.ActualWidth > 640 || Shell.IsPaneOpen" in (launcher / "UiValidation.cs").read_text(encoding="utf-8") and
+      "Navigation switches to the native minimal mode at 640px" in (launcher / "UiValidation.cs").read_text(encoding="utf-8"),
+      "Responsive screenshot validation understands the collapsed native NavigationView pane at the minimal breakpoint")
 check("NavigationViewPaneDisplayMode.Auto" in appearance_code and
       "UpdateAdaptiveNavigation();" in appearance_code and
       "UpdateAdaptiveNavigation();" in main_code and

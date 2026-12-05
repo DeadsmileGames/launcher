@@ -183,13 +183,17 @@
           </ScrollViewer>
          </Grid>
         </Border>
-         <CheckBox x:Name="InstalledFilter" Content="Installed only" Checked="FilterChanged" Unchecked="FilterChanged"/>
+         <Grid ColumnSpacing="16" Margin="0,2,0,0">
+           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+           <TextBlock Text="Games" Tag="Games" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
+           <CheckBox x:Name="InstalledFilter" Grid.Column="1" Content="Installed only" Checked="FilterChanged" Unchecked="FilterChanged" VerticalAlignment="Center"/>
+          </Grid>
         </StackPanel>
        </GridView.Header>
        <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid x:Name="CatalogWrap" ItemWidth="196" Orientation="Horizontal"/></ItemsPanelTemplate></GridView.ItemsPanel>
        <GridView.ItemTemplate><DataTemplate>
         <StackPanel Width="180" Spacing="8">
-         <Border Loaded="GameCardLoaded" CornerRadius="8" Height="270" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+         <Border Loaded="GameCardLoaded" PointerEntered="GameCardPointerEntered" PointerExited="GameCardPointerExited" CornerRadius="8" Height="270" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 
          </Border>
          <TextBlock Text="{Binding Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>

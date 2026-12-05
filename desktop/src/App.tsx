@@ -298,7 +298,7 @@ function displayDate(value: unknown): string {
 function plainNewsBody(value: unknown): string {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<\\/(p|div|li|h[1-6])\\s*>|<br\\s*\\/?\\s*>/gi, "\\n\\n")
+    .replace(/<\/(p|div|li|h[1-6])\s*>|<br\s*\/?\s*>/gi, "\n\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -306,8 +306,8 @@ function plainNewsBody(value: unknown): string {
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/[ \\t]+\\n/g, "\\n")
-    .replace(/\\n{3,}/g, "\\n\\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -576,11 +576,11 @@ function App() {
     ).slice(0, 8).map(game => ({ kind: "game" as const, id: game.id, label: game.title, game }));
     if (matches.length) return matches;
     const actions = [
-      { kind: "action" as const, id: "settings", label: t("Settings"), action: "settings" },
-      { kind: "action" as const, id: "news", label: t("News"), action: "news" },
-      { kind: "action" as const, id: "library", label: t("Library"), action: "library" },
-      { kind: "action" as const, id: "wishlist", label: t("Wishlist"), action: "wishlist" },
-      { kind: "action" as const, id: "downloads", label: t("Downloads"), action: "downloads" },
+      { kind: "action" as const, id: "settings", label: translate(language, "Settings"), action: "settings" },
+      { kind: "action" as const, id: "news", label: translate(language, "News"), action: "news" },
+      { kind: "action" as const, id: "library", label: translate(language, "Library"), action: "library" },
+      { kind: "action" as const, id: "wishlist", label: translate(language, "Wishlist"), action: "wishlist" },
+      { kind: "action" as const, id: "downloads", label: translate(language, "Downloads"), action: "downloads" },
     ];
     return actions.filter(item => item.label.toLocaleLowerCase().includes(value)).slice(0, 5);
   }, [games, query, language]);

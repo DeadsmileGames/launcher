@@ -13,11 +13,11 @@
     "windows": [
       {
         "label": "main",
-        "title": "Deadsmile Games Launcher",
+        "title": "Launcher",
         "width": 1360,
         "height": 850,
-        "minWidth": 940,
-        "minHeight": 620,
+        "minWidth": 720,
+        "minHeight": 520,
         "resizable": true,
         "decorations": false,
         "center": true

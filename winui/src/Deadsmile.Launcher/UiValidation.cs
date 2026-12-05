@@ -208,7 +208,8 @@ public sealed partial class MainWindow
             Check(AccountActionLabel.Text == Username.Text && AccountActionLabel.Text != Locale.T("Settings"), "Signed-in account control shows the username, not Settings");
             Check(ItchButton.IsEnabled && LogoutButton.IsEnabled, "Account controls re-enable after sign-in");
             Check(Shell is NavigationView && AppTitleBar is TitleBar, "Shell uses native NavigationView and TitleBar");
-            Check(FeaturedSide.Visibility == Visibility.Visible && FeaturedSide.Children.Count == 3 &&
+            Check(FeaturedSide.Visibility == Visibility.Visible && SecondaryFeature.Visibility == Visibility.Visible &&
+                ThirdFeature.Visibility == Visibility.Visible && FourthFeature.Visibility == Visibility.Visible &&
                 FeaturedSideColumn.Width.Value > 0 && FeaturedPanel.Visibility == Visibility.Visible,
                 "Store hero presents one editorial feature with three contextual side picks");
             var firstHero = featuredGame?.Id;

@@ -234,9 +234,11 @@ def eds_style_block(name):
 check(all('FontSize" Value="12"' in eds_style_block(name) for name in
           ("LauncherSearchBoxStyle", "LauncherTextBoxStyle", "LauncherPasswordBoxStyle")) and
       'CornerRadius" Value="18"' in eds_style_block("LauncherSearchBoxStyle") and
-      'CornerRadius" Value="8"' in eds_style_block("LauncherTextBoxStyle") and
-      'CornerRadius" Value="8"' in eds_style_block("LauncherPasswordBoxStyle") and
-      'CornerRadius" Value="5"' in eds_style_block("LauncherComboBoxStyle"),
+      'CornerRadius" Value="6"' in eds_style_block("LauncherTextBoxStyle") and
+      'CornerRadius" Value="6"' in eds_style_block("LauncherPasswordBoxStyle") and
+      'CornerRadius" Value="5"' in eds_style_block("LauncherComboBoxStyle") and
+      'Width" Value="36"' in eds_style_block("LauncherIconButtonStyle") and
+      'CornerRadius" Value="6"' in eds_style_block("LauncherIconButtonStyle"),
       "EDS SearchInput, TextField and ComboBox use their exact high-density sizes and radii")
 check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Width="20" Height="20" Data="M11.5 2.25a8.25 8.25' in main_xaml and
       'x:Key="LauncherSearchBoxStyle"' in eds_xaml and 'CornerRadius" Value="18"' in eds_xaml and

@@ -228,6 +228,16 @@ check('FontSize" Value="12"' in eds_xaml and 'FontSize" Value="14"' in eds_xaml 
       'CornerRadius" Value="12"' in eds_xaml and
       'x:Key="EdsInterFontFamily">Inter</FontFamily>' in eds_xaml,
       "EDS high-density typography, input/action dimensions, radii and Inter family mapping are present")
+def eds_style_block(name):
+    match = re.search(rf'<Style x:Key="{re.escape(name)}"[^>]*>.*?</Style>', eds_xaml, re.S)
+    return match.group(0) if match else ""
+check(all('FontSize" Value="12"' in eds_style_block(name) for name in
+          ("LauncherSearchBoxStyle", "LauncherTextBoxStyle", "LauncherPasswordBoxStyle")) and
+      'CornerRadius" Value="18"' in eds_style_block("LauncherSearchBoxStyle") and
+      'CornerRadius" Value="8"' in eds_style_block("LauncherTextBoxStyle") and
+      'CornerRadius" Value="8"' in eds_style_block("LauncherPasswordBoxStyle") and
+      'CornerRadius" Value="5"' in eds_style_block("LauncherComboBoxStyle"),
+      "EDS SearchInput, TextField and ComboBox use their exact high-density sizes and radii")
 check('AutoSuggestBox.QueryIcon' in main_xaml and 'PathIcon Width="20" Height="20" Data="M11.5 2.25a8.25 8.25' in main_xaml and
       'x:Key="LauncherSearchBoxStyle"' in eds_xaml and 'CornerRadius" Value="18"' in eds_xaml and
       'EdsBackgroundElevatedLowBrush' in main_xaml and 'EdsBorderFaintBrush' in main_xaml and

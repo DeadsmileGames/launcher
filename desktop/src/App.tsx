@@ -18,6 +18,10 @@ type Game = Loose & {
   cover_image?: string;
   cover?: string;
   poster?: string;
+  posterImage?: string;
+  productIcon?: string;
+  resolvedScreenshots?: string[];
+  releaseAt?: string;
   image?: string;
   accessType?: string;
   isFree?: boolean;
@@ -37,7 +41,18 @@ type Game = Loose & {
   backgroundVideo?: string;
   trailerUrl?: string;
   screenshots?: string[];
-  microsoftStore?: { images?: { url?: string; width?: number; height?: number }[] };
+  microsoftStore?: Loose & {
+    images?: { url?: string; width?: number; height?: number; purpose?: string }[];
+    screenshots?: (string | { url?: string })[];
+    ratings?: Loose[];
+    primaryRating?: Loose;
+    stale?: boolean;
+    version?: string;
+    lastUpdated?: string;
+    releaseNotes?: string;
+    privacyUrl?: string;
+    storeUrl?: string;
+  };
   offers?: { provider?: string; href?: string }[];
   purchaseUrl?: string;
   purchase_url?: string;
@@ -61,9 +76,10 @@ type DownloadJob = {
   total: number;
   percent: number;
   error?: string;
+  busy?: boolean;
 };
 type User = { id?: string; username?: string; email?: string; fullName?: string; avatarUrl?: string; bio?: string; websiteUrl?: string; location?: string };
-type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; preferences?: Loose };
+type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; playtime?: Record<string, number>; preferences?: Loose };
 type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[]; alerts?: string[] };
 type View = "discover" | "browse" | "news" | "library" | "wishlist";
 type Detail = { kind: "game"; game: Game } | { kind: "news"; news: NewsItem } | null;
@@ -89,6 +105,14 @@ const localized: Record<string, [string, string]> = {
   "Sign in to continue": ["Entre para continuar", "Inicia sesión para continuar"], "Your library is empty.": ["Sua biblioteca está vazia.", "Tu biblioteca está vacía."],
   "Your wishlist is empty.": ["Sua lista de desejos está vazia.", "Tu lista de deseos está vacía."],
   "No active downloads": ["Nenhum download ativo", "No hay descargas activas"],
+  "Navigation layout": ["Layout de navegação", "Diseño de navegación"], Compact: ["Compacto", "Compacto"], Expanded: ["Expandido", "Expandido"],
+  "Windows materials": ["Materiais do Windows", "Materiales de Windows"], "Time played": ["Tempo jogado", "Tiempo jugado"],
+  "Release date": ["Data de lançamento", "Fecha de lanzamiento"], "Release date not announced": ["Data de lançamento não anunciada", "Fecha de lanzamiento no anunciada"],
+  "Release date has passed": ["A data de lançamento já passou", "La fecha de lanzamiento ya pasó"],
+  "Store information": ["Informações da loja", "Información de la tienda"], "Pending rating": ["Classificação pendente", "Clasificación pendiente"],
+  "Last updated": ["Atualizado em", "Última actualización"], Version: ["Versão", "Versión"],
+  "Privacy policy": ["Política de privacidade", "Política de privacidad"], "View in Microsoft Store": ["Ver na Microsoft Store", "Ver en Microsoft Store"],
+  Installed: ["Instalado", "Instalado"], "Download available": ["Download disponível", "Descarga disponible"],
   "Downloads in progress": ["Downloads em andamento", "Descargas en curso"],
   "Cancel downloads and exit?": ["Cancelar os downloads e sair?", "¿Cancelar las descargas y salir?"],
   Cancel: ["Cancelar", "Cancelar"], Exit: ["Sair", "Salir"],
@@ -183,11 +207,54 @@ function listOf<T>(value: unknown): T[] {
 }
 
 function coverOf(game: Game): string {
-  const direct = game.coverImage || game.cover_image || game.cover || game.poster || game.image;
+  const direct = game.posterImage || game.coverImage || game.cover_image || game.cover || game.poster || game.image;
   if (typeof direct === "string" && direct.length > 0) return direct;
   const images = game.microsoftStore?.images ?? [];
   const square = images.find(item => item.width === item.height && item.url);
   return square?.url ?? images.find(item => item.url)?.url ?? "";
+}
+
+function screenshotsOf(game: Game): string[] {
+  const resolved = game.resolvedScreenshots ?? [];
+  const direct = game.screenshots ?? [];
+  const store = (game.microsoftStore?.screenshots ?? []).map(item =>
+    typeof item === "string" ? item : item.url ?? ""
+  );
+  return [...new Set([...resolved, ...direct, ...store].filter(value =>
+    typeof value === "string" && value.startsWith("https://")
+  ))];
+}
+
+function safeHttpsUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function formatPlaytime(seconds: number, language: string): string {
+  const totalMinutes = Math.max(0, Math.floor(seconds / 60));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (language === "pt-BR" || language === "es") return hours ? hours + " h " + minutes + " min" : minutes + " min";
+  return hours ? hours + " hr " + minutes + " min" : minutes + " min";
+}
+
+function formatReleaseCountdown(value: string | undefined, now: number, language: string): string {
+  if (!value) return translate(language, "Release date not announced");
+  const release = new Date(value).getTime();
+  if (!Number.isFinite(release)) return translate(language, "Release date not announced");
+  const delta = release - now;
+  if (delta <= 0) return translate(language, "Release date has passed");
+  const totalMinutes = Math.ceil(delta / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (language === "pt-BR" || language === "es") return days ? days + " d " + hours + " h" : hours ? hours + " h " + minutes + " min" : minutes + " min";
+  return days ? days + " d " + hours + " hr" : hours ? hours + " hr " + minutes + " min" : minutes + " min";
 }
 
 function isFree(game: Game): boolean {
@@ -255,8 +322,8 @@ function App() {
   const [notice, setNotice] = useState("");
   const [language, setLanguage] = useState("pt-BR");
   const [settings, setSettings] = useState<Loose>({
-    theme: "dark", animations: true, rotateBanners: true, achievementToasts: true,
-    notifications: true, videoBackgrounds: true, showNewswireOnHome: true, language: "pt-BR",
+    theme: "dark", navigation: "expanded", animations: true, rotateBanners: true, achievementToasts: true,
+    windowsMaterials: true, notifications: true, videoBackgrounds: true, showNewswireOnHome: true, language: "pt-BR",
   });
   const [libraryData, setLibraryData] = useState<Loose[]>([]);
   const [wishlistData, setWishlistData] = useState<Loose[]>([]);
@@ -269,6 +336,11 @@ function App() {
   const [notifications, setNotifications] = useState<Loose[]>([]);
   const [totpSetup, setTotpSetup] = useState<Loose | null>(null);
   const [preorderGame, setPreorderGame] = useState<Game | null>(null);
+  const [verifyPurchaseRef] = useState<{ current: (game: Game) => Promise<void> }>({ current: async () => undefined });
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const [galleryZoom, setGalleryZoom] = useState(1);
+  const [clockNow, setClockNow] = useState(Date.now());
   const [closeConfirm, setCloseConfirm] = useState(false);
   const [closeCancelling, setCloseCancelling] = useState(false);
   const [preorderForm, setPreorderForm] = useState({ firstName: "", lastName: "", age: "" });
@@ -383,6 +455,10 @@ function App() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     const timer = window.setInterval(() => { void refreshRuntime(); }, 1500);
     return () => window.clearInterval(timer);
@@ -562,31 +638,38 @@ function App() {
   }, [language, notify, signIn, snapshot.user, wishlistIds]);
 
   const runPrimaryAction = useCallback(async (game: Game) => {
-    if (!snapshot.user) { await signIn(); return; }
     if (installedIds.has(game.id)) {
+      if (!snapshot.user) { await signIn(); return; }
       try {
         if (runtime.running.some(item => item.gameId === game.id)) {
           await core("stop_game", { gameId: game.id });
-          notify(language === "pt-BR" ? "Jogo encerrado." : "Game stopped.");
+          notify(language === "pt-BR" ? "Jogo encerrado." : language === "es" ? "Juego detenido." : "Game stopped.");
         } else {
           await core("launch_game", { gameId: game.id });
-          notify(language === "pt-BR" ? "Jogo iniciado." : "Game launched.");
+          notify(language === "pt-BR" ? "Jogo iniciado." : language === "es" ? "Juego iniciado." : "Game launched.");
         }
         await refreshRuntime();
       } catch (reason) { notify(String(reason)); }
       return;
     }
-    if (game.accessType === "paid" && !game.owned && !game.inLibrary) {
-      const purchase = game.purchaseUrl ?? game.purchase_url;
-      if (typeof purchase === "string" && purchase.startsWith("https://")) {
+
+    const paid = game.accessType?.toLowerCase() === "paid" && !isFree(game);
+    if (paid && !snapshot.user) { await signIn(); return; }
+    if (paid && !game.owned && !game.inLibrary) {
+      const purchase = safeHttpsUrl(game.purchaseUrl ?? game.purchase_url);
+      if (purchase) {
         try { await openUrl(purchase); } catch { notify("Could not open the purchase page."); }
       } else {
         notify(language === "pt-BR" ? "Este jogo exige uma licença vinculada à sua conta." : "This game requires an entitlement linked to your account.");
       }
       return;
     }
+    if (paid && game.owned && !game.inLibrary) {
+      await verifyPurchaseRef.current(game);
+      return;
+    }
     if (!game.downloadAvailable) {
-      notify(language === "pt-BR" ? "O download ainda não está disponível." : "The download is not available yet.");
+      notify(language === "pt-BR" ? "O download ainda não está disponível." : language === "es" ? "La descarga todavía no está disponible." : "The download is not available yet.");
       return;
     }
     try {
@@ -594,7 +677,7 @@ function App() {
       await refreshRuntime();
       setDrawer("downloads");
     } catch (reason) { notify(String(reason)); }
-  }, [installedIds, language, notify, refreshRuntime, signIn, snapshot.user]);
+  }, [installedIds, language, notify, refreshRuntime, signIn, snapshot.user, runtime.running]);
 
   const checkLauncherUpdates = async () => {
     try {
@@ -774,6 +857,25 @@ function App() {
     } catch (reason) { notify(String(reason)); }
   };
 
+  const beginPreorder = async (game: Game) => {
+    if (!snapshot.user) { await signIn(); return; }
+    if (!game.preorderWindowOpen && !game.preorderRegistered) {
+      notify(language === "pt-BR" ? "A janela de pré-registro não está aberta." : language === "es" ? "El período de prerregistro no está abierto." : "The pre-registration window is not open.");
+      return;
+    }
+    if (game.preorderRegistered) {
+      try {
+        await core("cancel_preorder", { slug: game.slug });
+        await refresh();
+        notify(language === "pt-BR" ? "Pré-registro cancelado." : language === "es" ? "Prerregistro cancelado." : "Pre-registration cancelled.");
+      } catch (reason) { notify(String(reason)); }
+      return;
+    }
+    const names = String(snapshot.user.fullName ?? "").trim().split(/\s+/, 2);
+    setPreorderForm({ firstName: names[0] ?? "", lastName: names[1] ?? "", age: "" });
+    setPreorderGame(game);
+  };
+
   const submitPreorder = async () => {
     if (!preorderGame) return;
     const age = Number.parseInt(preorderForm.age, 10);
@@ -806,6 +908,7 @@ function App() {
       notify(language === "pt-BR" ? "Licença verificada." : "Purchase verified.");
     } catch (reason) { notify(String(reason)); }
   };
+  verifyPurchaseRef.current = verifyPurchase;
 
   const openNotification = (item: Loose) => {
     const payload = item.payload && typeof item.payload === "object" ? item.payload as Loose : {};
@@ -846,9 +949,16 @@ function App() {
   const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;
   const jobs = runtime.downloads ?? snapshot.downloads ?? [];
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
+  const appClasses = [
+    "app-frame",
+    settings.theme === "light" ? "theme-light" : settings.theme === "system" ? "theme-system" : "",
+    settings.navigation === "compact" ? "navigation-compact" : "",
+    settings.animations === false ? "no-animations" : "",
+    settings.windowsMaterials === false ? "" : "windows-materials"
+  ].filter(Boolean).join(" ");
 
   return (
-    <div className={"app-frame " + (settings.theme === "light" ? "theme-light" : settings.theme === "system" ? "theme-system" : "")}>
+    <div className={appClasses}>
       <div className="window-chrome" data-tauri-drag-region>
         <span className="chrome-product" data-tauri-drag-region>DEADSMILE GAMES</span>
         <div className="window-controls">
@@ -931,11 +1041,12 @@ function App() {
                 {detailLoading && <div className="detail-loading">Loading details…</div>}
                 {detail.kind === "game" && (() => {
                   const game = (detailData as Game | null) ?? detail.game;
-                  const video = typeof game.backgroundVideo === "string" && game.backgroundVideo.startsWith("https://")
-                    ? game.backgroundVideo
-                    : typeof game.trailerUrl === "string" && game.trailerUrl.startsWith("https://") ? game.trailerUrl : "";
+                  const video = safeHttpsUrl(game.backgroundVideo || game.trailerUrl);
+                  const screenshots = screenshotsOf(game);
                   const installed = installedIds.has(game.id);
                   const inWishlist = wishlistIds.has(game.id);
+                  const playedSeconds = snapshot.playtime?.[game.id] ?? 0;
+                  const releaseCountdown = game.status !== "released" ? formatReleaseCountdown(game.releaseAt, clockNow, language) : "";
                   return (
                     <>
                       <div className="detail-hero">
@@ -948,9 +1059,9 @@ function App() {
                           <p>{game.shortDescription ?? game.description ?? ""}</p>
                           <div className="detail-meta">{(game.genres ?? []).slice(0, 4).join(" · ")}</div>
                           <div className="detail-actions">
-                            <button className="primary-action" onClick={() => void runPrimaryAction(game)}>
+                            <button className="primary-action" onClick={() => void (game.status !== "released" ? beginPreorder(game) : runPrimaryAction(game))}>
                               {installed ? t(runningIds.has(game.id) ? "Stop" : "Play") :
-                                game.status !== "released" ? t(game.preorderRegistered ? "Pre-registered" : "Pre-register") :
+                                game.status !== "released" ? t(game.preorderRegistered ? "Pre-registered" : game.preorderWindowOpen ? "Pre-register" : "Coming soon") :
                                 t("Install")}
                             </button>
                             <button className={"square-action " + (inWishlist ? "liked" : "")} onClick={() => void toggleWishlist(game)} aria-label="Add to wishlist"><Icon name="heart"/></button>
@@ -965,21 +1076,8 @@ function App() {
                             const safe = offer.provider === "itch" ? (() => { try { const host = new URL(href).hostname; return host === "itch.io" || host.endsWith(".itch.io"); } catch { return false; } })() : true;
                             return safe ? <button className="secondary-action" key={href} onClick={() => void openUrl(href)}>{t(isFree(game) ? "Get on " : "Buy on ")}{provider}</button> : null;
                           })}
-                          {game.status !== "released" && game.preorderEnabled && (
-                            <button className="secondary-action" onClick={async () => {
-                              if (!snapshot.user) { await signIn(); return; }
-                              try {
-                                if (game.preorderRegistered) {
-                                  await core("cancel_preorder", { slug: game.slug });
-                                  await refresh();
-                                  notify("Pre-registration cancelled.");
-                                } else {
-                                  const names = String(snapshot.user?.fullName ?? "").trim().split(/\s+/, 2);
-                                  setPreorderForm({ firstName: names[0] ?? "", lastName: names[1] ?? "", age: "" });
-                                  setPreorderGame(game);
-                                }
-                              } catch (reason) { notify(String(reason)); }
-                            }}>{t(game.preorderRegistered ? "Cancel pre-registration" : "Register for launch")}</button>
+                          {game.status !== "released" && game.preorderEnabled && (game.preorderRegistered || game.preorderWindowOpen) && (
+                            <button className="secondary-action" onClick={() => void beginPreorder(game)}>{t(game.preorderRegistered ? "Cancel pre-registration" : "Register for launch")}</button>
                           )}
                         </div>
                       </div>
@@ -987,15 +1085,47 @@ function App() {
                         <div>
                           <span className="eyebrow">{t("About this game")}</span>
                           <h2>About {game.title}</h2>
-                          <p>{game.description ?? game.shortDescription ?? "No description available."}</p>
-                          {(game.screenshots ?? []).length > 0 && <div className="screenshot-strip">{(game.screenshots ?? []).slice(0, 5).map((image, index) => <img src={image} alt="" key={image + index}/>)}</div>}
+                          <p>{game.description ?? game.shortDescription ?? t("No description available.")}</p>
+                          {screenshots.length > 0 && <div className="screenshot-strip">{screenshots.slice(0, 5).map((image, index) => <button className="screenshot-thumb" key={image + index} onClick={() => { setGalleryImages(screenshots); setGalleryIndex(index); setGalleryZoom(1); }}><img src={image} alt={game.title + " screenshot " + (index + 1)}/></button>)}</div>}
                         </div>
                         <aside className="detail-price">
-                          <span>{priceOf(game)}</span>
+                          <span>{priceOf(game, language)}</span>
                           <small>{game.developer ?? game.publisher ?? "Deadsmile Games"}</small>
-                          <small>{installed ? "Installed" : game.downloadAvailable ? "Download available" : "Unavailable"}</small>
+                          <small>{installed ? t("Installed") : game.downloadAvailable ? t("Download available") : t("Unavailable")}</small>
+                          {playedSeconds > 0 && <small>{t("Time played")}: {formatPlaytime(playedSeconds, language)}</small>}
+                          {releaseCountdown && <div className="release-countdown"><small>{t("Release date")}</small><strong>{releaseCountdown}</strong></div>}
                         </aside>
                       </div>
+                      {game.microsoftStore && <section className="store-information">
+                        <div><span className="eyebrow">{t("Store information")}</span><h2>Microsoft Store</h2></div>
+                        {(() => {
+                          const store = game.microsoftStore ?? {};
+                          const ratings = Array.isArray(store.ratings) ? store.ratings : [];
+                          const rating = (store.primaryRating && typeof store.primaryRating === "object" ? store.primaryRating : ratings[0]) as Loose | undefined;
+                          const ratingSystem = String(rating?.system ?? rating?.ratingSystem ?? rating?.name ?? "");
+                          const ratingLabel = String(rating?.rating ?? rating?.value ?? rating?.label ?? "");
+                          const ratingDescription = String(rating?.description ?? rating?.contentDescriptor ?? "");
+                          const ratingImage = safeHttpsUrl(rating?.imageUrl ?? rating?.image ?? rating?.iconUrl);
+                          const storeUrl = safeHttpsUrl(store.storeUrl ?? store.url);
+                          const privacyUrl = safeHttpsUrl(store.privacyUrl);
+                          return <div className="store-info-content">
+                            <div className="store-rating">
+                              {ratingImage ? <img src={ratingImage} alt={ratingSystem + " " + ratingLabel}/> : <span className="rating-pending">{t("Pending rating")}</span>}
+                              <div><strong>{ratingSystem || "Age rating"} {ratingLabel}</strong><small>{ratingDescription || (store.stale ? "Store metadata may be out of date." : "")}</small></div>
+                            </div>
+                            <div className="store-meta">
+                              {store.version && <small>{t("Version")}: {String(store.version)}</small>}
+                              {store.lastUpdated && <small>{t("Last updated")}: {displayDate(store.lastUpdated)}</small>}
+                              {store.stale && <small>{language === "pt-BR" ? "Informações da loja podem estar desatualizadas." : "Store information may be out of date."}</small>}
+                            </div>
+                            {store.releaseNotes && <p className="store-release-notes">{String(store.releaseNotes)}</p>}
+                            <div className="store-links">
+                              {storeUrl && <button className="secondary-action" onClick={() => void openUrl(storeUrl)}>{t("View in Microsoft Store")}</button>}
+                              {privacyUrl && <button className="text-action" onClick={() => void openUrl(privacyUrl)}>{t("Privacy policy")}</button>}
+                            </div>
+                          </div>;
+                        })()}
+                      </section>}
                       {snapshot.user && <section className="achievement-section"><div className="section-heading"><div><span className="eyebrow">GAME PROGRESS</span><h2>Achievements</h2></div></div>
                         {achievementItems.length === 0 ? <p className="empty-achievements">No achievements yet.</p> : <div className="achievement-grid">{achievementItems.map((achievement, index) => {
                           const unlocked = Boolean(achievement.unlocked_at ?? achievement.unlockedAt);
@@ -1154,8 +1284,10 @@ function App() {
               <div className="drawer-content settings-content">
                 <label className="settings-field"><span>Language</span><select value={language} onChange={event => { const value = event.target.value; setLanguage(value); void saveSettings({ ...settings, language: value }); }}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
                 <label className="settings-field"><span>{t("Theme")}</span><select value={String(settings.theme ?? "dark")} onChange={event => void saveSettings({ ...settings, theme: event.target.value })}><option value="dark">{t("Dark")}</option><option value="light">{t("Light")}</option><option value="system">{t("System")}</option></select></label>
+                <label className="settings-field"><span>{t("Navigation layout")}</span><select value={String(settings.navigation ?? "expanded")} onChange={event => void saveSettings({ ...settings, navigation: event.target.value })}><option value="expanded">{t("Expanded")}</option><option value="compact">{t("Compact")}</option></select></label>
                 <button className="secondary-action settings-update-check" onClick={() => void checkLauncherUpdates()}>{t("Check for updates")}</button>
                 <SettingToggle label={t("Animations")} value={settings.animations !== false} onChange={value => void saveSettings({ ...settings, animations: value })}/>
+                <SettingToggle label={t("Windows materials")} value={settings.windowsMaterials !== false} onChange={value => void saveSettings({ ...settings, windowsMaterials: value })}/>
                 <SettingToggle label={t("Rotate featured images")} value={settings.rotateBanners !== false} onChange={value => void saveSettings({ ...settings, rotateBanners: value })}/>
                 <SettingToggle label={t("Achievement notifications")} value={settings.achievementToasts !== false} onChange={value => void saveSettings({ ...settings, achievementToasts: value })}/>
                 <SettingToggle label={t("Update and release notifications")} value={settings.notifications !== false} onChange={value => void saveSettings({ ...settings, notifications: value })}/>
@@ -1255,6 +1387,12 @@ function App() {
         </form>
       </div>}
 
+      {galleryImages.length > 0 && <div className="gallery-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setGalleryImages([]); }}>
+        <button className="gallery-close" onClick={() => setGalleryImages([])} aria-label="Close gallery"><Icon name="close"/></button>
+        <button className="gallery-nav gallery-prev" onClick={() => { setGalleryIndex(index => (index - 1 + galleryImages.length) % galleryImages.length); setGalleryZoom(1); }} aria-label="Previous screenshot"><Icon name="back" size={22}/></button>
+        <div className="gallery-stage"><img src={galleryImages[galleryIndex]} alt="" style={{ transform: "scale(" + galleryZoom + ")" }}/><div className="gallery-controls"><span>{galleryIndex + 1} / {galleryImages.length}</span><button onClick={() => setGalleryZoom(value => Math.max(1, value - 0.25))}>−</button><input aria-label="Zoom" type="range" min="1" max="4" step="0.25" value={galleryZoom} onChange={event => setGalleryZoom(Number(event.target.value))}/><button onClick={() => setGalleryZoom(value => Math.min(4, value + 0.25))}>+</button></div></div>
+        <button className="gallery-nav gallery-next" onClick={() => { setGalleryIndex(index => (index + 1) % galleryImages.length); setGalleryZoom(1); }} aria-label="Next screenshot"><Icon name="back" size={22}/></button>
+      </div>}
       {notice && <div className="toast-notice">{notice}</div>}
     </div>
   );

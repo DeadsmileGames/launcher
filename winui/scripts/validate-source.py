@@ -224,7 +224,7 @@ check('FontSize" Value="12"' in eds_xaml and 'FontSize" Value="14"' in eds_xaml 
       'FontSize" Value="36"' in eds_xaml and
       'TextControlThemeMinHeight">36</x:Double>' in eds_xaml and
       'Height" Value="28"' in eds_xaml and 'Height" Value="32"' in eds_xaml and 'Height" Value="36"' in eds_xaml and
-      'CornerRadius" Value="5"' in eds_xaml and 'CornerRadius" Value="8"' in eds_xaml and
+      'CornerRadius" Value="5"' in eds_xaml and 'CornerRadius" Value="6"' in eds_xaml and
       'CornerRadius" Value="12"' in eds_xaml and
       'x:Key="EdsInterFontFamily">Inter</FontFamily>' in eds_xaml,
       "EDS high-density typography, input/action dimensions, radii and Inter family mapping are present")

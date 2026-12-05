@@ -1153,3 +1153,9 @@ body { background:var(--app-bg); color:var(--text); font-family:Inter,"Segoe UI"
   .store-toolbar-browse { min-height:0; margin-bottom:11px; }
   .filter-toolbar-heading { display:none; }
 }
+
+
+.filter-panel-mobile-heading { display:none; }
+@media (max-width:700px) {
+  .filter-panel-mobile-heading { display:flex; grid-column:1/-1; padding:0 0 10px; }
+}

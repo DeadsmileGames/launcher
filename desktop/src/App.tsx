@@ -1416,6 +1416,7 @@ function App() {
                           {filteredGames.length === 0 && <div className="empty-state">{t("No games match these filters.")}</div>}
                         </div>
                         <aside className="filter-panel">
+                          <div className="filter-heading filter-panel-mobile-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
                             <details><summary>{t("Availability")}</summary>
                               <label className="filter-option"><input type="radio" checked={statusFilter === "all"} onChange={() => setStatusFilter("all")}/> {t("All games")}</label>
                               <label className="filter-option"><input type="radio" checked={statusFilter === "released"} onChange={() => setStatusFilter("released")}/> {t("Released")}</label>

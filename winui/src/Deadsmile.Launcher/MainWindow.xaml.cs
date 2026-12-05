@@ -225,7 +225,7 @@ public sealed partial class MainWindow : Window
         LoginPanel.Visibility = Visibility.Collapsed; Shell.Visibility = Visibility.Visible;
         SearchBox.Visibility = Visibility.Visible; AccountButton.Visibility = Visibility.Visible;
         AppTitleBar.IsPaneToggleButtonVisible = false; AppTitleBar.IsBackButtonVisible = true;
-        UpdateAccount(); PasswordBox.Password = ""; CodeBox.Text = ""; LoginError.IsOpen = false;
+        UpdateAccount(); AccountEmailPassword.Password = ""; LoginError.IsOpen = false;
         if (!alreadyLoaded) await Refresh(); ShowPage(); loginDialog?.Hide();
 #if !UI_VALIDATION
         live.Start(User is not null); if (User is not null) achievements.Start(User.S("id"));
@@ -1377,8 +1377,7 @@ public sealed partial class MainWindow : Window
             AutomationProperties.SetName(CollapseButton, Locale.T("Collapse navigation"));
             AutomationProperties.SetName(NavigationCompactCard, Locale.T("Compact navigation layout"));
             AutomationProperties.SetName(NavigationExpandedCard, Locale.T("Expanded navigation layout"));
-            EmailBox.Header = Locale.T("Email or username"); PasswordBox.Header = Locale.T("Password");
-            CodeBox.Header = Locale.T("Authentication code"); SearchBox.PlaceholderText = Locale.T("Search games");
+            SearchBox.PlaceholderText = Locale.T("Search games");
             InstalledFilter.Content = Locale.T("Installed only"); LoginLanguage.Header = Locale.T("Language");
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });

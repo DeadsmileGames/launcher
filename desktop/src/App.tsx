@@ -1087,16 +1087,25 @@ function App() {
 
   const t = (key: string) => translate(language, key);
   const pageTitle = t(view === "discover" ? "Discover" : view === "browse" ? "Browse" : view === "news" ? "News" : view === "library" ? "Library" : "Wishlist");
-  const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;
+  const displayedGames = useMemo(() => {
+    const source = view === "library" ? libraryGames : wishlistGames;
+    let result = source.filter(game => !query.trim() || [
+      game.title, game.description, game.shortDescription, game.developer, game.publisher, ...(game.genres ?? [])
+    ].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    result = [...result];
+    if (sort === "title") result.sort((a, b) => a.title.localeCompare(b.title));
+    if (sort === "price") result.sort((a, b) => Number(a.price ?? 0) - Number(b.price ?? 0));
+    if (sort === "newest") result.sort((a, b) => String(b.releaseDate ?? "").localeCompare(String(a.releaseDate ?? "")));
+    return result;
+  }, [view, libraryGames, wishlistGames, query, sort]);
   const jobs = runtime.downloads ?? snapshot.downloads ?? [];
   const isStoreView = view === "discover" || view === "browse";
   const isLibraryView = view === "library" || view === "wishlist";
-  const activeFilterCount = Number(priceFilter !== "all") + Number(genreFilter !== "all") + Number(statusFilter !== "all") + Number(Boolean(query.trim()));
+  const activeFilterCount = Number(priceFilter !== "all") + Number(genreFilter !== "all") + Number(statusFilter !== "all");
   const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
   const appClasses = [
     "app-frame",
     settings.theme === "light" ? "theme-light" : settings.theme === "system" ? "theme-system" : "",
-    settings.navigation === "compact" ? "navigation-compact" : "",
     settings.animations === false ? "no-animations" : "",
     settings.windowsMaterials === false ? "" : "windows-materials"
   ].filter(Boolean).join(" ");
@@ -1388,10 +1397,11 @@ function App() {
                         </div>
                       </div>
                     )}
-                    <div className="store-toolbar">
+                    <div className="store-toolbar store-toolbar-browse">
                       <div className="toolbar-controls">
                         <label className="sort-control"><span>{t("Show")}:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{t("New Release")}</option><option value="title">{t("Alphabetical")}</option><option value="price">{t("Price")}</option></select><Icon name="chevron" size={13}/></label>
                       </div>
+                      <div className="filter-heading filter-toolbar-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
                     </div>
 
                     {updates && <div className="update-banner"><div><strong>{t("Launcher update available")} — {String(updates.version ?? "")}</strong><span>{String(updates.name ?? t("A new version is ready."))}</span></div><button onClick={() => { const url = updates.url; if (typeof url === "string" && url.startsWith("https://")) void openUrl(url); }}>{t("View release")} <Icon name="external" size={14}/></button></div>}
@@ -1406,8 +1416,6 @@ function App() {
                           {filteredGames.length === 0 && <div className="empty-state">{t("No games match these filters.")}</div>}
                         </div>
                         <aside className="filter-panel">
-                            <div className="filter-heading"><strong>{t("Filters")} ({activeFilterCount})</strong><button onClick={handleStoreReset}>{t("Reset")}</button></div>
-                            <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Keywords")}/></label>
                             <details><summary>{t("Availability")}</summary>
                               <label className="filter-option"><input type="radio" checked={statusFilter === "all"} onChange={() => setStatusFilter("all")}/> {t("All games")}</label>
                               <label className="filter-option"><input type="radio" checked={statusFilter === "released"} onChange={() => setStatusFilter("released")}/> {t("Released")}</label>
@@ -1474,8 +1482,7 @@ function App() {
               <div className="drawer-content settings-content">
                 <label className="settings-field"><span>{t("Language")}</span><select value={language} onChange={event => { const value = event.target.value; setLanguage(value); void saveSettings({ ...settings, language: value }); }}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
                 <label className="settings-field"><span>{t("Theme")}</span><select value={String(settings.theme ?? "dark")} onChange={event => void saveSettings({ ...settings, theme: event.target.value })}><option value="dark">{t("Dark")}</option><option value="light">{t("Light")}</option><option value="system">{t("System")}</option></select></label>
-                <label className="settings-field"><span>{t("Navigation layout")}</span><select value={String(settings.navigation ?? "expanded")} onChange={event => void saveSettings({ ...settings, navigation: event.target.value })}><option value="expanded">{t("Expanded")}</option><option value="compact">{t("Compact")}</option></select></label>
-                <button className="secondary-action settings-update-check" onClick={() => void checkLauncherUpdates()}>{t("Check for updates")}</button>
+                                <button className="secondary-action settings-update-check" onClick={() => void checkLauncherUpdates()}>{t("Check for updates")}</button>
                 <SettingToggle label={t("Animations")} value={settings.animations !== false} onChange={value => void saveSettings({ ...settings, animations: value })}/>
                 <SettingToggle label={t("Windows materials")} value={settings.windowsMaterials !== false} onChange={value => void saveSettings({ ...settings, windowsMaterials: value })}/>
                 <SettingToggle label={t("Rotate featured images")} value={settings.rotateBanners !== false} onChange={value => void saveSettings({ ...settings, rotateBanners: value })}/>

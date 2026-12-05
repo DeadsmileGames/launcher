@@ -365,13 +365,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .app-frame.windows-materials .topbar, .app-frame.windows-materials .sidebar,
 .app-frame.windows-materials .side-drawer, .app-frame.windows-materials .settings-drawer,
 .app-frame.windows-materials .account-drawer { backdrop-filter: blur(18px) saturate(125%); }
-.app-frame.navigation-compact { --sidebar-width: 72px; }
-.navigation-compact .sidebar { padding-left: 7px; padding-right: 7px; }
-.navigation-compact .brand-lockup { justify-content: center; padding-left: 0; padding-right: 0; }
-.navigation-compact .brand-wordmark, .navigation-compact .sidebar-label,
-.navigation-compact .side-nav button span, .navigation-compact .quick-section,
-.navigation-compact .sidebar-bottom-button span, .navigation-compact .sidebar-bottom-button b { display: none; }
-.navigation-compact .side-nav button, .navigation-compact .sidebar-bottom-button { justify-content: center; padding-left: 0; padding-right: 0; }
 .screenshot-thumb { display: block; border: 0; padding: 0; background: transparent; overflow: hidden; border-radius: 3px; cursor: zoom-in; }
 .screenshot-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: filter .12s ease; }
 .screenshot-thumb:hover img { filter: brightness(1.15); }
@@ -405,7 +398,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .theme-light .store-information, .theme-light .release-countdown { border-color: #d3d5db; }
 .theme-light .store-meta small, .theme-light .store-rating small { color: #5c6067; }
 @media (max-width: 620px) {
-  .app-frame.navigation-compact { --sidebar-width: 58px; }
   .gallery-overlay { padding: 48px 48px 58px; }
   .gallery-prev { left: 5px; }
   .gallery-next { right: 5px; }
@@ -1153,9 +1145,11 @@ body { background:var(--app-bg); color:var(--text); font-family:Inter,"Segoe UI"
 
 
 /* Align the sort row with the filter heading; game posters begin below it. */
-.store-toolbar:not(.store-toolbar-library) .toolbar-controls { transform:translateY(40px); }
-.catalog-layout > .catalog-grid { padding-top:23px; }
+.store-toolbar-browse { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:30px; margin-bottom:13px; }
+.store-toolbar-browse .toolbar-controls { flex:1; }
+.filter-toolbar-heading { min-width:174px; margin-left:auto; padding:0 0 0 17px; border-left:1px solid #303038; }
+.catalog-layout > .catalog-grid { padding-top:0; }
 @media (max-width:700px) {
-  .store-toolbar:not(.store-toolbar-library) .toolbar-controls { transform:none; }
-  .catalog-layout > .catalog-grid { padding-top:0; }
+  .store-toolbar-browse { min-height:0; margin-bottom:11px; }
+  .filter-toolbar-heading { display:none; }
 }

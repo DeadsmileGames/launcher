@@ -378,7 +378,7 @@ check("newsItems.Take(2)" not in portal_code and
       "Newswire uses paginated lazy loading, displays every story and preserves the reading position")
 check("PasswordBox.Password" not in main_code and "CodeBox" not in main_code and
       "EmailBox" not in main_code and "AccountEmailPassword" in main_xaml and
-      "BrowserSignInClick" in main_xaml and "LoginButton" in main_code,
+      "BrowserSignInClick" in main_xaml and "LoginButton" in portal_code,
       "Direct username, password and TOTP controls are removed from the launcher sign-in flow")
 check("RefreshLiveContent" in main_code and
       "live.Changed" in main_code and "LoadNews(renderNewsPage: false)" in portal_code and

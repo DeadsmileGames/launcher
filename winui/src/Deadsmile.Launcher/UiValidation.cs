@@ -39,7 +39,7 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         JsonNode? data = null; var status = 200;
         if (FailCatalog && path.EndsWith("/games")) status = 503;
         else if (path.EndsWith("/csrf")) data = J.Obj(("token", "ci-layout-token"));
-        else if (path.EndsWith("/auth/launcher-login")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
+        else if (path.EndsWith("/auth/launcher/exchange")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
         else if (path.EndsWith("/auth/me"))
         { if (authenticated) data = J.Obj(("id", "ci-layout"), ("username", "Conta de teste")); else status = 401; }
         else if (path.EndsWith("/integrations/itch")) data = J.Obj(("configured", true), ("connected", false));
@@ -57,6 +57,12 @@ internal sealed class UiValidationHandler : HttpMessageHandler
                     game["slug"] = "jogo-de-teste-" + (i + 1);
                     game["title"] = "Jogo de teste " + (i + 1);
                 }
+                if (i == 2)
+                {
+                    game["accessType"] = "paid";
+                    game["isFree"] = false;
+                }
+                if (i == 3) game["genres"] = new JsonArray("RPG");
                 items.Add(game);
             }
             data = new JsonObject { ["items"] = items, ["pagination"] = J.Obj(("totalPages", 1)) };
@@ -133,7 +139,7 @@ public sealed partial class MainWindow
             var nonZeroBytes = bytes.Count(x => x != 0);
             var rendered = bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0 && nonZeroBytes > 0;
             Check(rendered, $"Rendered {name} (pixels {bitmap.PixelWidth}x{bitmap.PixelHeight}; surface {surface.ActualWidth:0.##}x{surface.ActualHeight:0.##}; root {Root.ActualWidth:0.##}x{Root.ActualHeight:0.##}; nonzero bytes {nonZeroBytes}/{bytes.Length})");
-            if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible && !Shell.IsPaneOpen)
+            if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible)
             {
                 var scale = bitmap.PixelWidth / Root.ActualWidth;
                 void Pixel(int x, int y, byte value, string label)
@@ -192,17 +198,19 @@ public sealed partial class MainWindow
             accountDialog?.Hide();
             await profileMenuGate;
             Check(page == pageBeforeProfileAttempt, "Canceling the account-menu gate preserves the current page");
-            var signingIn = OpenSignIn(); await Task.Delay(500);
-            Check(loginDialog is not null && LoginPanel.Visibility == Visibility.Collapsed, "Sign-in is a native dialog rather than a separate page");
-            Check(LoginButton.Style == (Style)Application.Current.Resources["AccentButtonStyle"], "Login uses native AccentButtonStyle");
-            await Capture("03-sign-in-dialog", loginDialog!);
-            EmailBox.Text = "layout@example.invalid"; PasswordBox.Password = "ci-layout-fixture"; await SignIn(); await signingIn; await Task.Delay(300);
-            Check(User is not null && Shell.Visibility == Visibility.Visible, "Native sign-in opens the shell");
+            pendingLauncherAuthState = new string('S', 43);
+            pendingLauncherAuthVerifier = new string('V', 43);
+            await CompleteBrowserSignIn(new string('C', 43), pendingLauncherAuthState);
+            await Task.Delay(300);
+            Check(pendingLauncherAuthState is null && pendingLauncherAuthVerifier is null &&
+                User is not null && Shell.Visibility == Visibility.Visible,
+                "A one-time browser authorization code establishes the launcher's own session");
             Check(AccountActionLabel.Text == Username.Text && AccountActionLabel.Text != Locale.T("Settings"), "Signed-in account control shows the username, not Settings");
             Check(ItchButton.IsEnabled && LogoutButton.IsEnabled, "Account controls re-enable after sign-in");
             Check(Shell is NavigationView && AppTitleBar is TitleBar, "Shell uses native NavigationView and TitleBar");
-            Check(FeaturedSide.Visibility == Visibility.Collapsed && FeaturedSideColumn.Width.Value == 0,
-                "Home hero presents one large featured game rather than a tiled collage");
+            Check(FeaturedSide.Visibility == Visibility.Visible && FeaturedSide.Children.Count == 3 &&
+                FeaturedSideColumn.Width.Value > 0 && FeaturedPanel.Visibility == Visibility.Visible,
+                "Store hero presents one editorial feature with three contextual side picks");
             var firstHero = featuredGame?.Id;
             homeHeroPaused = true;
             homeSlideIndex = 1;
@@ -235,12 +243,34 @@ public sealed partial class MainWindow
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Spanish");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartir actividad de juegos", "Privacy settings translate to Spanish");
             Locale.Language = originalLanguage; ApplyLanguage(); ShowPage();
-            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.LeftCompact, "Store compact navigation is enabled");
+            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
             Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 39, 39, 39), "Body color is exactly 272727");
             Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 32), "Sidebar color is exactly 202020");
             Check(GameGrid.Items.Count == 5 && featuredGame is not null &&
                 !GameGrid.Items.Cast<Game>().Any(game => game.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)),
                 "Home hero shows its featured game once and keeps remaining catalog items");
+            Check(QuickLaunchSection.Visibility == Visibility.Collapsed && QuickLaunchRows.Children.Count == 0,
+                "Quick launch stays out of the pane when the guest has no authenticated install list");
+            StoreBrowseClick(this, new RoutedEventArgs());
+            Check(BrowseFilters.Visibility == Visibility.Visible && FeaturedPanel.Visibility == Visibility.Collapsed &&
+                HomeNews.Visibility == Visibility.Collapsed, "Browse switches to a focused catalog with a filter rail");
+            PriceFilter.SelectedIndex = 1;
+            BrowseFilterChanged(PriceFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
+            Check(GameGrid.Items.Count == 5 && GameGrid.Items.Cast<Game>().All(game => game.IsFree),
+                "Free price filter excludes paid titles from Browse");
+            PriceFilter.SelectedIndex = 2;
+            BrowseFilterChanged(PriceFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
+            Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => !game.IsFree),
+                "Paid price filter returns only paid titles");
+            PriceFilter.SelectedIndex = 0;
+            GenreFilter.SelectedItem = "RPG";
+            BrowseFilterChanged(GenreFilter, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
+            Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => game.Data.At("genres").Items().Any(genre => genre.S() == "RPG")),
+                "Genre filter uses the selected game metadata");
+            ResetBrowseFiltersClick(this, new RoutedEventArgs());
+            Check(GameGrid.Items.Count == 6 && (PriceFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "all",
+                "Reset restores the complete Store catalog");
+            StoreDiscoverClick(this, new RoutedEventArgs());
             await Capture("03-explore-1280");
             Shell.IsPaneOpen = true; await Capture("04-navigation-expanded"); Shell.IsPaneOpen = false;
             Shell.SelectedItem = LibraryItem; await Task.Delay(200);

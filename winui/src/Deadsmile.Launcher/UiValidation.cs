@@ -420,7 +420,7 @@ public sealed partial class MainWindow
             if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
                 Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
                     "Native caption buttons follow the active EDS light sidebar surface");
-            var lightPalette = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries["Light"];
+            var lightPalette = Application.Current.Resources;
             var mutedLightText = (SolidColorBrush)lightPalette["LauncherMutedTextBrush"];
             var lightPageBackground = (SolidColorBrush)lightPalette["BaseBrush"];
             Check(ContrastRatio(mutedLightText.Color, lightPageBackground.Color) >= 4.5, "Light theme secondary text meets WCAG AA contrast against the page background");

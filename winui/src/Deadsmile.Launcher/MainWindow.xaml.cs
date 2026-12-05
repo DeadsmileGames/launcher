@@ -1434,6 +1434,14 @@ public sealed partial class MainWindow : Window
             AutomationProperties.SetName(NavigationExpandedCard, Locale.T("Expanded navigation layout"));
             SearchBox.PlaceholderText = Locale.T("Search games");
             InstalledFilter.Content = Locale.T("Installed only");
+            foreach (var item in PriceFilter.Items.OfType<ComboBoxItem>())
+                item.Content = Locale.T(item.Tag?.ToString() switch
+                {
+                    "all" => "Any price",
+                    "free" => "Free",
+                    "paid" => "Paid",
+                    _ => item.Content?.ToString() ?? ""
+                });
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
             foreach (var item in NavigationChoice.Items.OfType<ComboBoxItem>())

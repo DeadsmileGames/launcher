@@ -37,8 +37,8 @@ A referência usada é o repositório oficial [Epic Design System](https://githu
 | Button CTA | `LauncherPrimaryButtonStyle`: accent fill e on-accent foreground, com os estados hover/press/disabled do EDS. |
 | Button ghost | `LauncherSubtleButtonStyle`: transparente no estado normal e subtle no hover. |
 | ActionIconButton | `LauncherIconButtonStyle` 36×36 px e `LauncherCompactIconButtonStyle` 28×28 px. |
-| SearchInput | `LauncherSearchBoxStyle`: 36 px de altura, tipografia UI LG (14 px), input fill, strong/focus border e magnifier EDS. |
-| TextField / ComboBox | Tokens `TextControl*` e `ComboBox*`; TextField 36 px/14 px e ComboBox 32 px/12 px, com raios 6/5 px. |
+| SearchInput | `LauncherSearchBoxStyle`: 36 px, tipografia UI MD (12 px), formato pill (`radius: full`), input fill, strong/focus border e magnifier EDS de 20 px. |
+| TextField / ComboBox | Tokens `TextControl*` e `ComboBox*`; TextField 36 px/12 px com raio 8 px, ComboBox 32 px/12 px com raio 5 px. |
 | Checkbox / Switch / SideNav | Recursos WinUI mapeados para os tokens EDS de fill, borda, foreground, seleção e estados. |
 | Flyout / suggestions | MenuFlyout de conta/notificações e linhas da lista de sugestões mapeados para superfícies, foregrounds, hover, pressed, disabled e focus EDS. |
 | Card | `Panel` com elevated-low fill, faint border, raio 12 px e espaçamento high-density. |

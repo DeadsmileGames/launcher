@@ -351,19 +351,7 @@
     "Update check unavailable.": "Update check unavailable.",
     "Awaiting email confirmation": "Awaiting email confirmation",
     "Open your account inbox and confirm the pre-registration email.": "Open your account inbox and confirm the pre-registration email.",
-    "This account is already registered for this game.": "This account is already registered for this game.",
-    "Store": "Store",
-    "Discover": "Discover",
-    "Browse": "Browse",
-    "Filters": "Filters",
-    "Price": "Price",
-    "Any price": "Any price",
-    "Paid": "Paid",
-    "Genre": "Genre",
-    "All genres": "All genres",
-    "Reset filters": "Reset filters",
-    "Sign in opened in your browser. Complete the process there and return here.": "Sign in opened in your browser. Complete the process there and return here.",
-    "The sign-in request is invalid or expired.": "The sign-in request is invalid or expired."
+    "This account is already registered for this game.": "This account is already registered for this game."
   },
   "pt-BR": {
     "Achievement unlocked": "Conquista desbloqueada",
@@ -717,19 +705,7 @@
     "Update check unavailable.": "Não foi possível verificar atualizações.",
     "Awaiting email confirmation": "Aguardando confirmação por e-mail",
     "Open your account inbox and confirm the pre-registration email.": "Acesse a caixa de entrada da sua conta e confirme o e-mail do pré-cadastro.",
-    "This account is already registered for this game.": "Esta conta já está inscrita neste jogo.",
-    "Store": "Loja",
-    "Discover": "Descobrir",
-    "Browse": "Navegar",
-    "Filters": "Filtros",
-    "Price": "Preço",
-    "Any price": "Qualquer preço",
-    "Paid": "Pago",
-    "Genre": "Gênero",
-    "All genres": "Todos os gêneros",
-    "Reset filters": "Limpar filtros",
-    "Sign in opened in your browser. Complete the process there and return here.": "O login foi aberto no navegador. Conclua o processo por lá e volte para cá.",
-    "The sign-in request is invalid or expired.": "A solicitação de login é inválida ou expirou."
+    "This account is already registered for this game.": "Esta conta já está inscrita neste jogo."
   },
   "es": {
     "Achievement unlocked": "Logro desbloqueado",
@@ -1083,18 +1059,6 @@
     "Update check unavailable.": "No se pudieron comprobar las actualizaciones.",
     "Awaiting email confirmation": "Pendiente de confirmación por correo",
     "Open your account inbox and confirm the pre-registration email.": "Abre la bandeja de entrada de tu cuenta y confirma el correo de preinscripción.",
-    "This account is already registered for this game.": "Esta cuenta ya está registrada para este juego.",
-    "Store": "Tienda",
-    "Discover": "Descubrir",
-    "Browse": "Explorar",
-    "Filters": "Filtros",
-    "Price": "Precio",
-    "Any price": "Cualquier precio",
-    "Paid": "De pago",
-    "Genre": "Género",
-    "All genres": "Todos los géneros",
-    "Reset filters": "Restablecer filtros",
-    "Sign in opened in your browser. Complete the process there and return here.": "El inicio de sesión se abrió en el navegador. Completa el proceso allí y vuelve aquí.",
-    "The sign-in request is invalid or expired.": "La solicitud de inicio de sesión no es válida o ha caducado."
+    "This account is already registered for this game.": "Esta cuenta ya está registrada para este juego."
   }
 }

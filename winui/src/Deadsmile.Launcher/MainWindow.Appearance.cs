@@ -31,8 +31,7 @@ public sealed partial class MainWindow
             NewswireToggle.IsOn = Preferences.ShowNewswireOnHome;
             Shell.PaneDisplayMode = Preferences.Navigation == "expanded" ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftCompact;
             Shell.IsPaneOpen = Preferences.Navigation == "expanded" && Root.ActualWidth >= 1008;
-            RenderQuickLaunch();
-            foreach (var surface in new FrameworkElement[] { CatalogPanel, DetailPanel, DownloadsPanel, SettingsPanel })
+            foreach (var surface in new FrameworkElement[] { LoginLayout, CatalogPanel, DetailPanel, DownloadsPanel, SettingsPanel })
                 surface.Transitions = MotionEnabled ? new TransitionCollection { new EntranceThemeTransition { FromVerticalOffset = 24, IsStaggeringEnabled = false } } : null;
             DetailContent.ChildrenTransitions = MotionEnabled ? new TransitionCollection { new ContentThemeTransition() } : null;
             GameGrid.ItemContainerTransitions = MotionEnabled ? new TransitionCollection { new EntranceThemeTransition(), new RepositionThemeTransition() } : null;
@@ -45,31 +44,13 @@ public sealed partial class MainWindow
     private void ApplyCaptionColors()
     {
         if (!Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported()) return;
-        if (new AccessibilitySettings().HighContrast)
-        {
-            AppWindow.TitleBar.ButtonBackgroundColor = null;
-            AppWindow.TitleBar.ButtonForegroundColor = null;
-            return;
-        }
-
         var light = Root.ActualTheme == ElementTheme.Light;
-        var fallbackSurface = light
-            ? Windows.UI.Color.FromArgb(255, 238, 241, 245)
-            : Windows.UI.Color.FromArgb(255, 16, 16, 20);
-        AppWindow.TitleBar.ButtonBackgroundColor =
-            (AppTitleBar.Background as SolidColorBrush)?.Color ?? fallbackSurface;
-        AppWindow.TitleBar.ButtonForegroundColor = light
-            ? Windows.UI.Color.FromArgb(255, 27, 27, 27)
-            : Windows.UI.Color.FromArgb(255, 242, 242, 242);
+        AppWindow.TitleBar.ButtonBackgroundColor = light ? Windows.UI.Color.FromArgb(255, 243, 243, 243) : Windows.UI.Color.FromArgb(255, 32, 32, 32);
+        AppWindow.TitleBar.ButtonForegroundColor = light ? Colors.Black : Colors.White;
     }
     private void SystemColorsChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
     {
-        if (Preferences.Theme == "system")
-        {
-            ApplyAppearance();
-            if (selected is not null) RenderDetail(selected);
-        }
-        else ApplyCaptionColors();
+        if (Preferences.Theme == "system") { ApplyAppearance(); if (selected is not null) RenderDetail(selected); }
     });
     private void AppearanceChanged(object sender, SelectionChangedEventArgs e) => SaveAppearance();
     private void ThemeDarkClick(object sender, RoutedEventArgs e) => ThemeChoice.SelectedIndex = 0;

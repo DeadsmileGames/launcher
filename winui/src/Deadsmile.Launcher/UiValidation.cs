@@ -39,7 +39,7 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         JsonNode? data = null; var status = 200;
         if (FailCatalog && path.EndsWith("/games")) status = 503;
         else if (path.EndsWith("/csrf")) data = J.Obj(("token", "ci-layout-token"));
-        else if (path.EndsWith("/auth/launcher/exchange")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
+        else if (path.EndsWith("/auth/launcher-login")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
         else if (path.EndsWith("/auth/me"))
         { if (authenticated) data = J.Obj(("id", "ci-layout"), ("username", "Conta de teste")); else status = 401; }
         else if (path.EndsWith("/integrations/itch")) data = J.Obj(("configured", true), ("connected", false));
@@ -57,12 +57,6 @@ internal sealed class UiValidationHandler : HttpMessageHandler
                     game["slug"] = "jogo-de-teste-" + (i + 1);
                     game["title"] = "Jogo de teste " + (i + 1);
                 }
-                if (i == 2)
-                {
-                    game["accessType"] = "paid";
-                    game["isFree"] = false;
-                }
-                if (i == 3) game["genres"] = new JsonArray { JsonValue.Create("RPG") };
                 items.Add(game);
             }
             data = new JsonObject { ["items"] = items, ["pagination"] = J.Obj(("totalPages", 1)) };
@@ -139,22 +133,16 @@ public sealed partial class MainWindow
             var nonZeroBytes = bytes.Count(x => x != 0);
             var rendered = bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0 && nonZeroBytes > 0;
             Check(rendered, $"Rendered {name} (pixels {bitmap.PixelWidth}x{bitmap.PixelHeight}; surface {surface.ActualWidth:0.##}x{surface.ActualHeight:0.##}; root {Root.ActualWidth:0.##}x{Root.ActualHeight:0.##}; nonzero bytes {nonZeroBytes}/{bytes.Length})");
-            if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible)
+            if (surface == Root && Root.RequestedTheme == ElementTheme.Dark && Shell.Visibility == Visibility.Visible && !Shell.IsPaneOpen)
             {
                 var scale = bitmap.PixelWidth / Root.ActualWidth;
-                void Pixel(int x, int y, Windows.UI.Color expected, string label)
+                void Pixel(int x, int y, byte value, string label)
                 {
                     var offset = (y * bitmap.PixelWidth + x) * 4;
-                    Check(bytes[offset] == expected.B && bytes[offset + 1] == expected.G &&
-                        bytes[offset + 2] == expected.R && bytes[offset + 3] == expected.A,
-                        label + " in " + name);
+                    Check(bytes[offset] == value && bytes[offset + 1] == value && bytes[offset + 2] == value && bytes[offset + 3] == 255, label + " in " + name);
                 }
-                var sidebarColor = ((SolidColorBrush)Shell.Background).Color;
-                var bodyColor = ((SolidColorBrush)Root.Background).Color;
-                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), sidebarColor,
-                    "Rendered sidebar matches the active EDS sidebar surface");
-                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, bodyColor,
-                    "Rendered body matches the active EDS base surface");
+                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), 32, "Rendered sidebar is 202020");
+                Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, 39, "Rendered body is 272727");
             }
             var file = await (await StorageFolder.GetFolderFromPathAsync(output)).CreateFileAsync(name + ".png", CreationCollisionOption.ReplaceExisting);
             using var stream = await file.OpenAsync(FileAccessMode.ReadWrite);
@@ -204,29 +192,17 @@ public sealed partial class MainWindow
             accountDialog?.Hide();
             await profileMenuGate;
             Check(page == pageBeforeProfileAttempt, "Canceling the account-menu gate preserves the current page");
-            var handoffState = new string('S', 43);
-            var handoffCode = new string('C', 43);
-            var callback = "deadsmile://auth/callback?code=" + handoffCode + "&state=" + handoffState;
-            Check(TryReadLauncherAuthCallback(callback, out var parsedCode, out var parsedState) &&
-                parsedCode == handoffCode && parsedState == handoffState,
-                "The launcher accepts only the registered callback scheme with its code and state");
-            Check(!TryReadLauncherAuthCallback(callback.Replace("deadsmile://auth/", "deadsmile://untrusted/"), out _, out _) &&
-                !TryReadLauncherAuthCallback(callback + "&state=" + handoffState, out _, out _),
-                "The launcher rejects untrusted callback hosts and duplicate parameters");
-            pendingLauncherAuthState = handoffState;
-            pendingLauncherAuthVerifier = new string('V', 43);
-            await CompleteBrowserSignIn(handoffCode, handoffState);
-            await Task.Delay(300);
-            Check(pendingLauncherAuthState is null && pendingLauncherAuthVerifier is null &&
-                User is not null && Shell.Visibility == Visibility.Visible,
-                "A one-time browser authorization code establishes the launcher's own session");
+            var signingIn = OpenSignIn(); await Task.Delay(500);
+            Check(loginDialog is not null && LoginPanel.Visibility == Visibility.Collapsed, "Sign-in is a native dialog rather than a separate page");
+            Check(LoginButton.Style == (Style)Application.Current.Resources["AccentButtonStyle"], "Login uses native AccentButtonStyle");
+            await Capture("03-sign-in-dialog", loginDialog!);
+            EmailBox.Text = "layout@example.invalid"; PasswordBox.Password = "ci-layout-fixture"; await SignIn(); await signingIn; await Task.Delay(300);
+            Check(User is not null && Shell.Visibility == Visibility.Visible, "Native sign-in opens the shell");
             Check(AccountActionLabel.Text == Username.Text && AccountActionLabel.Text != Locale.T("Settings"), "Signed-in account control shows the username, not Settings");
             Check(ItchButton.IsEnabled && LogoutButton.IsEnabled, "Account controls re-enable after sign-in");
             Check(Shell is NavigationView && AppTitleBar is TitleBar, "Shell uses native NavigationView and TitleBar");
-            Check(FeaturedSide.Visibility == Visibility.Visible && SecondaryFeature.Visibility == Visibility.Visible &&
-                ThirdFeature.Visibility == Visibility.Visible && FourthFeature.Visibility == Visibility.Visible &&
-                FeaturedSideColumn.Width.Value > 0 && FeaturedPanel.Visibility == Visibility.Visible,
-                $"Store hero presents one editorial feature with three contextual side picks (root={Root.ActualWidth:0}x{Root.ActualHeight:0}; hero={FeaturedPanel.ActualWidth:0}x{FeaturedPanel.ActualHeight:0}; rail={FeaturedSide.Visibility}; entries={string.Join(",", featuredGames.Select(game => game?.Title ?? "empty"))})");
+            Check(FeaturedSide.Visibility == Visibility.Collapsed && FeaturedSideColumn.Width.Value == 0,
+                "Home hero presents one large featured game rather than a tiled collage");
             var firstHero = featuredGame?.Id;
             homeHeroPaused = true;
             homeSlideIndex = 1;
@@ -253,62 +229,18 @@ public sealed partial class MainWindow
             Locale.Language = "pt-BR"; ApplyLanguage();
             Check(ProfileUsername.Header?.ToString() == "Nome de usuário", "Profile field headers translate to Portuguese");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Portuguese");
-            Check(SearchBox.PlaceholderText == "Buscar jogos", "Global search placeholder translates to Brazilian Portuguese");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartilhar atividade de jogos", "Privacy settings translate to Portuguese");
-            Check((PriceFilter.Items[1] as ComboBoxItem)?.Content?.ToString() == "Gratuito" &&
-                GenreFilter.Items[0]?.ToString() == "Todos os gêneros",
-                "Browse price and genre filters update to Brazilian Portuguese");
             Locale.Language = "es"; ApplyLanguage();
             Check(ProfileUsername.Header?.ToString() == "Nombre de usuario", "Profile field headers translate to Spanish");
             Check(HomeNewsOpenButton.Content?.ToString() == "Abrir Newswire", "Home Newswire action translates to Spanish");
-            Check(SearchBox.PlaceholderText == "Buscar juegos", "Global search placeholder translates to Spanish");
             Check(ShareGameActivityToggle.Header?.ToString() == "Compartir actividad de juegos", "Privacy settings translate to Spanish");
-            Check((PriceFilter.Items[1] as ComboBoxItem)?.Content?.ToString() == "Gratis" &&
-                GenreFilter.Items[0]?.ToString() == "Todos los géneros",
-                "Browse price and genre filters update to Spanish");
             Locale.Language = originalLanguage; ApplyLanguage(); ShowPage();
-            Check(ReferenceEquals(SearchBox.Style, Application.Current.Resources["LauncherSearchBoxStyle"]) &&
-                ReferenceEquals(NotificationsButton.Style, Application.Current.Resources["LauncherIconButtonStyle"]) &&
-                ReferenceEquals(FeaturedButton.Style, Application.Current.Resources["LauncherPrimaryButtonStyle"]),
-                "SearchInput, ActionIconButton and CTA use the EDS high-density component variants");
-            Check(ReferenceEquals(PriceFilter.Style, Application.Current.Resources["LauncherComboBoxStyle"]) &&
-                ReferenceEquals(ProfileUsername.Style, Application.Current.Resources["LauncherTextBoxStyle"]) &&
-                ReferenceEquals(AccountEmailPassword.Style, Application.Current.Resources["LauncherPasswordBoxStyle"]) &&
-                ReferenceEquals(InstalledFilter.Style, Application.Current.Resources["LauncherCheckBoxStyle"]) &&
-                ReferenceEquals(ShareGameActivityToggle.Style, Application.Current.Resources["LauncherToggleSwitchStyle"]),
-                "EDS TextField, ComboBox, Checkbox and Switch variants are mapped to native WinUI controls");
-            Check(SearchBox.Height == 36 && NotificationsButton.Width == 36 &&
-                FeaturedButton.Height == 28 && HomeHeroPauseButton.Width == 28 &&
-                SearchBox.QueryIcon is PathIcon,
-                "EDS high-density dimensions, magnifier and semantic token dictionary are active");
-            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Left && Shell.IsPaneOpen, "Store opens with the expanded native navigation pane");
-            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 36), "Body uses the EDS neutral.200 token #202024");
-            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 16, 16, 20), "Sidebar uses the EDS neutral.100 token #101014");
-            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
-                Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
-                    "Native caption buttons follow the active EDS dark sidebar surface");
+            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.LeftCompact, "Store compact navigation is enabled");
+            Check(((SolidColorBrush)Root.Background).Color == Windows.UI.Color.FromArgb(255, 39, 39, 39), "Body color is exactly 272727");
+            Check(((SolidColorBrush)Shell.Background).Color == Windows.UI.Color.FromArgb(255, 32, 32, 32), "Sidebar color is exactly 202020");
             Check(GameGrid.Items.Count == 5 && featuredGame is not null &&
                 !GameGrid.Items.Cast<Game>().Any(game => game.Id.Equals(featuredGame.Id, StringComparison.OrdinalIgnoreCase)),
                 "Home hero shows its featured game once and keeps remaining catalog items");
-            Check(QuickLaunchSection.Visibility == Visibility.Collapsed && QuickLaunchRows.Children.Count == 0,
-                "Quick launch stays out of the pane when the guest has no authenticated install list");
-            StoreBrowseClick(this, new RoutedEventArgs());
-            Check(BrowseFilters.Visibility == Visibility.Visible && FeaturedPanel.Visibility == Visibility.Collapsed &&
-                HomeNews.Visibility == Visibility.Collapsed, "Browse switches to a focused catalog with a filter rail");
-            PriceFilter.SelectedIndex = 1;
-            Check(GameGrid.Items.Count == 5 && GameGrid.Items.Cast<Game>().All(game => game.IsFree),
-                "Free price filter excludes paid titles from Browse");
-            PriceFilter.SelectedIndex = 2;
-            Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => !game.IsFree),
-                "Paid price filter returns only paid titles");
-            PriceFilter.SelectedIndex = 0;
-            GenreFilter.SelectedItem = "RPG";
-            Check(GameGrid.Items.Count == 1 && GameGrid.Items.Cast<Game>().All(game => game.Data.At("genres").Items().Any(genre => genre.S() == "RPG")),
-                "Genre filter uses the selected game metadata");
-            ResetBrowseFiltersClick(this, new RoutedEventArgs());
-            Check(GameGrid.Items.Count == 6 && (PriceFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "all",
-                "Reset restores the complete Store catalog");
-            StoreDiscoverClick(this, new RoutedEventArgs());
             await Capture("03-explore-1280");
             Shell.IsPaneOpen = true; await Capture("04-navigation-expanded"); Shell.IsPaneOpen = false;
             Shell.SelectedItem = LibraryItem; await Task.Delay(200);
@@ -417,10 +349,7 @@ public sealed partial class MainWindow
             await Resize(640, 480); SettingsLanguage.StartBringIntoView(); await Task.Delay(300); Fits(SettingsLanguage, "Language setting fits at minimum width"); await Capture("11-settings-640");
             await Resize(1280, 800); ThemeChoice.SelectedIndex = 1; SettingsPanel.ChangeView(null, 0, null, true); await Task.Delay(300);
             Check(Root.RequestedTheme == ElementTheme.Light && ((SolidColorBrush)Root.Background).Color.R > 240, "Light theme applies immediately with native resources");
-            if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
-                Check(AppWindow.TitleBar.ButtonBackgroundColor == ((SolidColorBrush)AppTitleBar.Background).Color,
-                    "Native caption buttons follow the active EDS light sidebar surface");
-            var lightPalette = Application.Current.Resources;
+            var lightPalette = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries["Light"];
             var mutedLightText = (SolidColorBrush)lightPalette["LauncherMutedTextBrush"];
             var lightPageBackground = (SolidColorBrush)lightPalette["BaseBrush"];
             Check(ContrastRatio(mutedLightText.Color, lightPageBackground.Color) >= 4.5, "Light theme secondary text meets WCAG AA contrast against the page background");

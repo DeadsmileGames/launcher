@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: desktop/package.json
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
         with:

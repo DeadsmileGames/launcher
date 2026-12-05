@@ -1,0 +1,995 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { QRCodeSVG } from "qrcode.react";
+
+type Loose = Record<string, unknown>;
+type Game = Loose & {
+  id: string;
+  slug: string;
+  title: string;
+  description?: string;
+  shortDescription?: string;
+  coverImage?: string;
+  cover_image?: string;
+  cover?: string;
+  poster?: string;
+  image?: string;
+  accessType?: string;
+  isFree?: boolean;
+  price?: number | string;
+  currency?: string;
+  status?: string;
+  genres?: string[];
+  developer?: string;
+  publisher?: string;
+  releaseDate?: string;
+  downloadAvailable?: boolean;
+  owned?: boolean;
+  inLibrary?: boolean;
+  preorderEnabled?: boolean;
+  preorderRegistered?: boolean;
+  preorderStatus?: string;
+  backgroundVideo?: string;
+  trailerUrl?: string;
+  screenshots?: string[];
+  microsoftStore?: { images?: { url?: string; width?: number; height?: number }[] };
+};
+type NewsItem = Loose & {
+  slug: string;
+  title: string;
+  excerpt?: string;
+  image?: string;
+  coverImage?: string;
+  publishedAt?: string;
+  published_at?: string;
+};
+type Installed = { id?: string; gameId?: string; path?: string; folderPath?: string; version?: string };
+type DownloadJob = {
+  gameId: string;
+  title: string;
+  status: string;
+  received: number;
+  total: number;
+  percent: number;
+  error?: string;
+};
+type User = { id?: string; username?: string; email?: string; fullName?: string; avatarUrl?: string; bio?: string; websiteUrl?: string; location?: string };
+type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; preferences?: Loose };
+type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[] };
+type View = "discover" | "browse" | "news" | "library" | "wishlist";
+type Detail = { kind: "game"; game: Game } | { kind: "news"; news: NewsItem } | null;
+type Drawer = "downloads" | "settings" | "account" | null;
+
+const emptySnapshot: Snapshot = { games: [], news: [], user: null, installed: [], downloads: [] };
+const emptyRuntime: Runtime = { user: null, installed: [], downloads: [], running: [], achievementToasts: [] };
+
+const iconPaths: Record<string, ReactNode> = {
+  store: <><path d="M3 9.5h18l-1.4-5H4.4L3 9.5Z"/><path d="M5 9.5v10h14v-10M9 19.5v-6h6v6"/><path d="M3 9.5a2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.6 0"/></>,
+  library: <><path d="M4 4v16M9 4v16M14 5h6v14h-6z"/><path d="M16.5 8h1M16.5 11h1"/></>,
+  news: <><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></>,
+  search: <><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></>,
+  heart: <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/>,
+  download: <><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v4h16v-4"/></>,
+  settings: <><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2-2 2-2-1.2a7.8 7.8 0 0 1-1.7.7l-.6 2.2h-2.8l-.6-2.2a7.8 7.8 0 0 1-1.7-.7l-2 1.2-2-2 1.2-2a7.8 7.8 0 0 1-.7-1.7L3 12.7V9.9l2.2-.6a7.8 7.8 0 0 1 .7-1.7l-1.2-2 2-2 2 1.2a7.8 7.8 0 0 1 1.7-.7l.6-2.2h2.8l.6 2.2a7.8 7.8 0 0 1 1.7.7l2-1.2 2 2-1.2 2a7.8 7.8 0 0 1 .7 1.7l2.2.6v2.8l-2.2.6a7.8 7.8 0 0 1-.7 1.7Z" transform="translate(0 1) scale(.92)"/></>,
+  user: <><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></>,
+  back: <><path d="m14.5 5-7 7 7 7"/><path d="M8 12h12"/></>,
+  close: <><path d="m6 6 12 12M18 6 6 18"/></>,
+  chevron: <path d="m7 10 5 5 5-5"/>,
+  grid: <><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></>,
+  filter: <><path d="M4 6h16M7 12h10m-7 6h4"/></>,
+  refresh: <><path d="M20 7v5h-5"/><path d="M4.6 9A8 8 0 0 1 18.4 6L20 7M4 17v-5h5"/><path d="M19.4 15A8 8 0 0 1 5.6 18L4 17"/></>,
+  external: <><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H4V5h6"/></>,
+  play: <path d="m8 5 11 7-11 7z"/>,
+  pause: <><path d="M8 5h3v14H8zM15 5h3v14h-3z"/></>,
+  stop: <rect x="6" y="6" width="12" height="12" rx="1"/>,
+  check: <path d="m5 12 4 4L19 6"/>,
+  more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
+};
+
+function Icon({ name, size = 18 }: { name: string; size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name] ?? iconPaths.grid}</svg>;
+}
+
+async function core<T>(command: string, payload: Loose = {}): Promise<T> {
+  return invoke<T>("core_call", { command, payload });
+}
+
+function listOf<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === "object" && Array.isArray((value as Loose).items))
+    return (value as { items: T[] }).items;
+  return [];
+}
+
+function coverOf(game: Game): string {
+  const direct = game.coverImage || game.cover_image || game.cover || game.poster || game.image;
+  if (typeof direct === "string" && direct.length > 0) return direct;
+  const images = game.microsoftStore?.images ?? [];
+  const square = images.find(item => item.width === item.height && item.url);
+  return square?.url ?? images.find(item => item.url)?.url ?? "";
+}
+
+function isFree(game: Game): boolean {
+  return game.isFree === true || game.accessType?.toLowerCase() === "free";
+}
+
+function priceOf(game: Game): string {
+  if (isFree(game)) return "Free";
+  if (typeof game.price === "string" && game.price.trim()) return game.price;
+  if (typeof game.price === "number") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: typeof game.currency === "string" ? game.currency : "USD",
+    }).format(game.price);
+  }
+  if (game.status && game.status !== "released") return "Coming soon";
+  return "Unavailable";
+}
+
+function gameIdOf(item: Loose): string {
+  const value = item.gameId ?? item.game_id ?? item.id;
+  return typeof value === "string" ? value : "";
+}
+
+function bytesOf(value: number): string {
+  if (value >= 1024 ** 3) return (value / 1024 ** 3).toFixed(1) + " GB";
+  if (value >= 1024 ** 2) return (value / 1024 ** 2).toFixed(1) + " MB";
+  if (value >= 1024) return Math.round(value / 1024) + " KB";
+  return value + " B";
+}
+
+function displayDate(value: unknown): string {
+  if (typeof value !== "string" || !value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+}
+
+function App() {
+  const [snapshot, setSnapshot] = useState<Snapshot>(emptySnapshot);
+  const [runtime, setRuntime] = useState<Runtime>(emptyRuntime);
+  const [view, setView] = useState<View>("browse");
+  const [detail, setDetail] = useState<Detail>(null);
+  const [detailData, setDetailData] = useState<Game | NewsItem | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [priceFilter, setPriceFilter] = useState("all");
+  const [genreFilter, setGenreFilter] = useState("all");
+  const [filterOpen, setFilterOpen] = useState(true);
+  const [drawer, setDrawer] = useState<Drawer>(null);
+  const [accountMenu, setAccountMenu] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [language, setLanguage] = useState("pt-BR");
+  const [settings, setSettings] = useState<Loose>({
+    theme: "dark", animations: true, rotateBanners: true, achievementToasts: true,
+    notifications: true, videoBackgrounds: true, showNewswireOnHome: true, language: "pt-BR",
+  });
+  const [libraryData, setLibraryData] = useState<Loose[]>([]);
+  const [wishlistData, setWishlistData] = useState<Loose[]>([]);
+  const [accountData, setAccountData] = useState<Loose>({});
+  const [privacyData, setPrivacyData] = useState<Loose>({
+    shareGameActivity: true, sharePlaytime: true, shareAchievements: true,
+  });
+  const [sessions, setSessions] = useState<Loose[]>([]);
+  const [totp, setTotp] = useState<Loose>({});
+  const [totpSetup, setTotpSetup] = useState<Loose | null>(null);
+  const [preorderGame, setPreorderGame] = useState<Game | null>(null);
+  const [preorderForm, setPreorderForm] = useState({ firstName: "", lastName: "", age: "" });
+  const [totpToken, setTotpToken] = useState("");
+  const [emailForm, setEmailForm] = useState({ email: "", password: "" });
+  const [itchConnected, setItchConnected] = useState(false);
+  const [profileForm, setProfileForm] = useState({ username: "", bio: "", websiteUrl: "", location: "" });
+  const [updates, setUpdates] = useState<Loose | null>(null);
+  const callbackSeen = useRef(new Set<string>());
+  const currentWindow = getCurrentWindow();
+
+  const notify = useCallback((message: string) => {
+    setNotice(message);
+    window.setTimeout(() => setNotice(""), 3800);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await core<Snapshot>("get_public_state", { language });
+      setSnapshot(result);
+      setRuntime({
+        ...emptyRuntime,
+        user: result.user,
+        installed: result.installed ?? [],
+        downloads: result.downloads ?? [],
+      });
+    } catch (reason) {
+      setError(String(reason));
+    } finally {
+      setLoading(false);
+    }
+  }, [language]);
+
+  const refreshRuntime = useCallback(async () => {
+    try {
+      const result = await core<Runtime>("get_runtime_state");
+      setRuntime(result);
+      if (result.achievementToasts?.length) {
+        const enabled = settings.achievementToasts !== false;
+        if (enabled) {
+          const first = result.achievementToasts[0];
+          const title = typeof first.achievement.title === "string" ? first.achievement.title : "Achievement unlocked";
+          notify(title);
+        }
+      }
+    } catch {
+      // Keep the last known runtime snapshot while the worker recovers.
+    }
+  }, [notify, settings.achievementToasts]);
+
+  useEffect(() => {
+    let alive = true;
+    void core<Loose>("get_settings").then(value => {
+      if (!alive) return;
+      setSettings(value);
+      if (typeof value.language === "string" && value.language !== language) setLanguage(value.language);
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const timer = window.setInterval(() => { void refreshRuntime(); }, 1500);
+    return () => window.clearInterval(timer);
+  }, [refreshRuntime]);
+
+  const handleDeepLink = useCallback(async (raw: string) => {
+    if (callbackSeen.current.has(raw)) return;
+    callbackSeen.current.add(raw);
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "deadsmile:" || url.hostname !== "auth" || url.pathname !== "/callback") return;
+      const code = url.searchParams.get("code") ?? "";
+      const state = url.searchParams.get("state") ?? "";
+      const result = await core<Snapshot>("complete_browser_sign_in", { code, state, language });
+      setSnapshot(result);
+      setRuntime({ ...emptyRuntime, user: result.user, installed: result.installed ?? [], downloads: result.downloads ?? [] });
+      setDrawer(null);
+      notify(language === "pt-BR" ? "Login concluído." : "You are signed in.");
+    } catch (reason) {
+      notify(String(reason));
+    }
+  }, [language, notify]);
+
+  useEffect(() => {
+    let disposeOpen: (() => void) | undefined;
+    let disposeEvent: (() => void) | undefined;
+    let active = true;
+    void (async () => {
+      try {
+        disposeOpen = await onOpenUrl(urls => { for (const url of urls) void handleDeepLink(url); });
+        disposeEvent = await listen<string>("deadsmile-deep-link", event => { void handleDeepLink(event.payload); });
+        const initial = await getCurrent();
+        if (active && initial) for (const url of initial) void handleDeepLink(url.toString());
+      } catch {
+        // Deep links are only available in the packaged desktop application.
+      }
+    })();
+    return () => {
+      active = false;
+      disposeOpen?.();
+      disposeEvent?.();
+    };
+  }, [handleDeepLink]);
+
+  useEffect(() => {
+    void core<Loose | null>("check_update").then(value => { if (value) setUpdates(value); }).catch(() => undefined);
+  }, []);
+
+  const games = snapshot.games ?? [];
+  const installedIds = useMemo(() => new Set((runtime.installed ?? []).map(item => item.id ?? item.gameId ?? "")), [runtime.installed]);
+  const wishlistIds = useMemo(() => new Set(wishlistData.map(gameIdOf)), [wishlistData]);
+  const libraryIds = useMemo(() => new Set(libraryData.map(gameIdOf)), [libraryData]);
+  const genres = useMemo(() => [...new Set(games.flatMap(game => game.genres ?? []).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [games]);
+  const filteredGames = useMemo(() => {
+    let result = games.filter(game => {
+      const matchesText = !query.trim() || [
+        game.title, game.description, game.shortDescription, game.developer, game.publisher, ...(game.genres ?? []),
+      ].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+      const matchesPrice = priceFilter === "all" || (priceFilter === "free" ? isFree(game) : !isFree(game));
+      const matchesGenre = genreFilter === "all" || (game.genres ?? []).includes(genreFilter);
+      return matchesText && matchesPrice && matchesGenre;
+    });
+    result = [...result];
+    if (sort === "title") result.sort((a, b) => a.title.localeCompare(b.title));
+    if (sort === "price") result.sort((a, b) => Number(a.price ?? 0) - Number(b.price ?? 0));
+    if (sort === "newest") result.sort((a, b) => String(b.releaseDate ?? "").localeCompare(String(a.releaseDate ?? "")));
+    return result;
+  }, [games, query, priceFilter, genreFilter, sort]);
+
+  const installedGames = games.filter(game => installedIds.has(game.id));
+  const libraryGames = games.filter(game => game.inLibrary || game.owned || installedIds.has(game.id) || libraryIds.has(game.id));
+  const wishlistGames = games.filter(game => wishlistIds.has(game.id));
+  const featured = games.find(game => game.status === "released" && coverOf(game)) ?? games[0];
+
+  const loadLibrary = useCallback(async () => {
+    try {
+      const result = await core<unknown>("get_library");
+      setLibraryData(listOf<Loose>(result));
+      setView("library");
+      setDetail(null);
+    } catch (reason) {
+      notify(String(reason));
+      if (!snapshot.user) await signIn();
+    }
+  }, [notify, snapshot.user]);
+
+  const loadWishlist = useCallback(async () => {
+    try {
+      const result = await core<unknown>("get_wishlist");
+      setWishlistData(listOf<Loose>(result));
+      setView("wishlist");
+      setDetail(null);
+    } catch (reason) {
+      notify(String(reason));
+      if (!snapshot.user) await signIn();
+    }
+  }, [notify, snapshot.user]);
+
+  const signIn = useCallback(async () => {
+    try {
+      await core("start_sign_in");
+      notify(language === "pt-BR"
+        ? "O login foi aberto no navegador. Conclua a autenticação e volte ao Launcher."
+        : "Sign-in opened in your browser. Complete it and return to the Launcher.");
+    } catch (reason) {
+      notify(String(reason));
+    }
+  }, [language, notify]);
+
+  const openGame = useCallback(async (game: Game) => {
+    setDetail({ kind: "game", game });
+    setDetailData(null);
+    setDetailLoading(true);
+    try {
+      const result = await core<Game>("get_game_details", { slug: game.slug, language });
+      setDetailData(result);
+    } catch {
+      setDetailData(game);
+    } finally {
+      setDetailLoading(false);
+    }
+  }, [language]);
+
+  const openNews = useCallback(async (news: NewsItem) => {
+    setDetail({ kind: "news", news });
+    setDetailData(null);
+    setDetailLoading(true);
+    try {
+      const result = await core<NewsItem>("get_news_item", { slug: news.slug, language });
+      setDetailData(result);
+    } catch {
+      setDetailData(news);
+    } finally {
+      setDetailLoading(false);
+    }
+  }, [language]);
+
+  const toggleWishlist = useCallback(async (game: Game) => {
+    if (!snapshot.user) { await signIn(); return; }
+    try {
+      const result = await core<unknown>("toggle_wishlist", { gameId: game.id });
+      setWishlistData(listOf<Loose>(result));
+      notify(wishlistIds.has(game.id)
+        ? (language === "pt-BR" ? "Removido da lista de desejos." : "Removed from wishlist.")
+        : (language === "pt-BR" ? "Adicionado à lista de desejos." : "Added to wishlist."));
+    } catch (reason) { notify(String(reason)); }
+  }, [language, notify, signIn, snapshot.user, wishlistIds]);
+
+  const runPrimaryAction = useCallback(async (game: Game) => {
+    if (!snapshot.user) { await signIn(); return; }
+    if (installedIds.has(game.id)) {
+      try {
+        await core("launch_game", { gameId: game.id });
+        notify(language === "pt-BR" ? "Jogo iniciado." : "Game launched.");
+        await refreshRuntime();
+      } catch (reason) { notify(String(reason)); }
+      return;
+    }
+    if (game.accessType === "paid" && !game.owned && !game.inLibrary) {
+      const purchase = game.purchaseUrl ?? game.purchase_url;
+      if (typeof purchase === "string" && purchase.startsWith("https://")) {
+        try { await openUrl(purchase); } catch { notify("Could not open the purchase page."); }
+      } else {
+        notify(language === "pt-BR" ? "Este jogo exige uma licença vinculada à sua conta." : "This game requires an entitlement linked to your account.");
+      }
+      return;
+    }
+    if (!game.downloadAvailable) {
+      notify(language === "pt-BR" ? "O download ainda não está disponível." : "The download is not available yet.");
+      return;
+    }
+    try {
+      await core("enqueue_download", { gameId: game.id });
+      await refreshRuntime();
+      setDrawer("downloads");
+    } catch (reason) { notify(String(reason)); }
+  }, [installedIds, language, notify, refreshRuntime, signIn, snapshot.user]);
+
+  const changeView = useCallback((next: View) => {
+    setDetail(null);
+    setDetailData(null);
+    setView(next);
+    setAccountMenu(false);
+  }, []);
+
+  const openAccount = useCallback(async () => {
+    setDrawer("account");
+    setAccountMenu(false);
+    if (!snapshot.user) return;
+    try {
+      const [account, privacy, accountSessions, totpState, itch] = await Promise.all([
+        core<Loose>("get_account"),
+        core<Loose>("get_privacy"),
+        core<unknown>("get_account_sessions"),
+        core<Loose>("get_totp_status"),
+        core<Loose>("get_itch"),
+      ]);
+      setAccountData(account);
+      setProfileForm({
+        username: String(account.username ?? ""),
+        bio: String(account.bio ?? ""),
+        websiteUrl: String(account.websiteUrl ?? ""),
+        location: String(account.location ?? ""),
+      });
+      setPrivacyData(privacy);
+      setSessions(listOf<Loose>(accountSessions));
+      setTotp(totpState);
+      setItchConnected(Boolean(itch.connected));
+    } catch (reason) { notify(String(reason)); }
+  }, [notify, snapshot.user]);
+
+  const saveProfile = async () => {
+    try {
+      const result = await core<Loose>("update_account", profileForm);
+      setAccountData(result);
+      setSnapshot(value => ({ ...value, user: { ...value.user, ...result } }));
+      notify(language === "pt-BR" ? "Perfil atualizado." : "Profile updated.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const savePrivacy = async () => {
+    try {
+      const result = await core<Loose>("update_privacy", {
+        shareGameActivity: Boolean(privacyData.shareGameActivity),
+        sharePlaytime: Boolean(privacyData.shareGameActivity) && Boolean(privacyData.sharePlaytime),
+        shareAchievements: Boolean(privacyData.shareAchievements),
+      });
+      setPrivacyData(result);
+      notify(language === "pt-BR" ? "Preferências de privacidade salvas." : "Privacy preferences saved.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const saveEmail = async () => {
+    try {
+      await core("request_email_change", emailForm);
+      setEmailForm({ email: "", password: "" });
+      notify(language === "pt-BR" ? "Solicitação de confirmação enviada." : "Confirmation email requested.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const saveTotp = async () => {
+    try {
+      if (totp.enabled) {
+        if (!totpToken) { notify("Enter the current authentication code first."); return; }
+        await core("disable_totp", { token: totpToken });
+        setTotp({ ...totp, enabled: false });
+        setTotpSetup(null);
+      } else if (totpSetup && totpToken) {
+        await core("enable_totp", { token: totpToken });
+        setTotp({ ...totp, enabled: true });
+        setTotpSetup(null);
+      } else if (!totpSetup) {
+        const result = await core<Loose>("setup_totp");
+        setTotpSetup(result);
+      }
+      setTotpToken("");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const connectItch = async () => {
+    if (!snapshot.user) { await signIn(); return; }
+    try {
+      await openUrl("https://deadsmilegames.onrender.com/account#games");
+      notify(language === "pt-BR"
+        ? "Conclua a conexão do itch.io no navegador usando esta mesma conta."
+        : "Complete the itch.io connection in your browser using this account.");
+      let attempts = 0;
+      const timer = window.setInterval(async () => {
+        attempts += 1;
+        try {
+          const status = await core<Loose>("get_itch");
+          if (status.connected) {
+            window.clearInterval(timer);
+            setItchConnected(true);
+            await core("sync_library");
+            await refresh();
+            notify(language === "pt-BR" ? "itch.io conectado e biblioteca sincronizada." : "itch.io connected and library synced.");
+          }
+        } catch { /* connection may not have completed yet */ }
+        if (attempts >= 38) window.clearInterval(timer);
+      }, 8000);
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const saveSettings = async (next: Loose) => {
+    setSettings(next);
+    try {
+      const targetLanguage = typeof next.language === "string" ? next.language : language;
+      const saved = await core<Loose>("save_settings", { ...next, language: targetLanguage });
+      setSettings(saved);
+      setLanguage(String(saved.language ?? targetLanguage));
+      notify(language === "pt-BR" ? "Configurações salvas." : "Settings saved.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const downloadAction = async (job: DownloadJob, action: "pause" | "resume" | "cancel") => {
+    try {
+      await core(action + "_download", { gameId: job.gameId });
+      await refreshRuntime();
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const logout = async () => {
+    try {
+      await core("logout");
+      setSnapshot(value => ({ ...value, user: null }));
+      setRuntime(value => ({ ...value, user: null }));
+      setDrawer(null);
+      setLibraryData([]);
+      setWishlistData([]);
+      notify(language === "pt-BR" ? "Você saiu da conta." : "You have signed out.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const submitPreorder = async () => {
+    if (!preorderGame) return;
+    const age = Number.parseInt(preorderForm.age, 10);
+    if (!preorderForm.firstName.trim() || !preorderForm.lastName.trim() || !Number.isInteger(age) || age < 1 || age > 120) {
+      notify("Enter your first name, last name and age.");
+      return;
+    }
+    try {
+      await core("register_preorder", { slug: preorderGame.slug, firstName: preorderForm.firstName.trim(), lastName: preorderForm.lastName.trim(), age });
+      setPreorderGame(null);
+      await refresh();
+      notify("Pre-registration requested. Check the email linked to your account.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const removeGame = async (game: Game) => {
+    try {
+      await core("uninstall_game", { gameId: game.id });
+      await refresh();
+      await refreshRuntime();
+      notify(language === "pt-BR" ? "Jogo desinstalado." : "Game uninstalled.");
+    } catch (reason) { notify(String(reason)); }
+  };
+
+  const handleStoreReset = () => {
+    setQuery("");
+    setPriceFilter("all");
+    setGenreFilter("all");
+    setSort("newest");
+  };
+
+  const pageTitle = view === "discover" ? "Discover" : view === "browse" ? "Browse" : view === "news" ? "News" : view === "library" ? "Library" : "Wishlist";
+  const displayedGames = view === "library" ? libraryGames : view === "wishlist" ? wishlistGames : filteredGames;
+  const jobs = runtime.downloads ?? snapshot.downloads ?? [];
+  const runningIds = new Set((runtime.running ?? []).map(item => item.gameId));
+  const isPt = language === "pt-BR";
+
+  return (
+    <div className={"app-frame " + (settings.theme === "light" ? "theme-light" : "")}>
+      <div className="window-chrome" data-tauri-drag-region>
+        <span className="chrome-product" data-tauri-drag-region>DEADSMILE GAMES</span>
+        <div className="window-controls">
+          <button aria-label="Minimize" onClick={() => void currentWindow.minimize()}><span>−</span></button>
+          <button aria-label="Maximize" onClick={() => void currentWindow.toggleMaximize()}><span>□</span></button>
+          <button aria-label="Close" className="close-window" onClick={() => void currentWindow.close()}><Icon name="close" size={13}/></button>
+        </div>
+      </div>
+
+      <div className="launcher-layout">
+        <aside className="sidebar">
+          <div className="brand-lockup">
+            <div className="brand-symbol">D</div>
+            <div className="brand-wordmark"><strong>DEADSMILE</strong><span>GAMES</span></div>
+          </div>
+
+          <div className="sidebar-label">STORE</div>
+          <nav className="side-nav">
+            <button className={view === "discover" || view === "browse" ? "active" : ""} onClick={() => changeView("browse")}><Icon name="store"/><span>Store</span></button>
+            <button className={view === "library" ? "active" : ""} onClick={() => void loadLibrary()}><Icon name="library"/><span>Library</span></button>
+          </nav>
+
+          <div className="quick-section">
+            <div className="sidebar-section-title">QUICK LAUNCH</div>
+            {installedGames.slice(0, 4).map(game => (
+              <button className="quick-game" key={game.id} onClick={() => void runPrimaryAction(game)} title={game.title}>
+                <span className="quick-cover">{coverOf(game) ? <img src={coverOf(game)} alt=""/> : game.title.slice(0, 1)}</span>
+                <span>{game.title}</span>
+              </button>
+            ))}
+            {installedGames.length === 0 && <div className="quick-empty">Installed games appear here</div>}
+          </div>
+
+          <div className="sidebar-bottom">
+            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label="Downloads"><Icon name="download"/><span>Downloads</span><b>{jobs.filter(job => ["queued", "downloading", "extracting", "paused"].includes(job.status)).length || ""}</b></button>
+            <button className="sidebar-bottom-button" onClick={() => setDrawer("settings")} aria-label="Settings"><Icon name="settings"/><span>Settings</span></button>
+          </div>
+        </aside>
+
+        <main className="main-region">
+          <header className="topbar">
+            <button className="back-button" aria-label="Back" onClick={() => detail ? (setDetail(null), setDetailData(null)) : changeView("browse")}><Icon name="back"/></button>
+            <label className="search-box">
+              <Icon name="search" size={16}/>
+              <input value={query} onChange={event => setQuery(event.target.value)} placeholder={isPt ? "Pesquisar na loja" : "Search store"} aria-label="Search store"/>
+              {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><Icon name="close" size={13}/></button>}
+            </label>
+
+            <nav className="store-tabs">
+              <button className={view === "discover" ? "selected" : ""} onClick={() => changeView("discover")}>Discover</button>
+              <button className={view === "browse" ? "selected" : ""} onClick={() => changeView("browse")}>Browse</button>
+              <button className={view === "news" ? "selected" : ""} onClick={() => changeView("news")}>News</button>
+            </nav>
+
+            <div className="topbar-spacer"/>
+            <button className={"top-action " + (view === "wishlist" ? "selected" : "")} onClick={() => void loadWishlist()}><Icon name="heart" size={17}/><span>Wishlist</span></button>
+            <button className="top-action" onClick={() => setDrawer("downloads")}><Icon name="download" size={17}/><span>Downloads</span></button>
+            <div className="account-wrap">
+              <button className="avatar-button" onClick={() => setAccountMenu(value => !value)} aria-label="Account menu">
+                {snapshot.user?.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : <span>{snapshot.user?.username?.slice(0, 1).toUpperCase() || "D"}</span>}
+                {snapshot.user && <i className="online-dot"/>}
+              </button>
+              {accountMenu && <div className="account-menu">
+                {snapshot.user ? (
+                  <>
+                    <div className="account-menu-user"><strong>{snapshot.user.username ?? "Account"}</strong><small>{snapshot.user.email ?? ""}</small></div>
+                    <button onClick={() => void openAccount()}><Icon name="user" size={16}/> My account</button>
+                    <button onClick={() => setDrawer("settings")}><Icon name="settings" size={16}/> Settings</button>
+                    <button onClick={() => void logout()}>Sign out</button>
+                  </>
+                ) : <button onClick={() => void signIn()}><Icon name="user" size={16}/> Sign in</button>}
+              </div>}
+            </div>
+          </header>
+
+          <div className="content-scroll">
+            {detail ? (
+              <section className="detail-view">
+                <button className="detail-back" onClick={() => { setDetail(null); setDetailData(null); }}><Icon name="back" size={16}/> Back to {detail.kind === "game" ? "store" : "news"}</button>
+                {detailLoading && <div className="detail-loading">Loading details…</div>}
+                {detail.kind === "game" && (() => {
+                  const game = (detailData as Game | null) ?? detail.game;
+                  const video = typeof game.backgroundVideo === "string" && game.backgroundVideo.startsWith("https://")
+                    ? game.backgroundVideo
+                    : typeof game.trailerUrl === "string" && game.trailerUrl.startsWith("https://") ? game.trailerUrl : "";
+                  const installed = installedIds.has(game.id);
+                  const inWishlist = wishlistIds.has(game.id);
+                  return (
+                    <>
+                      <div className="detail-hero">
+                        {video && settings.videoBackgrounds !== false && <video className="detail-video" src={video} poster={coverOf(game)} autoPlay muted loop playsInline/>}
+                        {!video && coverOf(game) && <img className="detail-backdrop" src={coverOf(game)} alt=""/>}
+                        <div className="detail-shade"/>
+                        <div className="detail-copy">
+                          <span className="eyebrow">BASE GAME</span>
+                          <h1>{game.title}</h1>
+                          <p>{game.shortDescription ?? game.description ?? ""}</p>
+                          <div className="detail-meta">{(game.genres ?? []).slice(0, 4).join(" · ")}</div>
+                          <div className="detail-actions">
+                            <button className="primary-action" onClick={() => void runPrimaryAction(game)}>
+                              {installed ? (runningIds.has(game.id) ? "Running" : "Play") :
+                                game.status !== "released" ? (game.preorderRegistered ? "Pre-registered" : "Pre-register") :
+                                "Install"}
+                            </button>
+                            <button className={"square-action " + (inWishlist ? "liked" : "")} onClick={() => void toggleWishlist(game)} aria-label="Add to wishlist"><Icon name="heart"/></button>
+                            {installed && <button className="square-action" onClick={() => void removeGame(game)} aria-label="Uninstall"><Icon name="download"/></button>}
+                          </div>
+                          {game.status !== "released" && game.preorderEnabled && (
+                            <button className="secondary-action" onClick={async () => {
+                              if (!snapshot.user) { await signIn(); return; }
+                              try {
+                                if (game.preorderRegistered) {
+                                  await core("cancel_preorder", { slug: game.slug });
+                                  await refresh();
+                                  notify("Pre-registration cancelled.");
+                                } else {
+                                  const names = String(snapshot.user?.fullName ?? "").trim().split(/\\s+/, 2);
+                                  setPreorderForm({ firstName: names[0] ?? "", lastName: names[1] ?? "", age: "" });
+                                  setPreorderGame(game);
+                                }
+                              } catch (reason) { notify(String(reason)); }
+                            }}>{game.preorderRegistered ? "Cancel pre-registration" : "Register for launch"}</button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="detail-description">
+                        <div>
+                          <span className="eyebrow">ABOUT THIS GAME</span>
+                          <h2>About {game.title}</h2>
+                          <p>{game.description ?? game.shortDescription ?? "No description available."}</p>
+                          {(game.screenshots ?? []).length > 0 && <div className="screenshot-strip">{(game.screenshots ?? []).slice(0, 5).map((image, index) => <img src={image} alt="" key={image + index}/>)}</div>}
+                        </div>
+                        <aside className="detail-price">
+                          <span>{priceOf(game)}</span>
+                          <small>{game.developer ?? game.publisher ?? "Deadsmile Games"}</small>
+                          <small>{installed ? "Installed" : game.downloadAvailable ? "Download available" : "Unavailable"}</small>
+                        </aside>
+                      </div>
+                    </>
+                  );
+                })()}
+                {detail.kind === "news" && (() => {
+                  const news = (detailData as NewsItem | null) ?? detail.news;
+                  const image = news.image ?? news.coverImage ?? "";
+                  return (
+                    <article className="news-detail">
+                      <span className="eyebrow">DEADSMILE NEWSWIRE</span>
+                      <h1>{news.title}</h1>
+                      <div className="news-date">{displayDate(news.publishedAt ?? news.published_at)}</div>
+                      {image && <img src={image} alt=""/>}
+                      <p>{news.excerpt ?? ""}</p>
+                    </article>
+                  );
+                })()}
+              </section>
+            ) : (
+              <>
+                {view === "news" ? (
+                  <section className="news-page">
+                    <div className="section-heading"><div><span className="eyebrow">UPDATES FROM THE STUDIO</span><h1>News</h1></div></div>
+                    <div className="news-grid">
+                      {snapshot.news.map(item => (
+                        <button className="news-card" key={item.slug} onClick={() => void openNews(item)}>
+                          <div className="news-image">{(item.image || item.coverImage) && <img src={String(item.image || item.coverImage)} alt=""/>}</div>
+                          <div className="news-copy"><span className="eyebrow">NEWSWIRE</span><h2>{item.title}</h2><p>{item.excerpt ?? ""}</p><small>{displayDate(item.publishedAt ?? item.published_at)}</small></div>
+                        </button>
+                      ))}
+                    </div>
+                    {!loading && snapshot.news.length === 0 && <div className="empty-state">No news published yet.</div>}
+                  </section>
+                ) : view === "library" || view === "wishlist" ? (
+                  <section className="store-content">
+                    <div className="store-toolbar">
+                      <div><div className="eyebrow">YOUR GAMES</div><h1>{pageTitle}</h1></div>
+                      <div className="toolbar-controls"><button className="filter-toggle" onClick={() => void refresh()}><Icon name="refresh" size={15}/> Refresh</button></div>
+                    </div>
+                    {!snapshot.user ? (
+                      <div className="account-gate"><div className="gate-icon"><Icon name={view === "library" ? "library" : "heart"} size={26}/></div><h2>Sign in to continue</h2><p>Manage games linked to your Deadsmile Games account.</p><button className="primary-action" onClick={() => void signIn()}>Sign in</button></div>
+                    ) : (
+                      <div className="catalog-grid library-grid">
+                        {displayedGames.map(game => (
+                          <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)}
+                            onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
+                        ))}
+                        {displayedGames.length === 0 && <div className="empty-state">{view === "library" ? "Your library is empty." : "Your wishlist is empty."}</div>}
+                      </div>
+                    )}
+                  </section>
+                ) : (
+                  <section className="store-content">
+                    {view === "discover" && featured && (
+                      <div className="discover-hero" style={{ backgroundImage: coverOf(featured) ? "url('" + coverOf(featured) + "')" : undefined }}>
+                        <div className="discover-overlay"/>
+                        <div className="discover-copy">
+                          <span className="eyebrow">PICK YOUR NEXT ADVENTURE</span>
+                          <h1>{featured.title}</h1>
+                          <p>{featured.shortDescription ?? featured.description ?? ""}</p>
+                          <button className="primary-action" onClick={() => void openGame(featured)}>View details</button>
+                        </div>
+                      </div>
+                    )}
+                    <div className="store-toolbar">
+                      <div><div className="eyebrow">{view === "discover" ? "PICK YOUR NEXT ADVENTURE" : "EXPLORE THE CATALOG"}</div><h1>{pageTitle}</h1></div>
+                      <div className="toolbar-controls">
+                        <label className="sort-control"><span>Show:</span><select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">New Release</option><option value="title">Alphabetical</option><option value="price">Price</option></select><Icon name="chevron" size={13}/></label>
+                        <button className={"filter-toggle " + (filterOpen ? "active" : "")} onClick={() => setFilterOpen(value => !value)}><Icon name="filter" size={16}/> Filters</button>
+                      </div>
+                    </div>
+
+                    {updates && <div className="update-banner"><div><strong>Launcher update available — {String(updates.version ?? "")}</strong><span>{String(updates.name ?? "A new version is ready.")}</span></div><button onClick={() => { const url = updates.url; if (typeof url === "string" && url.startsWith("https://")) void openUrl(url); }}>View release <Icon name="external" size={14}/></button></div>}
+                    {error && <div className="error-strip"><span>{error}</span><button onClick={() => void refresh()}><Icon name="refresh" size={15}/> Retry</button></div>}
+                    {loading ? <div className="loading-grid">{Array.from({ length: 8 }, (_, index) => <div className="skeleton-card" key={index}><div/><i/><i/></div>)}</div> : (
+                      <div className={"catalog-layout " + (filterOpen ? "" : "filters-hidden")}>
+                        <div className="catalog-grid">
+                          {filteredGames.map(game => (
+                            <GameCard key={game.id} game={game} installed={installedIds.has(game.id)} inWishlist={wishlistIds.has(game.id)}
+                              onOpen={() => void openGame(game)} onWishlist={() => void toggleWishlist(game)} onPrimary={() => void runPrimaryAction(game)}/>
+                          ))}
+                          {filteredGames.length === 0 && <div className="empty-state">No games match these filters.</div>}
+                        </div>
+                        {filterOpen && (
+                          <aside className="filter-panel">
+                            <div className="filter-heading"><strong>Filters</strong><button onClick={handleStoreReset}>Reset</button></div>
+                            <label className="filter-search"><Icon name="search" size={14}/><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Keywords"/></label>
+                            <details open><summary>Events</summary><p className="filter-muted">No active events</p></details>
+                            <details open><summary>Price</summary>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "all"} onChange={() => setPriceFilter("all")}/> Any price</label>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "free"} onChange={() => setPriceFilter("free")}/> Free</label>
+                              <label className="filter-option"><input type="radio" checked={priceFilter === "paid"} onChange={() => setPriceFilter("paid")}/> Paid</label>
+                            </details>
+                            <details open><summary>Genre</summary>
+                              <select className="filter-select" value={genreFilter} onChange={event => setGenreFilter(event.target.value)}><option value="all">All genres</option>{genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}</select>
+                            </details>
+                            <details><summary>Features</summary><p className="filter-muted">Game features</p></details>
+                            <details><summary>Types</summary><label className="filter-option"><input type="checkbox" disabled/> Apps</label><label className="filter-option"><input type="checkbox" disabled/> Editor</label></details>
+                          </aside>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {drawer && (
+        <div className="overlay" onMouseDown={event => { if (event.target === event.currentTarget) setDrawer(null); }}>
+          {drawer === "downloads" && (
+            <section className="side-drawer">
+              <header><div><span className="eyebrow">DOWNLOAD MANAGER</span><h2>Downloads</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              <div className="drawer-content">
+                {jobs.length === 0 ? <div className="drawer-empty"><Icon name="download" size={28}/><strong>No active downloads</strong><span>Downloads, paused jobs and completed installations will appear here.</span></div> :
+                  jobs.map(job => (
+                    <div className="download-row" key={job.gameId}>
+                      <div className="download-row-head"><strong>{job.title}</strong><span>{job.status}</span></div>
+                      <div className="download-progress"><i style={{ width: Math.max(0, Math.min(100, job.percent)) + "%" }}/></div>
+                      <div className="download-row-foot"><span>{bytesOf(job.received)} / {bytesOf(job.total)}</span><div>
+                        {job.status === "downloading" && <button onClick={() => void downloadAction(job, "pause")}>Pause</button>}
+                        {(job.status === "paused" || job.status === "failed") && <button onClick={() => void downloadAction(job, "resume")}>Resume</button>}
+                        {!["complete", "committing"].includes(job.status) && <button onClick={() => void downloadAction(job, "cancel")}>Cancel</button>}
+                      </div></div>
+                      {job.error && <small className="error-text">{job.error}</small>}
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
+
+          {drawer === "settings" && (
+            <section className="settings-drawer">
+              <header><div><span className="eyebrow">PREFERENCES</span><h2>Settings</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              <div className="drawer-content settings-content">
+                <label className="settings-field"><span>Language</span><select value={language} onChange={event => { const value = event.target.value; setLanguage(value); void saveSettings({ ...settings, language: value }); }}><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
+                <label className="settings-field"><span>Theme</span><select value={String(settings.theme ?? "dark")} onChange={event => void saveSettings({ ...settings, theme: event.target.value })}><option value="dark">Dark</option><option value="light">Light</option></select></label>
+                <SettingToggle label="Animations" value={settings.animations !== false} onChange={value => void saveSettings({ ...settings, animations: value })}/>
+                <SettingToggle label="Rotate featured images" value={settings.rotateBanners !== false} onChange={value => void saveSettings({ ...settings, rotateBanners: value })}/>
+                <SettingToggle label="Achievement notifications" value={settings.achievementToasts !== false} onChange={value => void saveSettings({ ...settings, achievementToasts: value })}/>
+                <SettingToggle label="Update and release notifications" value={settings.notifications !== false} onChange={value => void saveSettings({ ...settings, notifications: value })}/>
+                <SettingToggle label="Play video backgrounds" value={settings.videoBackgrounds !== false} onChange={value => void saveSettings({ ...settings, videoBackgrounds: value })}/>
+                <SettingToggle label="Show Newswire on Home" value={settings.showNewswireOnHome !== false} onChange={value => void saveSettings({ ...settings, showNewswireOnHome: value })}/>
+              </div>
+            </section>
+          )}
+
+          {drawer === "account" && (
+            <section className="account-drawer">
+              <header><div><span className="eyebrow">DEADSMILE ACCOUNT</span><h2>Account</h2></div><button className="icon-button" onClick={() => setDrawer(null)}><Icon name="close"/></button></header>
+              {!snapshot.user ? (
+                <div className="drawer-empty"><Icon name="user" size={28}/><strong>Sign in to your account</strong><span>Connect your account to use the library, downloads, wishlist and cloud features.</span><button className="primary-action" onClick={() => void signIn()}>Sign in</button></div>
+              ) : (
+                <div className="drawer-content account-content">
+                  <div className="account-profile">
+                    <div className="account-avatar">{snapshot.user.avatarUrl ? <img src={snapshot.user.avatarUrl} alt=""/> : (snapshot.user.username ?? "D").slice(0, 1).toUpperCase()}</div>
+                    <div><strong>{snapshot.user.username ?? "Deadsmile user"}</strong><small>{snapshot.user.email ?? ""}</small></div>
+                    <button className="text-action" onClick={() => void logout()}>Sign out</button>
+                  </div>
+                  <section className="account-section">
+                    <h3>Profile</h3>
+                    <label className="settings-field"><span>Username</span><input value={profileForm.username} onChange={event => setProfileForm({ ...profileForm, username: event.target.value })}/></label>
+                    <label className="settings-field"><span>Bio</span><textarea value={profileForm.bio} onChange={event => setProfileForm({ ...profileForm, bio: event.target.value })}/></label>
+                    <label className="settings-field"><span>Website</span><input value={profileForm.websiteUrl} onChange={event => setProfileForm({ ...profileForm, websiteUrl: event.target.value })}/></label>
+                    <label className="settings-field"><span>Location</span><input value={profileForm.location} onChange={event => setProfileForm({ ...profileForm, location: event.target.value })}/></label>
+                    <button className="secondary-action" onClick={() => void saveProfile()}>Save profile</button>
+                  </section>
+
+                  <section className="account-section">
+                    <h3>Email address</h3>
+                    <label className="settings-field"><span>New email</span><input type="email" value={emailForm.email} onChange={event => setEmailForm({ ...emailForm, email: event.target.value })}/></label>
+                    <label className="settings-field"><span>Current password</span><input type="password" value={emailForm.password} onChange={event => setEmailForm({ ...emailForm, password: event.target.value })}/></label>
+                    <button className="secondary-action" onClick={() => void saveEmail()}>Request email change</button>
+                  </section>
+
+                  <section className="account-section">
+                    <h3>Privacy</h3>
+                    <SettingToggle label="Share game activity" value={Boolean(privacyData.shareGameActivity)} onChange={value => setPrivacyData({ ...privacyData, shareGameActivity: value })}/>
+                    <SettingToggle label="Share playtime" value={Boolean(privacyData.sharePlaytime)} onChange={value => setPrivacyData({ ...privacyData, sharePlaytime: value })}/>
+                    <SettingToggle label="Share achievements" value={Boolean(privacyData.shareAchievements)} onChange={value => setPrivacyData({ ...privacyData, shareAchievements: value })}/>
+                    <button className="secondary-action" onClick={() => void savePrivacy()}>Save privacy settings</button>
+                  </section>
+
+                  <section className="account-section">
+                    <h3>Two-step verification</h3>
+                    <p className="account-hint">{totp.enabled ? "Two-step verification is enabled." : "Protect your account with an authenticator app."}</p>
+                    {totpSetup && <div className="totp-setup"><QRCodeSVG value={String(totpSetup.otpauthUrl ?? totpSetup.otpauth_uri ?? "")} size={152} bgColor="#ffffff" fgColor="#111111"/><code>{String(totpSetup.secret ?? "")}</code></div>}
+                    {(totp.enabled || totpSetup) && <label className="settings-field"><span>Authentication code</span><input inputMode="numeric" value={totpToken} onChange={event => setTotpToken(event.target.value)} maxLength={8}/></label>}
+                    <button className="secondary-action" onClick={() => void saveTotp()}>{totp.enabled ? "Disable two-step verification" : totpSetup ? "Confirm and enable" : "Set up two-step verification"}</button>
+                  </section>
+
+                  <section className="account-section">
+                    <h3>itch.io integration</h3>
+                    <p className="account-hint">{itchConnected ? "Connected to itch.io." : "Connect itch.io to sync eligible purchases."}</p>
+                    <button className="secondary-action" onClick={() => void (itchConnected
+                      ? core("disconnect_itch").then(() => setItchConnected(false)).catch(reason => notify(String(reason)))
+                      : connectItch())}>{itchConnected ? "Disconnect itch.io" : "Connect itch.io"}</button>
+                  </section>
+
+                  <section className="account-section">
+                    <h3>Active sessions</h3>
+                    {sessions.map((session, index) => (
+                      <div className="session-row" key={String(session.id ?? index)}>
+                        <div><strong>{String(session.device ?? session.userAgent ?? "Device")}</strong><small>{String(session.location ?? session.createdAt ?? "")}</small></div>
+                        {session.current ? <span>Current</span> : <button onClick={async () => {
+                          try { await core("revoke_session", { sessionId: String(session.id ?? "") }); setSessions(items => items.filter(item => item.id !== session.id)); }
+                          catch (reason) { notify(String(reason)); }
+                        }}>Revoke</button>}
+                      </div>
+                    ))}
+                  </section>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+      )}
+
+      {preorderGame && <div className="preorder-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPreorderGame(null); }}>
+        <form className="preorder-modal" onSubmit={event => { event.preventDefault(); void submitPreorder(); }}>
+          <div className="preorder-modal-head"><div><span className="eyebrow">PRE-REGISTRATION</span><h2>{preorderGame.title}</h2></div><button type="button" className="icon-button" onClick={() => setPreorderGame(null)}><Icon name="close"/></button></div>
+          <label className="settings-field"><span>First name</span><input value={preorderForm.firstName} onChange={event => setPreorderForm({ ...preorderForm, firstName: event.target.value })} maxLength={100} required/></label>
+          <label className="settings-field"><span>Last name</span><input value={preorderForm.lastName} onChange={event => setPreorderForm({ ...preorderForm, lastName: event.target.value })} maxLength={100} required/></label>
+          <label className="settings-field"><span>Age</span><input type="number" min="1" max="120" value={preorderForm.age} onChange={event => setPreorderForm({ ...preorderForm, age: event.target.value })} required/></label>
+          <p className="account-hint">A confirmation message will be sent to {snapshot.user?.email ?? "your account email"}.</p>
+          <div className="preorder-modal-actions"><button type="button" className="secondary-action" onClick={() => setPreorderGame(null)}>Cancel</button><button type="submit" className="primary-action">Pre-register</button></div>
+        </form>
+      </div>}
+
+      {notice && <div className="toast-notice">{notice}</div>}
+    </div>
+  );
+}
+
+function GameCard({ game, installed, inWishlist, onOpen, onWishlist, onPrimary }: {
+  game: Game; installed: boolean; inWishlist: boolean; onOpen: () => void; onWishlist: () => void; onPrimary: () => void;
+}) {
+  const image = coverOf(game);
+  return (
+    <article className="game-card">
+      <button className="game-card-open" onClick={onOpen}>
+        <div className="game-cover">
+          {image ? <img src={image} alt="" loading="lazy"/> : <div className="cover-fallback">{game.title.slice(0, 1)}</div>}
+          <span className="game-type">BASE GAME</span>
+        </div>
+        <div className="game-info"><h2>{game.title}</h2><div className="game-price">{priceOf(game)}</div></div>
+      </button>
+      <div className="game-card-actions">
+        <button className={inWishlist ? "liked" : ""} aria-label="Toggle wishlist" onClick={onWishlist}><Icon name="heart" size={15}/></button>
+        <button aria-label={installed ? "Play game" : "Install game"} onClick={onPrimary}><Icon name={installed ? "play" : "download"} size={15}/></button>
+      </div>
+    </article>
+  );
+}
+
+function SettingToggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+  return <label className="setting-toggle"><span>{label}</span><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)}/><i/></label>;
+}
+
+export default App;

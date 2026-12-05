@@ -296,7 +296,17 @@ internal sealed class LauncherHost : IDisposable
     {
         RequireAccount();
         var slug = SafeSlug(Text(payload, "slug"), 120);
-        return await api.Post("/preorders/" + slug, new { });
+        var firstName = Text(payload, "firstName").Trim();
+        var lastName = Text(payload, "lastName").Trim();
+        var age = payload["age"]?.GetValue<int>() ?? 0;
+        if (firstName.Length is < 1 or > 100 || lastName.Length is < 1 or > 100 || age is < 1 or > 120)
+            throw new LauncherException("INVALID_RESPONSE");
+        return await api.Post("/preorders/" + slug, new
+        {
+            firstName, lastName, age,
+            email = user?.S("email").Trim() ?? "",
+            locale = locale.Language
+        });
     }
 
     private async Task<object?> CancelPreorder(JsonObject payload)

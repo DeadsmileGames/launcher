@@ -210,6 +210,105 @@
    <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
    <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
    <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
+  
+   <!-- EDS flyout/menu states for account, notifications and native popup menus. -->
+   <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
+   <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+   <Thickness x:Key="MenuFlyoutItemBorderThickness">0</Thickness>
+   <Thickness x:Key="MenuFlyoutSubItemBorderThickness">0</Thickness>
+   <StaticResource x:Key="MenuFlyoutSeparatorBackground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronSubMenuOpened" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+
+   <!-- EDS list/suggestion rows: transparent at rest, subtle on hover/selection. -->
+   <x:Double x:Key="ListViewItemMinHeight">36</x:Double>
+   <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.45</x:Double>
+   <CornerRadius x:Key="ListViewItemCornerRadius">4</CornerRadius>
+   <StaticResource x:Key="ListViewItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualPrimaryBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualSecondaryBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemFocusBorderBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusSecondaryBorderBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPointerOverBrush" ResourceKey="EdsFillAccentHoverBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPressedBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorDisabledBrush" ResourceKey="EdsBorderSubduedBrush"/>
+
+   <!-- Complete NavigationView state mapping, including selected/checked and disabled. -->
+   <StaticResource x:Key="NavigationViewItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedDisabled" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundChecked" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemHeaderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
   </ResourceDictionary>
 
 <ResourceDictionary x:Key="Light">
@@ -404,6 +503,105 @@
    <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
    <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
    <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
+  
+   <!-- EDS flyout/menu states for account, notifications and native popup menus. -->
+   <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
+   <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+   <Thickness x:Key="MenuFlyoutItemBorderThickness">0</Thickness>
+   <Thickness x:Key="MenuFlyoutSubItemBorderThickness">0</Thickness>
+   <StaticResource x:Key="MenuFlyoutSeparatorBackground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronSubMenuOpened" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+
+   <!-- EDS list/suggestion rows: transparent at rest, subtle on hover/selection. -->
+   <x:Double x:Key="ListViewItemMinHeight">36</x:Double>
+   <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.45</x:Double>
+   <CornerRadius x:Key="ListViewItemCornerRadius">4</CornerRadius>
+   <StaticResource x:Key="ListViewItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualPrimaryBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualSecondaryBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemFocusBorderBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusSecondaryBorderBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPointerOverBrush" ResourceKey="EdsFillAccentHoverBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPressedBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorDisabledBrush" ResourceKey="EdsBorderSubduedBrush"/>
+
+   <!-- Complete NavigationView state mapping, including selected/checked and disabled. -->
+   <StaticResource x:Key="NavigationViewItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedDisabled" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundChecked" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemHeaderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
   </ResourceDictionary>
 
 <ResourceDictionary x:Key="HighContrast">
@@ -597,6 +795,105 @@
    <StaticResource x:Key="CardBackgroundFillColorSecondaryBrush" ResourceKey="EdsBackgroundElevatedMediumBrush"/>
    <StaticResource x:Key="CardStrokeColorDefaultBrush" ResourceKey="EdsBorderFaintBrush"/>
    <StaticResource x:Key="CardStrokeColorSecondaryBrush" ResourceKey="EdsBorderSubduedBrush"/>
+  
+   <!-- EDS flyout/menu states for account, notifications and native popup menus. -->
+   <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="EdsBackgroundElevatedLowBrush"/>
+   <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="EdsBorderStrongBrush"/>
+   <Thickness x:Key="MenuFlyoutPresenterBorderThemeThickness">1</Thickness>
+   <Thickness x:Key="MenuFlyoutItemBorderThickness">0</Thickness>
+   <Thickness x:Key="MenuFlyoutSubItemBorderThickness">0</Thickness>
+   <StaticResource x:Key="MenuFlyoutSeparatorBackground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundBrush" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundSubMenuOpened" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundSubMenuOpened" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevron" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPointerOver" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronSubMenuOpened" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="MenuFlyoutSubItemChevronDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+
+   <!-- EDS list/suggestion rows: transparent at rest, subtle on hover/selection. -->
+   <x:Double x:Key="ListViewItemMinHeight">36</x:Double>
+   <x:Double x:Key="ListViewItemDisabledThemeOpacity">0.45</x:Double>
+   <CornerRadius x:Key="ListViewItemCornerRadius">4</CornerRadius>
+   <StaticResource x:Key="ListViewItemBackground" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="ListViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="ListViewItemForeground" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualPrimaryBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusVisualSecondaryBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemFocusBorderBrush" ResourceKey="EdsBorderFocusBrush"/>
+   <StaticResource x:Key="ListViewItemFocusSecondaryBorderBrush" ResourceKey="EdsBackgroundDefaultBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPointerOverBrush" ResourceKey="EdsFillAccentHoverBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorPressedBrush" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="ListViewItemSelectionIndicatorDisabledBrush" ResourceKey="EdsBorderSubduedBrush"/>
+
+   <!-- Complete NavigationView state mapping, including selected/checked and disabled. -->
+   <StaticResource x:Key="NavigationViewItemBackgroundDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPointerOver" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedPressed" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemBackgroundSelectedDisabled" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundChecked" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundCheckedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushChecked" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushCheckedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPointerOver" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedPressed" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemBorderBrushSelectedDisabled" ResourceKey="EdsFillTransparentBrush"/>
+   <StaticResource x:Key="NavigationViewItemHeaderForeground" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="EdsBorderSubduedBrush"/>
+   <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="EdsFillAccentBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="EdsFillSubtleBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundPressed" ResourceKey="EdsFillSubtleHoverBrush"/>
+   <StaticResource x:Key="NavigationViewButtonBackgroundDisabled" ResourceKey="EdsFillDisabledBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPointerOver" ResourceKey="EdsForegroundPrimaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundPressed" ResourceKey="EdsForegroundSecondaryBrush"/>
+   <StaticResource x:Key="NavigationViewButtonForegroundDisabled" ResourceKey="EdsForegroundDisabledBrush"/>
   </ResourceDictionary>
 </ResourceDictionary.ThemeDictionaries>
 
@@ -709,7 +1006,7 @@
  <!-- EDS SearchInput: standard-lg (36px), compact pill, magnifier and native clear/suggestion behavior. -->
  <Style x:Key="LauncherSearchBoxStyle" TargetType="AutoSuggestBox" BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="12"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="Height" Value="36"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="MinWidth" Value="180"/>
@@ -730,19 +1027,19 @@
   <Setter Property="MinHeight" Value="32"/>
   <Setter Property="MinWidth" Value="0"/>
   <Setter Property="Padding" Value="8,0"/>
-  <Setter Property="CornerRadius" Value="6"/>
+  <Setter Property="CornerRadius" Value="5"/>
   <Setter Property="HorizontalAlignment" Value="Stretch"/>
  </Style>
  <Style x:Key="LauncherTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="12"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="Padding" Value="10,5"/>
   <Setter Property="CornerRadius" Value="6"/>
  </Style>
  <Style x:Key="LauncherPasswordBoxStyle" TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
   <Setter Property="FontFamily" Value="{StaticResource EdsInterFontFamily}"/>
-  <Setter Property="FontSize" Value="12"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="Padding" Value="10,5"/>
   <Setter Property="CornerRadius" Value="6"/>

@@ -22,6 +22,7 @@ internal sealed class LauncherHost : IDisposable
     private readonly LauncherReleaseService releases = new();
     private readonly ConcurrentQueue<object> achievementToasts = new();
     private readonly ConcurrentQueue<JsonNode> liveNotifications = new();
+    private readonly ConcurrentQueue<string> runtimeAlerts = new();
     private Game[] catalog = [];
     private JsonNode? user;
     private string? pendingState;
@@ -58,7 +59,11 @@ internal sealed class LauncherHost : IDisposable
             live.Stop();
         };
         games.Failed += ex => storage.Log(ex is LauncherException le ? le.Code : "GAME_OPERATION_FAILED");
-        saves.Conflict += _ => storage.Log("SAVE_CONFLICT");
+        saves.Conflict += _ =>
+        {
+            storage.Log("SAVE_CONFLICT");
+            runtimeAlerts.Enqueue(locale.Error("SAVE_CONFLICT"));
+        };
         LauncherLog.Info("Worker", "Tauri bridge worker initialized");
     }
 
@@ -71,7 +76,7 @@ internal sealed class LauncherHost : IDisposable
         return command switch
         {
             "get_public_state" => await PublicState(),
-            "get_runtime_state" => RuntimeState(),
+            "get_runtime_state" => RuntimeState(drainEvents: true),
             "get_game_details" => await GameDetails(payload),
             "get_news_item" => await NewsItem(payload),
             "get_achievements" => await GetAchievements(payload),
@@ -143,12 +148,17 @@ internal sealed class LauncherHost : IDisposable
         };
     }
 
-    private object RuntimeState()
+    private object RuntimeState(bool drainEvents = false)
     {
         var toasts = new List<object>();
-        while (achievementToasts.TryDequeue(out var item)) toasts.Add(item);
         var notifications = new List<JsonNode>();
-        while (liveNotifications.TryDequeue(out var notification)) notifications.Add(notification.DeepClone());
+        var alerts = new List<string>();
+        if (drainEvents)
+        {
+            while (achievementToasts.TryDequeue(out var item)) toasts.Add(item);
+            while (liveNotifications.TryDequeue(out var notification)) notifications.Add(notification.DeepClone());
+            while (runtimeAlerts.TryDequeue(out var message)) alerts.Add(message);
+        }
         return new
         {
             user = user?.DeepClone(),
@@ -162,7 +172,8 @@ internal sealed class LauncherHost : IDisposable
                 processId = item.Process.Id
             }).ToArray(),
             achievementToasts = toasts,
-            notifications
+            notifications,
+            alerts
         };
     }
 

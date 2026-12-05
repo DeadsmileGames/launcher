@@ -64,7 +64,7 @@ type DownloadJob = {
 };
 type User = { id?: string; username?: string; email?: string; fullName?: string; avatarUrl?: string; bio?: string; websiteUrl?: string; location?: string };
 type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; preferences?: Loose };
-type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[] };
+type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[]; alerts?: string[] };
 type View = "discover" | "browse" | "news" | "library" | "wishlist";
 type Detail = { kind: "game"; game: Game } | { kind: "news"; news: NewsItem } | null;
 type Drawer = "downloads" | "settings" | "account" | "notifications" | null;
@@ -89,6 +89,11 @@ const localized: Record<string, [string, string]> = {
   "Sign in to continue": ["Entre para continuar", "Inicia sesión para continuar"], "Your library is empty.": ["Sua biblioteca está vazia.", "Tu biblioteca está vacía."],
   "Your wishlist is empty.": ["Sua lista de desejos está vazia.", "Tu lista de deseos está vacía."],
   "No active downloads": ["Nenhum download ativo", "No hay descargas activas"],
+  "Downloads in progress": ["Downloads em andamento", "Descargas en curso"],
+  "Cancel downloads and exit?": ["Cancelar os downloads e sair?", "¿Cancelar las descargas y salir?"],
+  Cancel: ["Cancelar", "Cancelar"], Exit: ["Sair", "Salir"],
+  "Cancelling downloads...": ["Cancelando downloads...", "Cancelando descargas..."],
+  "Close running games before exiting the launcher.": ["Feche os jogos em execução antes de sair do Launcher.", "Cierra los juegos en ejecución antes de salir del Launcher."],
   "Your downloads will appear here": ["Seus downloads aparecerão aqui", "Tus descargas aparecerán aquí"],
   "Download manager": ["Gerenciador de downloads", "Administrador de descargas"],
   "Account activity": ["Atividade da conta", "Actividad de la cuenta"], "You are all caught up.": ["Tudo em dia.", "Estás al día."],
@@ -131,6 +136,8 @@ function translate(language: string, key: string): string {
 
 const emptySnapshot: Snapshot = { games: [], news: [], user: null, installed: [], downloads: [] };
 const emptyRuntime: Runtime = { user: null, installed: [], downloads: [], running: [], achievementToasts: [] };
+const busyDownloadStatuses = new Set(["queued", "downloading", "extracting", "paused", "committing"]);
+const isDownloadBusy = (job: DownloadJob) => busyDownloadStatuses.has(job.status);
 
 const iconPaths: Record<string, ReactNode> = {
   store: <><path d="M3 9.5h18l-1.4-5H4.4L3 9.5Z"/><path d="M5 9.5v10h14v-10M9 19.5v-6h6v6"/><path d="M3 9.5a2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.6 0"/></>,
@@ -262,6 +269,8 @@ function App() {
   const [notifications, setNotifications] = useState<Loose[]>([]);
   const [totpSetup, setTotpSetup] = useState<Loose | null>(null);
   const [preorderGame, setPreorderGame] = useState<Game | null>(null);
+  const [closeConfirm, setCloseConfirm] = useState(false);
+  const [closeCancelling, setCloseCancelling] = useState(false);
   const [preorderForm, setPreorderForm] = useState({ firstName: "", lastName: "", age: "" });
   const [totpToken, setTotpToken] = useState("");
   const [emailForm, setEmailForm] = useState({ email: "", password: "" });
@@ -269,6 +278,10 @@ function App() {
   const [profileForm, setProfileForm] = useState({ username: "", bio: "", websiteUrl: "", location: "" });
   const [updates, setUpdates] = useState<Loose | null>(null);
   const callbackSeen = useRef(new Set<string>());
+  const runtimeRef = useRef<Runtime>(emptyRuntime);
+  const downloadsRef = useRef<DownloadJob[]>([]);
+  const allowWindowClose = useRef(false);
+  const closeCancellingRef = useRef(false);
   const currentWindow = useMemo(() => getCurrentWindow(), []);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [featuredPaused, setFeaturedPaused] = useState(false);
@@ -278,18 +291,50 @@ function App() {
     window.setTimeout(() => setNotice(""), 3800);
   }, []);
 
+  useEffect(() => {
+    runtimeRef.current = runtime;
+    downloadsRef.current = runtime.downloads ?? snapshot.downloads ?? [];
+  }, [runtime, snapshot.downloads]);
+
+  useEffect(() => {
+    let active = true;
+    let unlisten: (() => void) | undefined;
+    void currentWindow.onCloseRequested(event => {
+      if (allowWindowClose.current) return;
+      event.preventDefault();
+      if ((runtimeRef.current.running ?? []).length > 0) {
+        notify(translate(language, "Close running games before exiting the launcher."));
+        return;
+      }
+      if (downloadsRef.current.some(isDownloadBusy)) {
+        setCloseConfirm(true);
+        return;
+      }
+      allowWindowClose.current = true;
+      void currentWindow.close().catch(reason => {
+        allowWindowClose.current = false;
+        notify(String(reason));
+      });
+    }).then(dispose => {
+      if (active) unlisten = dispose;
+      else dispose();
+    }).catch(reason => notify(String(reason)));
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [currentWindow, language, notify]);
+
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const result = await core<Snapshot>("get_public_state", { language });
       setSnapshot(result);
-      setRuntime({
-        ...emptyRuntime,
-        user: result.user,
-        installed: result.installed ?? [],
-        downloads: result.downloads ?? [],
-      });
+      const nextRuntime = { ...emptyRuntime, user: result.user, installed: result.installed ?? [], downloads: result.downloads ?? [] };
+      runtimeRef.current = nextRuntime;
+      downloadsRef.current = nextRuntime.downloads;
+      setRuntime(nextRuntime);
     } catch (reason) {
       setError(String(reason));
     } finally {
@@ -300,7 +345,10 @@ function App() {
   const refreshRuntime = useCallback(async () => {
     try {
       const result = await core<Runtime>("get_runtime_state");
+      runtimeRef.current = result;
+      downloadsRef.current = result.downloads ?? [];
       setRuntime(result);
+      if (result.alerts?.length) result.alerts.forEach(message => notify(message));
       if (result.notifications?.length) {
         setNotifications(previous => [...result.notifications!, ...previous].filter((item, index, all) =>
           all.findIndex(other => other.id === item.id) === index).slice(0, 50));
@@ -675,6 +723,38 @@ function App() {
     } catch (reason) { notify(String(reason)); }
   };
 
+  const exitAfterCancellingDownloads = async () => {
+    if (closeCancellingRef.current) return;
+    closeCancellingRef.current = true;
+    setCloseCancelling(true);
+    try {
+      if ((runtimeRef.current.running ?? []).length > 0) {
+        setCloseConfirm(false);
+        notify(translate(language, "Close running games before exiting the launcher."));
+        return;
+      }
+      const activeDownloads = downloadsRef.current.filter(isDownloadBusy);
+      await Promise.all(activeDownloads.map(job => core("cancel_download", { gameId: job.gameId })));
+      while (true) {
+        const latest = await core<Runtime>("get_runtime_state");
+        runtimeRef.current = latest;
+        downloadsRef.current = latest.downloads ?? [];
+        setRuntime(latest);
+        if (!downloadsRef.current.some(isDownloadBusy)) break;
+        await new Promise<void>(resolve => window.setTimeout(resolve, 100));
+      }
+      setCloseConfirm(false);
+      allowWindowClose.current = true;
+      await currentWindow.close();
+    } catch (reason) {
+      allowWindowClose.current = false;
+      notify(String(reason));
+    } finally {
+      closeCancellingRef.current = false;
+      setCloseCancelling(false);
+    }
+  };
+
   const downloadAction = async (job: DownloadJob, action: "pause" | "resume" | "cancel") => {
     try {
       await core(action + "_download", { gameId: job.gameId });
@@ -803,7 +883,7 @@ function App() {
           </div>
 
           <div className="sidebar-bottom">
-            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label="Downloads"><Icon name="download"/><span>{t("Downloads")}</span><b>{jobs.filter(job => ["queued", "downloading", "extracting", "paused"].includes(job.status)).length || ""}</b></button>
+            <button className="sidebar-bottom-button" onClick={() => setDrawer("downloads")} aria-label="Downloads"><Icon name="download"/><span>{t("Downloads")}</span><b>{jobs.filter(isDownloadBusy).length || ""}</b></button>
             <button className="sidebar-bottom-button" onClick={() => setDrawer("settings")} aria-label="Settings"><Icon name="settings"/><span>{t("Settings")}</span></button>
           </div>
         </aside>
@@ -1155,6 +1235,14 @@ function App() {
           )}
         </div>
       )}
+
+      {closeConfirm && <div className="preorder-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !closeCancelling) setCloseConfirm(false); }}>
+        <section className="preorder-modal" role="dialog" aria-modal="true" aria-labelledby="close-confirm-title">
+          <div className="preorder-modal-head"><div><span className="eyebrow">{t("Download manager")}</span><h2 id="close-confirm-title">{t("Downloads in progress")}</h2></div><button className="icon-button" disabled={closeCancelling} onClick={() => setCloseConfirm(false)} aria-label="Close"><Icon name="close"/></button></div>
+          <p className="account-hint">{t("Cancel downloads and exit?")}</p>
+          <div className="preorder-modal-actions"><button className="secondary-action" disabled={closeCancelling} onClick={() => setCloseConfirm(false)}>{t("Cancel")}</button><button className="primary-action" disabled={closeCancelling} onClick={() => void exitAfterCancellingDownloads()}>{closeCancelling ? t("Cancelling downloads...") : t("Exit")}</button></div>
+        </section>
+      </div>}
 
       {preorderGame && <div className="preorder-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPreorderGame(null); }}>
         <form className="preorder-modal" onSubmit={event => { event.preventDefault(); void submitPreorder(); }}>

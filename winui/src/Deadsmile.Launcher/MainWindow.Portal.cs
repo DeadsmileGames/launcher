@@ -369,7 +369,11 @@ public sealed partial class MainWindow
         if (originalPage == "news" && page == "news")
         {
             while (newsItems.Length < previouslyLoadedNews && newsHasMore)
+            {
+                var previousCount = newsItems.Length;
                 await LoadMoreNews(renderNewsPage: false);
+                if (newsItems.Length == previousCount) break;
+            }
         }
 
         if (page is "news" or "wishlist")
@@ -392,7 +396,7 @@ public sealed partial class MainWindow
     {
         if (page != "explore" || !newsHasMore || newsLoading || HomeNewsScroll.ScrollableWidth <= 0) return;
         if (HomeNewsScroll.ScrollableWidth - HomeNewsScroll.HorizontalOffset <= 360)
-            await Guard(LoadMoreNews);
+            await Guard(() => LoadMoreNews());
     }
 
     private async void ContentPageViewChanged(object sender, ScrollViewerViewChangedEventArgs e)

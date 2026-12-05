@@ -714,6 +714,7 @@ function App() {
       notify(language === "pt-BR" ? "O download ainda não está disponível." : language === "es" ? "La descarga todavía no está disponible." : "The download is not available yet.");
       return;
     }
+    if (!snapshot.user) { await signIn(); return; }
     try {
       await core("enqueue_download", { gameId: game.id });
       await refreshRuntime();

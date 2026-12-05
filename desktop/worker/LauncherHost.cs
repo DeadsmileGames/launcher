@@ -427,11 +427,28 @@ internal sealed class LauncherHost : IDisposable
         return await api.Delete("/preorders/" + slug);
     }
 
-    private object EnqueueDownload(JsonObject payload)
+    private async Task<object> EnqueueDownload(JsonObject payload)
     {
+        RequireAccount();
         var game = FindGame(payload);
         if (!game.IsReleased) throw new LauncherException("GAME_NOT_RELEASED");
         if (!game.DownloadAvailable) throw new LauncherException("GAME_RELEASE_NOT_CONFIGURED");
+
+        if (game.Data.S("accessType").Equals("free", StringComparison.OrdinalIgnoreCase) && !game.InLibrary)
+        {
+            await api.Post("/library/" + Urls.Id(game.Id), new { });
+            if (game.Data is JsonObject data)
+            {
+                data["owned"] = true;
+                data["inLibrary"] = true;
+            }
+        }
+        else if (game.Data.S("accessType").Equals("paid", StringComparison.OrdinalIgnoreCase) &&
+                 !game.Data.B("owned"))
+        {
+            throw new LauncherException("GAME_ACCESS_UNAVAILABLE");
+        }
+
         downloads.Enqueue(game);
         return RuntimeState();
     }

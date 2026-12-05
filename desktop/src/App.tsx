@@ -80,7 +80,7 @@ type DownloadJob = {
 };
 type User = { id?: string; username?: string; email?: string; fullName?: string; avatarUrl?: string; bio?: string; websiteUrl?: string; location?: string };
 type Snapshot = { games: Game[]; news: NewsItem[]; user: User | null; installed: Installed[]; downloads: DownloadJob[]; playtime?: Record<string, number>; preferences?: Loose };
-type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[]; alerts?: string[] };
+type Runtime = { user: User | null; installed: Installed[]; downloads: DownloadJob[]; running: { gameId: string; title: string; startedAt?: string }[]; achievementToasts: { gameId: string; achievement: Loose }[]; notifications?: Loose[]; alerts?: string[] };
 type View = "discover" | "browse" | "news" | "library" | "wishlist";
 type Detail = { kind: "game"; game: Game } | { kind: "news"; news: NewsItem } | null;
 type Drawer = "downloads" | "settings" | "account" | "notifications" | null;
@@ -818,14 +818,16 @@ function App() {
       }
       const activeDownloads = downloadsRef.current.filter(isDownloadBusy);
       await Promise.all(activeDownloads.map(job => core("cancel_download", { gameId: job.gameId })));
-      while (true) {
+      let finished = false;
+      for (let attempt = 0; attempt < 120; attempt += 1) {
         const latest = await core<Runtime>("get_runtime_state");
         runtimeRef.current = latest;
         downloadsRef.current = latest.downloads ?? [];
         setRuntime(latest);
-        if (!downloadsRef.current.some(isDownloadBusy)) break;
+        if (!downloadsRef.current.some(isDownloadBusy)) { finished = true; break; }
         await new Promise<void>(resolve => window.setTimeout(resolve, 100));
       }
+      if (!finished) throw new Error("DOWNLOAD_CANCELLATION_TIMEOUT");
       setCloseConfirm(false);
       allowWindowClose.current = true;
       await currentWindow.close();
@@ -1041,11 +1043,15 @@ function App() {
                 {detailLoading && <div className="detail-loading">Loading details…</div>}
                 {detail.kind === "game" && (() => {
                   const game = (detailData as Game | null) ?? detail.game;
-                  const video = safeHttpsUrl(game.backgroundVideo || game.trailerUrl);
+                  const videoCandidate = safeHttpsUrl(game.backgroundVideo || game.trailerUrl);
+                  const video = videoCandidate && /\.mp4$/i.test(new URL(videoCandidate).pathname) ? videoCandidate : "";
                   const screenshots = screenshotsOf(game);
                   const installed = installedIds.has(game.id);
                   const inWishlist = wishlistIds.has(game.id);
-                  const playedSeconds = snapshot.playtime?.[game.id] ?? 0;
+                  const storedPlaytime = snapshot.playtime?.[game.id] ?? 0;
+                  const runningSession = runtime.running.find(item => item.gameId === game.id);
+                  const livePlaytime = runningSession?.startedAt ? Math.max(0, (clockNow - new Date(runningSession.startedAt).getTime()) / 1000) : 0;
+                  const playedSeconds = storedPlaytime + livePlaytime;
                   const releaseCountdown = game.status !== "released" ? formatReleaseCountdown(game.releaseAt, clockNow, language) : "";
                   return (
                     <>
@@ -1100,28 +1106,40 @@ function App() {
                         <div><span className="eyebrow">{t("Store information")}</span><h2>Microsoft Store</h2></div>
                         {(() => {
                           const store = game.microsoftStore ?? {};
-                          const ratings = Array.isArray(store.ratings) ? store.ratings : [];
-                          const rating = (store.primaryRating && typeof store.primaryRating === "object" ? store.primaryRating : ratings[0]) as Loose | undefined;
-                          const ratingSystem = String(rating?.system ?? rating?.ratingSystem ?? rating?.name ?? "");
+                          const ratings = [
+                            ...(store.primaryRating && typeof store.primaryRating === "object" ? [store.primaryRating as Loose] : []),
+                            ...(Array.isArray(store.ratings) ? store.ratings : [])
+                          ];
+                          const targetSystem = language === "pt-BR" ? "DJCTQ" : language === "es" ? "PEGI" : "ESRB";
+                          const rating = ratings.find(item =>
+                            String(item.system ?? "").toUpperCase() === targetSystem ||
+                            String(item.id ?? "").toUpperCase().startsWith(targetSystem + ":")
+                          );
+                          const ratingSystem = String(rating?.system ?? targetSystem);
                           const ratingLabel = String(rating?.rating ?? rating?.value ?? rating?.label ?? "");
-                          const ratingDescription = String(rating?.description ?? rating?.contentDescriptor ?? "");
+                          const ratingDescription = String(rating?.description ?? rating?.label ?? "");
                           const ratingImage = safeHttpsUrl(rating?.imageUrl ?? rating?.image ?? rating?.iconUrl);
                           const storeUrl = safeHttpsUrl(store.storeUrl ?? store.url);
                           const privacyUrl = safeHttpsUrl(store.privacyUrl);
+                          const publisher = String(store.publisher ?? store.developer ?? "");
+                          const publisherUrl = publisher ? "https://apps.microsoft.com/search/publisher?name=" + encodeURIComponent(publisher) + "&hl=" + encodeURIComponent(language) + "&gl=" + (language === "pt-BR" ? "BR" : language === "es" ? "ES" : "US") : "";
+                          const releaseNotes = Array.isArray(store.releaseNotes) ? store.releaseNotes.map(note => String(note)).join("\n") : String(store.releaseNotes ?? "");
                           return <div className="store-info-content">
                             <div className="store-rating">
                               {ratingImage ? <img src={ratingImage} alt={ratingSystem + " " + ratingLabel}/> : <span className="rating-pending">{t("Pending rating")}</span>}
-                              <div><strong>{ratingSystem || "Age rating"} {ratingLabel}</strong><small>{ratingDescription || (store.stale ? "Store metadata may be out of date." : "")}</small></div>
+                              <div><strong>{ratingSystem} {ratingLabel}</strong><small>{ratingDescription || (store.stale ? "Store metadata may be out of date." : "")}</small></div>
                             </div>
                             <div className="store-meta">
                               {store.version && <small>{t("Version")}: {String(store.version)}</small>}
-                              {store.lastUpdated && <small>{t("Last updated")}: {displayDate(store.lastUpdated)}</small>}
+                              {store.updatedAt && <small>{t("Last updated")}: {displayDate(store.updatedAt)}</small>}
                               {store.stale && <small>{language === "pt-BR" ? "Informações da loja podem estar desatualizadas." : "Store information may be out of date."}</small>}
                             </div>
-                            {store.releaseNotes && <p className="store-release-notes">{String(store.releaseNotes)}</p>}
+                            {releaseNotes && <p className="store-release-notes">{releaseNotes}</p>}
                             <div className="store-links">
                               {storeUrl && <button className="secondary-action" onClick={() => void openUrl(storeUrl)}>{t("View in Microsoft Store")}</button>}
                               {privacyUrl && <button className="text-action" onClick={() => void openUrl(privacyUrl)}>{t("Privacy policy")}</button>}
+                              {publisherUrl && <button className="text-action" onClick={() => void openUrl(publisherUrl)}>{language === "pt-BR" ? "Mais deste publicador" : language === "es" ? "Más de este editor" : "More from this publisher"}</button>}
+                              {!rating && targetSystem === "ESRB" && <button className="text-action" onClick={() => void openUrl("https://www.esrb.org/ratings-guide/")}>Visit ESRB ratings guide</button>}
                             </div>
                           </div>;
                         })()}

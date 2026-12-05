@@ -8,7 +8,7 @@ A UI segue as quatro imagens de referência fornecidas: WinUI 3 Gallery, página
 | Corpo e superfícies | EDS neutral.200 (`#202024`), surface low (`#28282C`) e surface medium (`#303034`); cards EDS com raio 12 px e borda faint. |
 | Barra superior | TitleBar nativo, EDS SearchInput de 36 px com magnifier oficial, e PersonPicture com MenuFlyout. O botão da foto abre Configurações; o menu separa Configurações de Minha conta. |
 | Tipografia | Escala EDS high-density: UI 12/14 px, caption 11 px, subtítulo 18 px e títulos 28/36 px. Família `Inter` definida como primeira opção; Windows usa fallback se a família não estiver instalada. |
-| Entrada | Boot de pelo menos três segundos e verificação do catálogo público; visitante entra direto. Login/2FA em ContentDialog com controles padrão. |
+| Entrada | Boot de pelo menos três segundos e verificação do catálogo público; visitante entra direto. Autenticação no site pelo navegador com state + PKCE e retorno por protocolo registrado; o Launcher não coleta a senha. |
 | Conta | PersonPicture recebe URL ou imagem embutida validada. O editor de foto tem preview circular, zoom centrado e arraste para reposicionar. Download/executar/wishlist solicitam login por diálogo. Desativar 2FA pede e envia o código atual. |
 | Catálogo/biblioteca | GridView com capa 180×270 DIPs; Poster/BoxArt da Store, depois cover do banco. Tipografia, teclado, foco e rolagem nativos. |
 | Busca | AutoSuggestBox apresenta jogos no popup; se não há jogo correspondente, oferece Configurações. |

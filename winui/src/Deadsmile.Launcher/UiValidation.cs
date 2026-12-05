@@ -62,10 +62,18 @@ internal sealed class UiValidationHandler : HttpMessageHandler
             data = new JsonObject { ["items"] = items, ["pagination"] = J.Obj(("totalPages", 1)) };
         }
         else if (path.EndsWith("/launcher")) data = J.Obj(("screenshots", new[] { J.Obj(("url", "https://fixture.invalid/launcher.png")) }));
-        else if (path.EndsWith("/newswire")) data = new JsonArray(Enumerable.Range(1, 8).Select(index => (JsonNode?)J.Obj(
-            ("id", "news-ci-" + index), ("slug", "a-new-adventure-" + index),
-            ("title", "Uma nova aventura " + index), ("excerpt", "Notícias da biblioteca " + index),
-            ("image", "https://fixture.invalid/news.png"))).ToArray());
+        else if (path.EndsWith("/newswire"))
+        {
+            var offsetParameter = request.RequestUri.Query.TrimStart('?').Split('&')
+                .FirstOrDefault(value => value.StartsWith("offset=", StringComparison.Ordinal));
+            var offset = offsetParameter is not null && int.TryParse(offsetParameter["offset=".Length..], out var parsedOffset)
+                ? parsedOffset : 0;
+            var count = offset == 0 ? 24 : offset == 24 ? 4 : 0;
+            data = new JsonArray(Enumerable.Range(offset + 1, count).Select(index => (JsonNode?)J.Obj(
+                ("id", "news-ci-" + index), ("slug", "a-new-adventure-" + index),
+                ("title", "Uma nova aventura " + index), ("excerpt", "Notícias da biblioteca " + index),
+                ("image", "https://fixture.invalid/news.png"))).ToArray());
+        }
         else if (path.Contains("/newswire/")) data = J.Obj(("slug", "a-new-adventure"), ("title", "Uma nova aventura"), ("excerpt", "Notícias da biblioteca"), ("body", "<p>Conteúdo seguro de teste.</p>"), ("image", "https://fixture.invalid/news.png"));
         else if (path.EndsWith("/wishlist")) data = new JsonArray { GameData() };
         else if (path.EndsWith("/videos")) data = new JsonArray { J.Obj(("title", "Trailer"), ("video_url", "https://fixture.invalid/video.mp4")) };
@@ -167,7 +175,7 @@ public sealed partial class MainWindow
             Check(User is null && Shell.Visibility == Visibility.Visible, "Guests enter directly after a successful public API boot");
             Check(BootPanel.Visibility == Visibility.Collapsed && AppTitleBar.IsBackButtonVisible, "Boot completes and back button remains visible");
             Check(AccountActionLabel.Text == Locale.T("Sign in"), "Guest account button offers sign-in");
-            Check(HomeNewsRows.Children.Count == 8, "Newswire home section renders every story returned in the first page");
+            Check(HomeNewsRows.Children.Count == 24, "Newswire home section renders the complete first page of 24 stories");
             await Capture("01-guest-explore");
             var gate = RequireAccount(); await Task.Delay(500); Check(User is null, "Download account gate does not silently sign in");
             Check(accountDialog is not null, "Account benefits use a native ContentDialog");
@@ -382,8 +390,21 @@ public sealed partial class MainWindow
             {
                 Shell.SelectedItem = item; await Task.Delay(500);
                 Check(page == expected && ContentPage.Visibility == Visibility.Visible && ContentRows.Children.Count > 0, "Connected native page: " + expected);
-                if (expected == "news" && ContentRows.Children.OfType<Grid>().FirstOrDefault() is { } newsGrid)
+                if (expected == "news" && ContentRows.Children.OfType<Grid>().FirstOrDefault() is { } initialNewsGrid)
                 {
+                    var previousCount = newsItems.Length;
+                    var probeOffset = Math.Min(120, Math.Max(0, ContentPage.ScrollableHeight - 500));
+                    ContentPage.ChangeView(null, probeOffset, null, true);
+                    await Task.Delay(150);
+                    var preservedOffset = ContentPage.VerticalOffset;
+                    ContentPage.ChangeView(null, ContentPage.ScrollableHeight, null, true);
+                    await Task.Delay(650);
+                    var newsGrid = ContentRows.Children.OfType<Grid>().FirstOrDefault();
+                    Check(newsItems.Length == previousCount + 4 && newsGrid?.Children.Count == previousCount + 4,
+                        "Newswire loads the next API page without dropping stories");
+                    Check(Math.Abs(ContentPage.VerticalOffset - preservedOffset) <= 3,
+                        "Newswire pagination preserves the reading position instead of jumping to the top");
+                    if (newsGrid is null) throw new InvalidOperationException("Newswire grid disappeared after paging");
                     var wideColumns = newsGrid.ColumnDefinitions.Count;
                     var wideViewport = PageLayout.ActualWidth;
                     Check(wideColumns >= 3, $"Newswire uses three columns at the wide viewport ({wideViewport:0} DIPs, {wideColumns} columns)");

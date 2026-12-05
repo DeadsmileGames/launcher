@@ -372,8 +372,10 @@ check("newsItems.Take(2)" not in portal_code and
       "newsOffset" in portal_code and
       "HomeNewsScrollChanged" in portal_code and
       "ContentPageViewChanged" in portal_code and
+      "Math.Min(previousOffset, ContentPage.ScrollableHeight)" in portal_code and
+      "Newswire pagination preserves the reading position instead of jumping to the top" in (launcher / "UiValidation.cs").read_text(encoding="utf-8") and
       'x:Name="HomeNewsScroll"' in main_xaml,
-      "Newswire uses paginated lazy loading instead of truncating Home to two posts")
+      "Newswire uses paginated lazy loading, displays every story and preserves the reading position")
 check("NavigationViewPaneDisplayMode.Auto" in appearance_code and
       "UpdateAdaptiveNavigation();" in appearance_code and
       "UpdateAdaptiveNavigation();" in main_code and

@@ -339,7 +339,16 @@ public sealed partial class MainWindow
                 foreach (var item in additions) HomeNewsRows.Children.Add(NewsCard(item, 300));
                 HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome
                     ? Visibility.Visible : Visibility.Collapsed;
-                if (page == "news") await RenderContentPage();
+                if (page == "news")
+                {
+                    var previousOffset = ContentPage.VerticalOffset;
+                    await RenderContentPage();
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        ContentRows.UpdateLayout();
+                        ContentPage.ChangeView(null, Math.Min(previousOffset, ContentPage.ScrollableHeight), null, true);
+                    });
+                }
             }
             if (batch.Length == 0) newsHasMore = false;
         }

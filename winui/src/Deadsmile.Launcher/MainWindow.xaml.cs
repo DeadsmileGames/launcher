@@ -353,7 +353,7 @@ public sealed partial class MainWindow : Window
         AppTitleBar.IsBackButtonVisible = true;
         AppTitleBar.IsBackButtonEnabled = selected is not null || page != "explore" || history.Count > 0;
         ContentPage.Visibility = selected is null && page is "wishlist" or "news" ? Visibility.Visible : Visibility.Collapsed;
-        HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome && newsItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HomeNews.Visibility = page == "explore" && !browseMode && Preferences.ShowNewswireOnHome && newsItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (selected is null) UpdateHomeHeroControls();
         CollapseLabel.Visibility = Shell.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
         if (ContentPage.Visibility == Visibility.Visible) UI(RenderContentPage);
@@ -568,7 +568,7 @@ public sealed partial class MainWindow : Window
         if (int.TryParse(((Button)sender).Tag?.ToString(), out var index) && index >= 0 && index < featuredGames.Length && featuredGames[index] is { } game)
             await LoadDetail(game);
     }
-    private void FilterChanged(object sender, RoutedEventArgs e) { if (ready) RenderCatalog(); }
+    private void FilterChanged(object sender, RoutedEventArgs e) { if (ready && !changingBrowseFilters) RenderCatalog(); }
     private async void GameClick(object sender, ItemClickEventArgs e)
     { if (e.ClickedItem is Game game) await LoadDetail(game); }
     private async Task LoadDetail(Game game)

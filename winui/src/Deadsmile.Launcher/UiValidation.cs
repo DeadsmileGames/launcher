@@ -390,6 +390,12 @@ public sealed partial class MainWindow
             {
                 Shell.SelectedItem = item; await Task.Delay(500);
                 Check(page == expected && ContentPage.Visibility == Visibility.Visible && ContentRows.Children.Count > 0, "Connected native page: " + expected);
+                if (expected == "wishlist")
+                {
+                    await RefreshLiveContent();
+                    Check(page == "wishlist" && ContentRows.Children.Count > 0,
+                        "Live content refresh re-renders the open Wishlist page");
+                }
                 if (expected == "news" && ContentRows.Children.OfType<Grid>().Any())
                 {
                     var previousCount = newsItems.Length;
@@ -401,6 +407,14 @@ public sealed partial class MainWindow
                         "Newswire loads the next API page without dropping stories");
                     Check(Math.Abs(ContentPage.VerticalOffset - preservedOffset) <= 3,
                         "Newswire pagination preserves the reading position instead of jumping to the top");
+                    var liveOffset = ContentPage.VerticalOffset;
+                    await RefreshLiveContent();
+                    await Task.Delay(100);
+                    var liveGrid = ContentRows.Children.OfType<Grid>().FirstOrDefault();
+                    Check(newsItems.Length == previousCount + 4 && liveGrid?.Children.Count == previousCount + 4,
+                        "Live Newswire refresh retains all previously loaded pages");
+                    Check(Math.Abs(ContentPage.VerticalOffset - Math.Min(liveOffset, ContentPage.ScrollableHeight)) <= 3,
+                        "Live Newswire refresh preserves the reading position");
                     if (newsGrid is null) throw new InvalidOperationException("Newswire grid disappeared after paging");
                     var wideColumns = newsGrid.ColumnDefinitions.Count;
                     var wideViewport = PageLayout.ActualWidth;

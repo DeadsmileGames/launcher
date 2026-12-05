@@ -299,7 +299,7 @@ public sealed partial class MainWindow
         };
         target?.StartBringIntoView();
     }
-    private async Task LoadNews()
+    private async Task LoadNews(bool renderNewsPage = true)
     {
         newsItems = [];
         newsOffset = 0;
@@ -307,12 +307,12 @@ public sealed partial class MainWindow
         newsLoading = false;
         loadedNewsKeys.Clear();
         HomeNewsRows.Children.Clear();
-        await LoadMoreNews();
+        await LoadMoreNews(renderNewsPage);
         HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome && newsItems.Length > 0
             ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async Task LoadMoreNews()
+    private async Task LoadMoreNews(bool renderNewsPage = true)
     {
         const int pageSize = 24;
         if (newsLoading || !newsHasMore || newsOffset > 10_000) return;
@@ -339,7 +339,7 @@ public sealed partial class MainWindow
                 foreach (var item in additions) HomeNewsRows.Children.Add(NewsCard(item, 300));
                 HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome
                     ? Visibility.Visible : Visibility.Collapsed;
-                if (page == "news")
+                if (page == "news" && renderNewsPage)
                 {
                     var previousOffset = ContentPage.VerticalOffset;
                     await RenderContentPage();
@@ -355,6 +355,37 @@ public sealed partial class MainWindow
             if (batch.Length == 0) newsHasMore = false;
         }
         finally { newsLoading = false; }
+    }
+
+    private async Task RefreshLiveContent()
+    {
+        var originalPage = page;
+        var previouslyLoadedNews = newsItems.Length;
+        var previousOffset = originalPage == "news" ? ContentPage.VerticalOffset : 0;
+
+        await Refresh();
+        await LoadNews(renderNewsPage: false);
+
+        if (originalPage == "news" && page == "news")
+        {
+            while (newsItems.Length < previouslyLoadedNews && newsHasMore)
+                await LoadMoreNews(renderNewsPage: false);
+        }
+
+        if (page is "news" or "wishlist")
+        {
+            await RenderContentPage();
+            if (page == "news")
+            {
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (page != "news") return;
+                    ContentRows.UpdateLayout();
+                    ContentPage.UpdateLayout();
+                    ContentPage.ChangeView(null, Math.Min(previousOffset, ContentPage.ScrollableHeight), null, true);
+                });
+            }
+        }
     }
 
     private async void HomeNewsScrollChanged(object sender, ScrollViewerViewChangedEventArgs e)

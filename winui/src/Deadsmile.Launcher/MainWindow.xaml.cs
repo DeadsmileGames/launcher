@@ -103,7 +103,7 @@ public sealed partial class MainWindow : Window
             try { DesktopIntegration.Shortcut(install, game); } catch { Notify(Locale.Error("GAME_SHORTCUT_CREATE_FAILED")); }
             await Refresh(); RefreshGameActions();
         });
-        live.Changed += () => UI(async () => { await Refresh(); await LoadNews(); });
+        live.Changed += () => UI(RefreshLiveContent);
         live.EventReceived += item => UI(() => { ContentNotification(item); return Task.CompletedTask; });
         downloadTimer = DispatcherQueue.CreateTimer(); downloadTimer.Interval = TimeSpan.FromMilliseconds(250);
         downloadTimer.Tick += (_, _) =>

@@ -380,6 +380,11 @@ check("PasswordBox.Password" not in main_code and "CodeBox" not in main_code and
       "EmailBox" not in main_code and "AccountEmailPassword" in main_xaml and
       "BrowserSignInClick" in main_xaml and "LoginButton" in main_code,
       "Direct username, password and TOTP controls are removed from the launcher sign-in flow")
+check("RefreshLiveContent" in main_code and
+      "live.Changed" in main_code and "LoadNews(renderNewsPage: false)" in portal_code and
+      "if (page is \"news\" or \"wishlist\")" in portal_code and
+      "Live Newswire refresh retains all previously loaded pages" in (launcher / "UiValidation.cs").read_text(encoding="utf-8"),
+      "Live changes refresh the visible Newswire/Wishlist views without dropping loaded stories")
 check("NavigationViewPaneDisplayMode.Auto" in appearance_code and
       "UpdateAdaptiveNavigation();" in appearance_code and
       "UpdateAdaptiveNavigation();" in main_code and

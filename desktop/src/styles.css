@@ -1069,3 +1069,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
 }
+
+
+/* Library and wishlist use the same spacing rhythm without a filter rail. */
+.store-toolbar-library { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 16px; }
+.store-toolbar-library h1 { margin:0; color:var(--text); font-size:clamp(18px,1.25vw,22px); line-height:1.2; letter-spacing:-.02em; font-weight:600; }
+.store-toolbar-library .toolbar-controls { display:flex; align-items:center; gap:10px; }

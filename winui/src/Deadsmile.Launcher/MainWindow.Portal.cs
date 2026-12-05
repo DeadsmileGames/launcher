@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -22,7 +24,8 @@ namespace Deadsmile.Launcher;
 public sealed partial class MainWindow
 {
     private bool booting = true;
-    private ContentDialog? loginDialog;
+    private string? pendingLauncherAuthState;
+    private string? pendingLauncherAuthVerifier;
     private ContentDialog? accountDialog;
     private ContentDialog? newsDialog;
     private bool newsDialogOpening;
@@ -47,7 +50,7 @@ public sealed partial class MainWindow
     private async Task StartBoot()
     {
         if (booting && BootRing.IsActive && BootRetry.Visibility == Visibility.Collapsed && Catalog.Length > 0) return;
-        booting = true; BootPanel.Visibility = Visibility.Visible; Shell.Visibility = Visibility.Collapsed; LoginPanel.Visibility = Visibility.Collapsed;
+        booting = true; BootPanel.Visibility = Visibility.Visible; Shell.Visibility = Visibility.Collapsed;
         BootPanel.Opacity = 1; BootRing.IsActive = true; BootRing.Visibility = Visibility.Visible;
         BootErrorPhrase.Visibility = BootErrorCode.Visibility = BootRetry.Visibility = Visibility.Collapsed;
         SearchBox.Visibility = AccountButton.Visibility = Visibility.Collapsed;
@@ -94,18 +97,110 @@ public sealed partial class MainWindow
         try { choice = await dialog.ShowAsync(); } finally { accountDialog = null; }
         return choice == ContentDialogResult.Primary && await OpenSignIn();
     }
-    private async Task<bool> OpenSignIn()
+    private Task<bool> OpenSignIn()
     {
-        if (User is not null) return true;
-        if (loginDialog is not null) return false;
-        LoginHeading.Text = Locale.T("Sign in"); twoFactor = false; CredentialsPanel.Visibility = Visibility.Visible;
-        CodeBox.Visibility = LoginBackButton.Visibility = ResendButton.Visibility = Visibility.Collapsed;
-        PasswordBox.Password = CodeBox.Text = ""; LoginButton.Content = Locale.T("Sign in"); LoginError.IsOpen = false;
-        LoginPanel.Content = null; LoginLayout.MinHeight = 0; LoginLayout.Padding = new Thickness(0);
-        var scroll = new ScrollViewer { Content = LoginLayout, MaxHeight = Math.Max(240, Root.XamlRoot.Size.Height - 180), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        loginDialog = new ContentDialog { XamlRoot = Root.XamlRoot, RequestedTheme = UiTheme, Content = scroll, CloseButtonText = Locale.T("Cancel") };
-        try { await loginDialog.ShowAsync(); return User is not null; }
-        finally { loginDialog = null; scroll.Content = null; LoginPanel.Content = LoginLayout; PasswordBox.Password = CodeBox.Text = ""; }
+        if (User is not null) return Task.FromResult(true);
+
+        var state = CreateBrowserAuthSecret();
+        var verifier = CreateBrowserAuthSecret();
+        var challenge = ToBase64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+        pendingLauncherAuthState = state;
+        pendingLauncherAuthVerifier = verifier;
+
+        var url = Urls.Website.TrimEnd('/') + "/login?client=launcher&state=" +
+            Uri.EscapeDataString(state) + "&code_challenge=" + Uri.EscapeDataString(challenge);
+        try
+        {
+            DesktopIntegration.Open(url);
+            Notify(Locale.T("Sign in opened in your browser. Complete the process there and return here."),
+                InfoBarSeverity.Informational);
+        }
+        catch
+        {
+            pendingLauncherAuthState = null;
+            pendingLauncherAuthVerifier = null;
+            throw;
+        }
+        return Task.FromResult(false);
+    }
+
+    private static string CreateBrowserAuthSecret() =>
+        ToBase64Url(RandomNumberGenerator.GetBytes(32));
+
+    private static string ToBase64Url(byte[] value) =>
+        Convert.ToBase64String(value).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    private static bool FixedTimeTextEquals(string left, string right)
+    {
+        var a = Encoding.UTF8.GetBytes(left);
+        var b = Encoding.UTF8.GetBytes(right);
+        return a.Length == b.Length && CryptographicOperations.FixedTimeEquals(a, b);
+    }
+
+    private static bool TryReadLauncherAuthCallback(string value, out string code, out string state)
+    {
+        code = "";
+        state = "";
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+            !uri.Scheme.Equals("deadsmile", StringComparison.OrdinalIgnoreCase) ||
+            !uri.Host.Equals("auth", StringComparison.OrdinalIgnoreCase) ||
+            uri.AbsolutePath != "/callback" || !uri.IsDefaultPort ||
+            uri.UserInfo.Length > 0 || uri.Fragment.Length > 0)
+            return false;
+
+        try
+        {
+            var query = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries);
+            if (query.Length != 2) return false;
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in query)
+            {
+                var separator = pair.IndexOf('=');
+                if (separator <= 0) return false;
+                var key = Uri.UnescapeDataString(pair[..separator]);
+                var item = Uri.UnescapeDataString(pair[(separator + 1)..]);
+                if (key is not ("code" or "state") || !values.TryAdd(key, item)) return false;
+            }
+            if (values.Count != 2 ||
+                !Regex.IsMatch(values["code"], "^[A-Za-z0-9_-]{43}$") ||
+                !Regex.IsMatch(values["state"], "^[A-Za-z0-9_-]{43}$"))
+                return false;
+            code = values["code"];
+            state = values["state"];
+            return true;
+        }
+        catch (UriFormatException)
+        {
+            return false;
+        }
+    }
+
+    private async Task CompleteBrowserSignIn(string code, string state)
+    {
+        var expectedState = pendingLauncherAuthState;
+        var verifier = pendingLauncherAuthVerifier;
+        pendingLauncherAuthState = null;
+        pendingLauncherAuthVerifier = null;
+
+        if (expectedState is null || verifier is null || !FixedTimeTextEquals(expectedState, state))
+        {
+            Notify(Locale.T("The sign-in request is invalid or expired."));
+            return;
+        }
+
+        try
+        {
+            await Api.Post("/auth/launcher/exchange", new { code, state, codeVerifier = verifier });
+            User = await Api.Get("/auth/me");
+            if (User is null) throw new LauncherException("UNAUTHENTICATED", 401);
+            await Enter();
+        }
+        catch (Exception ex)
+        {
+            User = null;
+            Notify(Locale.Error(ex));
+            UpdateAccount();
+        }
     }
     private void UpdateAccount()
     {

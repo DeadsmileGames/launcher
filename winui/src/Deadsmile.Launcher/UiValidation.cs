@@ -39,7 +39,7 @@ internal sealed class UiValidationHandler : HttpMessageHandler
         JsonNode? data = null; var status = 200;
         if (FailCatalog && path.EndsWith("/games")) status = 503;
         else if (path.EndsWith("/csrf")) data = J.Obj(("token", "ci-layout-token"));
-        else if (path.EndsWith("/auth/launcher-login")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
+        else if (path.EndsWith("/auth/launcher/exchange")) { authenticated = true; data = J.Obj(("id", "ci-layout")); }
         else if (path.EndsWith("/auth/me"))
         { if (authenticated) data = J.Obj(("id", "ci-layout"), ("username", "Conta de teste")); else status = 401; }
         else if (path.EndsWith("/integrations/itch")) data = J.Obj(("configured", true), ("connected", false));
@@ -62,10 +62,18 @@ internal sealed class UiValidationHandler : HttpMessageHandler
             data = new JsonObject { ["items"] = items, ["pagination"] = J.Obj(("totalPages", 1)) };
         }
         else if (path.EndsWith("/launcher")) data = J.Obj(("screenshots", new[] { J.Obj(("url", "https://fixture.invalid/launcher.png")) }));
-        else if (path.EndsWith("/newswire")) data = new JsonArray(Enumerable.Range(1, 8).Select(index => (JsonNode?)J.Obj(
-            ("id", "news-ci-" + index), ("slug", "a-new-adventure-" + index),
-            ("title", "Uma nova aventura " + index), ("excerpt", "Notícias da biblioteca " + index),
-            ("image", "https://fixture.invalid/news.png"))).ToArray());
+        else if (path.EndsWith("/newswire"))
+        {
+            var offsetParameter = request.RequestUri.Query.TrimStart('?').Split('&')
+                .FirstOrDefault(value => value.StartsWith("offset=", StringComparison.Ordinal));
+            var offset = offsetParameter is not null && int.TryParse(offsetParameter["offset=".Length..], out var parsedOffset)
+                ? parsedOffset : 0;
+            var count = offset == 0 ? 24 : offset == 24 ? 4 : 0;
+            data = new JsonArray(Enumerable.Range(offset + 1, count).Select(index => (JsonNode?)J.Obj(
+                ("id", "news-ci-" + index), ("slug", "a-new-adventure-" + index),
+                ("title", "Uma nova aventura " + index), ("excerpt", "Notícias da biblioteca " + index),
+                ("image", "https://fixture.invalid/news.png"))).ToArray());
+        }
         else if (path.Contains("/newswire/")) data = J.Obj(("slug", "a-new-adventure"), ("title", "Uma nova aventura"), ("excerpt", "Notícias da biblioteca"), ("body", "<p>Conteúdo seguro de teste.</p>"), ("image", "https://fixture.invalid/news.png"));
         else if (path.EndsWith("/wishlist")) data = new JsonArray { GameData() };
         else if (path.EndsWith("/videos")) data = new JsonArray { J.Obj(("title", "Trailer"), ("video_url", "https://fixture.invalid/video.mp4")) };
@@ -141,7 +149,8 @@ public sealed partial class MainWindow
                     var offset = (y * bitmap.PixelWidth + x) * 4;
                     Check(bytes[offset] == value && bytes[offset + 1] == value && bytes[offset + 2] == value && bytes[offset + 3] == 255, label + " in " + name);
                 }
-                Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), 32, "Rendered sidebar is 202020");
+                if (Root.ActualWidth > 640 || Shell.IsPaneOpen)
+                    Pixel((int)(4 * scale), (int)((AppTitleBar.ActualHeight + 200) * scale), 32, "Rendered sidebar is 202020");
                 Pixel(bitmap.PixelWidth - 4, bitmap.PixelHeight - 4, 39, "Rendered body is 272727");
             }
             var file = await (await StorageFolder.GetFolderFromPathAsync(output)).CreateFileAsync(name + ".png", CreationCollisionOption.ReplaceExisting);
@@ -167,7 +176,7 @@ public sealed partial class MainWindow
             Check(User is null && Shell.Visibility == Visibility.Visible, "Guests enter directly after a successful public API boot");
             Check(BootPanel.Visibility == Visibility.Collapsed && AppTitleBar.IsBackButtonVisible, "Boot completes and back button remains visible");
             Check(AccountActionLabel.Text == Locale.T("Sign in"), "Guest account button offers sign-in");
-            Check(HomeNewsRows.Children.Count == 2, "Newswire home section shows two compact posts");
+            Check(HomeNewsRows.Children.Count == 24, "Newswire home section renders the complete first page of 24 stories");
             await Capture("01-guest-explore");
             var gate = RequireAccount(); await Task.Delay(500); Check(User is null, "Download account gate does not silently sign in");
             Check(accountDialog is not null, "Account benefits use a native ContentDialog");
@@ -196,8 +205,13 @@ public sealed partial class MainWindow
             Check(loginDialog is not null && LoginPanel.Visibility == Visibility.Collapsed, "Sign-in is a native dialog rather than a separate page");
             Check(LoginButton.Style == (Style)Application.Current.Resources["AccentButtonStyle"], "Login uses native AccentButtonStyle");
             await Capture("03-sign-in-dialog", loginDialog!);
-            EmailBox.Text = "layout@example.invalid"; PasswordBox.Password = "ci-layout-fixture"; await SignIn(); await signingIn; await Task.Delay(300);
-            Check(User is not null && Shell.Visibility == Visibility.Visible, "Native sign-in opens the shell");
+            Check(LoginButton.Content?.ToString() == Locale.T("Continue in browser"), "Sign-in delegates credentials and MFA to the website");
+            var authRequest = LauncherAuthFlow.Create();
+            sessions.SavePendingAuth(authRequest);
+            var callback = new Uri("deadsmile://auth/callback?code=" + new string('a', 43) + "&state=" + authRequest.State);
+            await CompleteBrowserSignIn(callback);
+            await signingIn; await Task.Delay(300);
+            Check(User is not null && Shell.Visibility == Visibility.Visible, "PKCE browser callback establishes and verifies the launcher session");
             Check(AccountActionLabel.Text == Username.Text && AccountActionLabel.Text != Locale.T("Settings"), "Signed-in account control shows the username, not Settings");
             Check(ItchButton.IsEnabled && LogoutButton.IsEnabled, "Account controls re-enable after sign-in");
             Check(Shell is NavigationView && AppTitleBar is TitleBar, "Shell uses native NavigationView and TitleBar");
@@ -332,7 +346,9 @@ public sealed partial class MainWindow
             }
             await GalleryCheck("12-gallery-wide-1280", false);
             await GalleryCheck("14-gallery-square-1280", false, true);
-            await Resize(960, 640); await Capture("07-game-details-960");
+            await Resize(960, 640);
+            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Auto, "Navigation adapts below 1008px");
+            await Capture("07-game-details-960");
             await GalleryCheck("13-gallery-portrait-960", true);
             TitleBackRequested(AppTitleBar, new object());
             Check(DetailPanel.Visibility == Visibility.Collapsed && AppTitleBar.IsBackButtonVisible, "Native back restores the library");
@@ -346,7 +362,13 @@ public sealed partial class MainWindow
             Check(ThemeChoice.Items.Count == 3 && ThemeDarkCard.Visibility == Visibility.Visible && ThemeLightCard.Visibility == Visibility.Visible && ThemeSystemCard.Visibility == Visibility.Visible && AnimationToggle.IsOn && MaterialsToggle.IsOn, "Appearance preferences include three visible visual theme cards");
             await Resize(960, 640); ThemeDarkCard.StartBringIntoView(); await Task.Delay(300); Fits(ThemeDarkCard, "Visual theme cards fit at the 960x640 minimum"); await Capture("10-settings-960");
             SettingsLanguage.StartBringIntoView(); await Task.Delay(300); Fits(SettingsLanguage, "Language setting fits at 800x600");
-            await Resize(640, 480); SettingsLanguage.StartBringIntoView(); await Task.Delay(300); Fits(SettingsLanguage, "Language setting fits at minimum width"); await Capture("11-settings-640");
+            await Resize(640, 480);
+            Check(Shell.PaneDisplayMode == NavigationViewPaneDisplayMode.Auto &&
+                !Shell.IsPaneToggleButtonVisible && AppTitleBar.IsPaneToggleButtonVisible,
+                "Navigation switches to the native minimal mode at 640px");
+            SettingsLanguage.StartBringIntoView(); await Task.Delay(300);
+            Fits(SettingsLanguage, "Language setting fits at minimum width");
+            await Capture("11-settings-640");
             await Resize(1280, 800); ThemeChoice.SelectedIndex = 1; SettingsPanel.ChangeView(null, 0, null, true); await Task.Delay(300);
             Check(Root.RequestedTheme == ElementTheme.Light && ((SolidColorBrush)Root.Background).Color.R > 240, "Light theme applies immediately with native resources");
             var lightPalette = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries["Light"];
@@ -369,8 +391,33 @@ public sealed partial class MainWindow
             {
                 Shell.SelectedItem = item; await Task.Delay(500);
                 Check(page == expected && ContentPage.Visibility == Visibility.Visible && ContentRows.Children.Count > 0, "Connected native page: " + expected);
-                if (expected == "news" && ContentRows.Children.OfType<Grid>().FirstOrDefault() is { } newsGrid)
+                if (expected == "wishlist")
                 {
+                    await RefreshLiveContent();
+                    Check(page == "wishlist" && ContentRows.Children.Count > 0,
+                        "Live content refresh re-renders the open Wishlist page");
+                }
+                if (expected == "news" && ContentRows.Children.OfType<Grid>().Any())
+                {
+                    var previousCount = newsItems.Length;
+                    var preservedOffset = ContentPage.ScrollableHeight;
+                    ContentPage.ChangeView(null, preservedOffset, null, true);
+                    await Task.Delay(650);
+                    var newsGrid = ContentRows.Children.OfType<Grid>().FirstOrDefault();
+                    Check(newsItems.Length == previousCount + 4 && newsGrid?.Children.Count == previousCount + 4,
+                        "Newswire loads the next API page without dropping stories");
+                    Check(Math.Abs(ContentPage.VerticalOffset - preservedOffset) <= 3,
+                        "Newswire pagination preserves the reading position instead of jumping to the top");
+                    var liveOffset = ContentPage.VerticalOffset;
+                    await RefreshLiveContent();
+                    await Task.Delay(100);
+                    var liveGrid = ContentRows.Children.OfType<Grid>().FirstOrDefault();
+                    Check(newsItems.Length == previousCount + 4 && liveGrid?.Children.Count == previousCount + 4,
+                        "Live Newswire refresh retains all previously loaded pages");
+                    Check(Math.Abs(ContentPage.VerticalOffset - Math.Min(liveOffset, ContentPage.ScrollableHeight)) <= 3,
+                        "Live Newswire refresh preserves the reading position");
+                    if (liveGrid is null) throw new InvalidOperationException("Newswire grid disappeared after live refresh");
+                    newsGrid = liveGrid;
                     var wideColumns = newsGrid.ColumnDefinitions.Count;
                     var wideViewport = PageLayout.ActualWidth;
                     Check(wideColumns >= 3, $"Newswire uses three columns at the wide viewport ({wideViewport:0} DIPs, {wideColumns} columns)");

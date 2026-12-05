@@ -28,6 +28,9 @@ public sealed partial class MainWindow
     private bool newsDialogOpening;
     private readonly Stack<(string Page, Game? Game)> history = new();
     private JsonNode[] newsItems = [];
+    private readonly HashSet<string> loadedNewsKeys = new(StringComparer.OrdinalIgnoreCase);
+    private int newsOffset;
+    private bool newsHasMore, newsLoading;
     private Action? arrangeNewswire;
     private void PageLayoutSizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -64,6 +67,12 @@ public sealed partial class MainWindow
             if (MotionEnabled) { var animation = new FadeOutThemeAnimation(); Storyboard.SetTarget(animation, BootRing); var storyboard = new Storyboard(); storyboard.Children.Add(animation); storyboard.Begin(); await Task.Delay(180); }
             BootPanel.Visibility = Visibility.Collapsed; booting = false; await Enter(true);
             if (MotionEnabled) { var animation = new FadeInThemeAnimation(); Storyboard.SetTarget(animation, Shell); var storyboard = new Storyboard(); storyboard.Children.Add(animation); storyboard.Begin(); }
+            if (pendingAuthCallback is { Length: > 0 } pendingCallback &&
+                Uri.TryCreate(pendingCallback, UriKind.Absolute, out var pendingUri))
+            {
+                pendingAuthCallback = null;
+                await CompleteBrowserSignIn(pendingUri);
+            }
         }
         catch (Exception ex)
         {
@@ -77,10 +86,11 @@ public sealed partial class MainWindow
     }
     private async void BootRetryClick(object sender, RoutedEventArgs e) => await StartBoot();
     private async void GuestSignInClick(object sender, RoutedEventArgs e) => await Guard(async () => { await OpenSignIn(); });
+    private async void BrowserSignInClick(object sender, RoutedEventArgs e) => await Guard(StartBrowserSignIn);
     private async Task<bool> RequireAccount()
     {
         if (User is not null) return true;
-        var width = Math.Min(440, Root.XamlRoot.Size.Width - 96);
+        var width = Math.Max(200, Math.Min(440, Root.XamlRoot.Size.Width - 96));
         var content = new StackPanel { Spacing = 16, Width = width };
         var picture = new Image { Width = width, Height = width * 9 / 16, Stretch = Stretch.UniformToFill };
         try { var launcher = await Api.Get("/launcher"); SetImage(picture, launcher.At("screenshots").Items().FirstOrDefault().S("url")); }
@@ -98,14 +108,114 @@ public sealed partial class MainWindow
     {
         if (User is not null) return true;
         if (loginDialog is not null) return false;
-        LoginHeading.Text = Locale.T("Sign in"); twoFactor = false; CredentialsPanel.Visibility = Visibility.Visible;
-        CodeBox.Visibility = LoginBackButton.Visibility = ResendButton.Visibility = Visibility.Collapsed;
-        PasswordBox.Password = CodeBox.Text = ""; LoginButton.Content = Locale.T("Sign in"); LoginError.IsOpen = false;
+        LoginHeading.Text = Locale.T("Sign in");
+        LoginDescription.Text = Locale.T("Sign in securely through the Deadsmile Games website. You will return here when authentication is complete.");
+        LoginButton.Content = Locale.T("Continue in browser");
+        LoginButton.IsEnabled = true;
+        LoginError.IsOpen = false;
         LoginPanel.Content = null; LoginLayout.MinHeight = 0; LoginLayout.Padding = new Thickness(0);
         var scroll = new ScrollViewer { Content = LoginLayout, MaxHeight = Math.Max(240, Root.XamlRoot.Size.Height - 180), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         loginDialog = new ContentDialog { XamlRoot = Root.XamlRoot, RequestedTheme = UiTheme, Content = scroll, CloseButtonText = Locale.T("Cancel") };
         try { await loginDialog.ShowAsync(); return User is not null; }
-        finally { loginDialog = null; scroll.Content = null; LoginPanel.Content = LoginLayout; PasswordBox.Password = CodeBox.Text = ""; }
+        finally
+        {
+            loginDialog = null; scroll.Content = null; LoginPanel.Content = LoginLayout;
+            if (User is null) sessions.ClearPendingAuth();
+        }
+    }
+
+    private Task StartBrowserSignIn()
+    {
+        if (User is not null || authenticating) return Task.CompletedTask;
+        authenticating = true;
+        LoginButton.IsEnabled = false;
+        LoginError.IsOpen = false;
+        try
+        {
+            var request = LauncherAuthFlow.Create();
+            sessions.SavePendingAuth(request);
+            var address = Urls.Website + "/login?client=launcher&state=" +
+                Uri.EscapeDataString(request.State) + "&code_challenge=" + Uri.EscapeDataString(request.CodeChallenge);
+            DesktopIntegration.Open(address);
+            LauncherLog.Info("Auth", "external browser sign-in started; pkce=true");
+        }
+        catch (Exception ex)
+        {
+            sessions.ClearPendingAuth();
+            LoginError.Message = Locale.Error(ex);
+            LoginError.IsOpen = true;
+            LauncherLog.Warning("Auth", $"external browser sign-in could not start; exception={ex.GetType().Name}");
+        }
+        finally
+        {
+            authenticating = false;
+            LoginButton.IsEnabled = true;
+        }
+        return Task.CompletedTask;
+    }
+
+    private async Task CompleteBrowserSignIn(Uri callback)
+    {
+        if (authenticating) return;
+        var pending = sessions.LoadPendingAuth();
+        if (!LauncherAuthFlow.TryParseCallback(callback, out var code, out var state) ||
+            !LauncherAuthFlow.MatchesState(pending, state))
+        {
+            LoginError.Message = Locale.T("This sign-in link is invalid or expired. Start sign-in again.");
+            LoginError.IsOpen = true;
+            if (loginDialog is null) Notify(LoginError.Message);
+            LauncherLog.Warning("Auth", "launcher callback rejected; reason=invalid_state_or_uri");
+            return;
+        }
+
+        authenticating = true;
+        LoginButton.IsEnabled = false;
+        LoginError.IsOpen = false;
+        var exchangeStarted = false;
+        try
+        {
+            exchangeStarted = true;
+            var exchangedAccount = await Api.Post("/auth/launcher/exchange", new
+            {
+                code,
+                state,
+                codeVerifier = pending!.CodeVerifier
+            });
+            sessions.ClearPendingAuth();
+
+            var user = await Api.Get("/auth/me");
+            var exchangedId = exchangedAccount.S("id");
+            var authenticatedId = user.S("id");
+            if (exchangedId.Length == 0 || authenticatedId.Length == 0 ||
+                !exchangedId.Equals(authenticatedId, StringComparison.OrdinalIgnoreCase))
+            {
+                Api.ClearSession();
+                throw new LauncherException("INVALID_RESPONSE");
+            }
+
+            User = user;
+            BootPanel.Visibility = Visibility.Collapsed;
+            BootRing.IsActive = false;
+            LoginPanel.Visibility = Visibility.Collapsed;
+            loginDialog?.Hide();
+            await Enter();
+            Notify(Locale.T("Signed in successfully."), InfoBarSeverity.Success);
+            LauncherLog.Info("Auth", "external browser sign-in completed; account_verified=true");
+        }
+        catch (Exception ex)
+        {
+            if (exchangeStarted) sessions.ClearPendingAuth();
+            LoginError.Message = Locale.Error(ex);
+            LoginError.IsOpen = true;
+            if (loginDialog is null) Notify(LoginError.Message);
+            LauncherLog.Warning("Auth", $"external browser sign-in failed; exception={ex.GetType().Name}");
+        }
+        finally
+        {
+            authenticating = false;
+            LoginButton.IsEnabled = true;
+            UpdateBusy();
+        }
     }
     private void UpdateAccount()
     {
@@ -189,13 +299,111 @@ public sealed partial class MainWindow
         };
         target?.StartBringIntoView();
     }
-    private async Task LoadNews()
+    private async Task LoadNews(bool renderNewsPage = true)
     {
-        var list = await Api.Get("/newswire?limit=24&offset=0");
-        if (list is not JsonArray) throw new LauncherException("INVALID_RESPONSE"); newsItems = list.Items().Select(x => x.DeepClone()).ToArray();
+        newsItems = [];
+        newsOffset = 0;
+        newsHasMore = true;
+        newsLoading = false;
+        loadedNewsKeys.Clear();
         HomeNewsRows.Children.Clear();
-        foreach (var item in newsItems.Take(2)) HomeNewsRows.Children.Add(NewsCard(item, 300));
-        HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome && newsItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        await LoadMoreNews(renderNewsPage);
+        HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome && newsItems.Length > 0
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async Task LoadMoreNews(bool renderNewsPage = true)
+    {
+        const int pageSize = 24;
+        if (newsLoading || !newsHasMore || newsOffset > 10_000) return;
+        newsLoading = true;
+        try
+        {
+            var list = await Api.Get($"/newswire?limit={pageSize}&offset={newsOffset}");
+            if (list is not JsonArray) throw new LauncherException("INVALID_RESPONSE");
+            var batch = list.Items().Select(x => x.DeepClone()).ToArray();
+            newsOffset += batch.Length;
+            newsHasMore = batch.Length == pageSize && newsOffset <= 10_000;
+
+            var additions = new List<JsonNode>();
+            foreach (var item in batch)
+            {
+                var key = item.S("slug");
+                if (!Regex.IsMatch(key, "^[a-z0-9-]{1,160}$") || !loadedNewsKeys.Add(key)) continue;
+                additions.Add(item);
+            }
+
+            if (additions.Count > 0)
+            {
+                newsItems = newsItems.Concat(additions).ToArray();
+                foreach (var item in additions) HomeNewsRows.Children.Add(NewsCard(item, 300));
+                HomeNews.Visibility = page == "explore" && Preferences.ShowNewswireOnHome
+                    ? Visibility.Visible : Visibility.Collapsed;
+                if (page == "news" && renderNewsPage)
+                {
+                    var previousOffset = ContentPage.VerticalOffset;
+                    await RenderContentPage();
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (page != "news") return;
+                        ContentRows.UpdateLayout();
+                        ContentPage.UpdateLayout();
+                        ContentPage.ChangeView(null, Math.Min(previousOffset, ContentPage.ScrollableHeight), null, true);
+                    });
+                }
+            }
+            if (batch.Length == 0) newsHasMore = false;
+        }
+        finally { newsLoading = false; }
+    }
+
+    private async Task RefreshLiveContent()
+    {
+        var originalPage = page;
+        var previouslyLoadedNews = newsItems.Length;
+        var previousOffset = originalPage == "news" ? ContentPage.VerticalOffset : 0;
+
+        await Refresh();
+        await LoadNews(renderNewsPage: false);
+
+        if (originalPage == "news" && page == "news")
+        {
+            while (newsItems.Length < previouslyLoadedNews && newsHasMore)
+            {
+                var previousCount = newsItems.Length;
+                await LoadMoreNews(renderNewsPage: false);
+                if (newsItems.Length == previousCount) break;
+            }
+        }
+
+        if (page is "news" or "wishlist")
+        {
+            await RenderContentPage();
+            if (page == "news")
+            {
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (page != "news") return;
+                    ContentRows.UpdateLayout();
+                    ContentPage.UpdateLayout();
+                    ContentPage.ChangeView(null, Math.Min(previousOffset, ContentPage.ScrollableHeight), null, true);
+                });
+            }
+        }
+    }
+
+    private async void HomeNewsScrollChanged(object sender, ScrollViewerViewChangedEventArgs e)
+    {
+        if (page != "explore" || !newsHasMore || newsLoading || HomeNewsScroll.ScrollableWidth <= 0) return;
+        if (HomeNewsScroll.ScrollableWidth - HomeNewsScroll.HorizontalOffset <= 360)
+            await Guard(() => LoadMoreNews());
+    }
+
+    private async void ContentPageViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
+    {
+        if (page != "news" || !newsHasMore || newsLoading || ContentPage.ScrollableHeight <= 0) return;
+        if (ContentPage.ScrollableHeight - ContentPage.VerticalOffset <= 320)
+            await Guard(() => LoadMoreNews());
     }
     private Button NewsCard(JsonNode item, double cardWidth = 300)
     {

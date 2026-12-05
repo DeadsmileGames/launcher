@@ -29,8 +29,7 @@ public sealed partial class MainWindow
             MaterialsToggle.IsOn = Preferences.WindowsMaterials; ToastToggle.IsOn = Preferences.AchievementToasts;
             NotificationsToggle.IsOn = Preferences.Notifications; VideoToggle.IsOn = Preferences.VideoBackgrounds;
             NewswireToggle.IsOn = Preferences.ShowNewswireOnHome;
-            Shell.PaneDisplayMode = Preferences.Navigation == "expanded" ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftCompact;
-            Shell.IsPaneOpen = Preferences.Navigation == "expanded" && Root.ActualWidth >= 1008;
+            UpdateAdaptiveNavigation();
             foreach (var surface in new FrameworkElement[] { LoginLayout, CatalogPanel, DetailPanel, DownloadsPanel, SettingsPanel })
                 surface.Transitions = MotionEnabled ? new TransitionCollection { new EntranceThemeTransition { FromVerticalOffset = 24, IsStaggeringEnabled = false } } : null;
             DetailContent.ChildrenTransitions = MotionEnabled ? new TransitionCollection { new ContentThemeTransition() } : null;
@@ -41,6 +40,33 @@ public sealed partial class MainWindow
         }
         finally { applyingAppearance = false; }
     }
+    private bool navigationUsingAuto;
+
+    private void UpdateAdaptiveNavigation()
+    {
+        var width = Root.ActualWidth;
+        if (width <= 0) return;
+
+        if (width <= 1008)
+        {
+            if (!navigationUsingAuto) Shell.IsPaneOpen = false;
+            navigationUsingAuto = true;
+            Shell.PaneDisplayMode = NavigationViewPaneDisplayMode.Auto;
+            if (width <= 640) Shell.IsPaneOpen = false;
+            Shell.IsPaneToggleButtonVisible = false;
+            AppTitleBar.IsPaneToggleButtonVisible = true;
+        }
+        else
+        {
+            navigationUsingAuto = false;
+            Shell.PaneDisplayMode = Preferences.Navigation == "expanded"
+                ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftCompact;
+            Shell.IsPaneToggleButtonVisible = false;
+            AppTitleBar.IsPaneToggleButtonVisible = false;
+            Shell.IsPaneOpen = Preferences.Navigation == "expanded";
+        }
+    }
+
     private void ApplyCaptionColors()
     {
         if (!Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported()) return;

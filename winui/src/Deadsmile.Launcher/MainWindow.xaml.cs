@@ -26,12 +26,17 @@ namespace Deadsmile.Launcher;
 public sealed partial class MainWindow : Window
 {
     private sealed record LauncherNotification(string Title, string Message, string Kind, string? EntityId, string? Slug, DateTimeOffset CreatedAt);
+    private sealed record DownloadProgressView(TextBlock Status, TextBlock? Percent, ProgressBar Progress);
     public Localization Locale { get; } = new();
     public ApiClient Api { get; }
     public GameService Games { get; }
     public Game[] Catalog { get; private set; } = [];
     public JsonNode? User { get; private set; }
     private readonly Storage storage;
+    private readonly SessionStore sessions;
+    private readonly Dictionary<string, DownloadProgressView> downloadProgressViews = new(StringComparer.OrdinalIgnoreCase);
+    private string? downloadStructureSnapshot;
+    private string? pendingAuthCallback;
     private readonly InstallationService installs;
     private readonly DownloadService downloads;
     private readonly LiveLibrary live;
@@ -52,7 +57,7 @@ public sealed partial class MainWindow : Window
     private bool launcherUpdateChecking;
     private string page = "explore";
     private string? loggedNavigationState;
-    private bool ready, refreshing, refreshAgain, twoFactor, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
+    private bool ready, refreshing, refreshAgain, authenticating, changingLanguage, connecting, commandBusy, closeDialog, itchConfigured, itchConnected;
     private int downloadDirty = 1, detailRevision;
     private string? pendingLaunch;
     private Image? heroImage;
@@ -74,7 +79,7 @@ public sealed partial class MainWindow : Window
         Preferences = storage.Read("winui-appearance.json", new UiPreferences());
         Locale.Language = storage.Read("winui-language.json", "pt-BR");
         if (Locale.Language is not ("pt-BR" or "en" or "es")) Locale.Language = "pt-BR";
-        var sessions = new SessionStore(storage);
+        sessions = new SessionStore(storage);
         #if UI_VALIDATION
         Api = new ApiClient(Locale, testHandler: new UiValidationHandler());
 #else
@@ -98,14 +103,21 @@ public sealed partial class MainWindow : Window
             try { DesktopIntegration.Shortcut(install, game); } catch { Notify(Locale.Error("GAME_SHORTCUT_CREATE_FAILED")); }
             await Refresh(); RefreshGameActions();
         });
-        live.Changed += () => UI(async () => { await Refresh(); await LoadNews(); });
+        live.Changed += () => UI(RefreshLiveContent);
         live.EventReceived += item => UI(() => { ContentNotification(item); return Task.CompletedTask; });
         downloadTimer = DispatcherQueue.CreateTimer(); downloadTimer.Interval = TimeSpan.FromMilliseconds(250);
         downloadTimer.Tick += (_, _) =>
         {
-            if (Interlocked.Exchange(ref downloadDirty, 0) != 0 || downloads.Jobs.Any(x =>
-                x.Status == "complete" && x.CompletedAt is { } completed && DateTimeOffset.UtcNow - completed < TimeSpan.FromSeconds(3)))
-            { RenderDownloads(); UpdateBusy(); }
+            if (Interlocked.Exchange(ref downloadDirty, 0) == 0) return;
+            if (page == "downloads")
+            {
+                var snapshot = DownloadStructureKey();
+                if (!string.Equals(snapshot, downloadStructureSnapshot, StringComparison.Ordinal))
+                    RenderDownloads();
+                else
+                    UpdateDownloadProgress();
+            }
+            UpdateBusy();
         };
         downloadTimer.Start();
         appToastTimer = DispatcherQueue.CreateTimer(); appToastTimer.Interval = TimeSpan.FromSeconds(5);
@@ -128,8 +140,8 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Icon.ico"));
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.PreferredMinimumWidth = 960;
-            presenter.PreferredMinimumHeight = 640;
+            presenter.PreferredMinimumWidth = 640;
+            presenter.PreferredMinimumHeight = 480;
         }
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1271, 796));
         ExtendsContentIntoTitleBar = true; SetTitleBar(AppTitleBar);
@@ -213,7 +225,7 @@ public sealed partial class MainWindow : Window
         LoginPanel.Visibility = Visibility.Collapsed; Shell.Visibility = Visibility.Visible;
         SearchBox.Visibility = Visibility.Visible; AccountButton.Visibility = Visibility.Visible;
         AppTitleBar.IsPaneToggleButtonVisible = false; AppTitleBar.IsBackButtonVisible = true;
-        UpdateAccount(); PasswordBox.Password = ""; CodeBox.Text = ""; LoginError.IsOpen = false;
+        UpdateAccount(); AccountEmailPassword.Password = ""; LoginError.IsOpen = false;
         if (!alreadyLoaded) await Refresh(); ShowPage(); loginDialog?.Hide();
 #if !UI_VALIDATION
         live.Start(User is not null); if (User is not null) achievements.Start(User.S("id"));
@@ -221,46 +233,7 @@ public sealed partial class MainWindow : Window
         if (User is not null && pendingLaunch is { } id)
         { pendingLaunch = null; var game = Catalog.FirstOrDefault(x => x.Id == id); if (game is not null) await Guard(() => LaunchWithSequence(game)); }
     }
-    private async void LoginClick(object sender, RoutedEventArgs e) => await SignIn();
-    private async void LoginKeyDown(object sender, KeyRoutedEventArgs e)
-    { if (e.Key == VirtualKey.Enter) { e.Handled = true; await SignIn(); } }
-    private async Task SignIn()
-    {
-        if (authenticating) return;
-        authenticating = true; LoginButton.IsEnabled = false; LoginError.IsOpen = false; LoginError.Severity = InfoBarSeverity.Error;
-        try
-        {
-            var n = twoFactor ? await Api.Post("/auth/verify-2fa", new { token = CodeBox.Text.Trim() }) :
-                await Api.Post("/auth/launcher-login", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            if (n.B("requiresTwoFactor"))
-            {
-                twoFactor = true; LoginHeading.Text = Locale.T("Verify sign in"); LoginBackButton.Visibility = Visibility.Visible; CredentialsPanel.Visibility = Visibility.Collapsed; CodeBox.Visibility = Visibility.Visible;
-                CodeBox.Text = ""; CodeBox.Focus(FocusState.Programmatic); LoginButton.Content = Locale.T("Verify");
-            }
-            else { User = await Api.Get("/auth/me"); await Enter(); }
-        }
-        catch (Exception ex)
-        {
-            LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true;
-            ResendButton.Visibility = ex is LauncherException { Code: "EMAIL_NOT_VERIFIED" } ? Visibility.Visible : Visibility.Collapsed;
-        }
-        finally { authenticating = false; LoginButton.IsEnabled = true; UpdateBusy(); }
-    }
-    private async void ResendClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return; authenticating = true;
-        try { await Api.Post("/auth/resend-email", new { email = EmailBox.Text.Trim(), password = PasswordBox.Password });
-            LoginError.Message = Locale.T("Verification email sent."); LoginError.Severity = InfoBarSeverity.Success; LoginError.IsOpen = true; }
-        catch (Exception ex) { LoginError.Message = Locale.Error(ex); LoginError.IsOpen = true; }
-        finally { authenticating = false; }
-    }
-    private void LoginBackClick(object sender, RoutedEventArgs e)
-    {
-        if (authenticating) return;
-        twoFactor = false; LoginHeading.Text = Locale.T("Sign in"); CodeBox.Text = ""; CodeBox.Visibility = Visibility.Collapsed;
-        CredentialsPanel.Visibility = Visibility.Visible; LoginBackButton.Visibility = Visibility.Collapsed;
-        LoginButton.Content = Locale.T("Sign in"); LoginError.IsOpen = false;
-    }
+
     private void RegisterClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/register");
     private void ForgotClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website + "/forgot-password");
     private void WebsiteClick(object sender, RoutedEventArgs e) => DesktopIntegration.Open(Urls.Website);
@@ -408,7 +381,8 @@ public sealed partial class MainWindow : Window
     {
         if (LoginLayout is null || GameGrid is null) return;
         LoginLayout.MinHeight = 0;
-        SearchBox.Width = Root.ActualWidth < 900 ? 180 : Math.Clamp(Root.ActualWidth * 0.4, 180, 600);
+        SearchBox.Width = Root.ActualWidth < 720 ? 120 : Root.ActualWidth < 900 ? 180 : Math.Clamp(Root.ActualWidth * 0.4, 180, 600);
+        UpdateAdaptiveNavigation();
         AppTitleBar.Title = "Deadsmile Games Launcher";
         if (ContentPage.ActualWidth > 0) ContentRows.Width = Math.Max(0, ContentPage.ActualWidth - 16);
         if (DetailPanel.ActualWidth > 0) DetailContent.Width = Math.Max(0, DetailPanel.ActualWidth - 16);
@@ -1177,8 +1151,37 @@ public sealed partial class MainWindow : Window
         return catalog.Where(game => ids.Contains(game.Id)).OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
+    private string DownloadStructureKey()
+    {
+        var jobs = downloads.Jobs.Where(job => job.Status != "complete")
+            .OrderBy(job => job.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(job => $"{job.Id}:{job.Status}:{job.Error ?? ""}");
+        var installed = installs.Installed.Keys.OrderBy(id => id, StringComparer.OrdinalIgnoreCase);
+        return string.Join("|", jobs) + "||" + string.Join("|", installed);
+    }
+
+    private string DownloadStatus(DownloadJob job) => Locale.T(job.Status switch
+    {
+        "queued" => "Queued", "paused" => "Paused", "extracting" => "Extracting…",
+        "committing" => "Installing…", "cancelled" => "Cancelled", "failed" => "Failed", _ => "Downloading…"
+    });
+
+    private void UpdateDownloadProgress()
+    {
+        foreach (var job in downloads.Jobs)
+        {
+            if (!downloadProgressViews.TryGetValue(job.Id, out var view) || job.Status == "complete") continue;
+            var percent = job.Status is "extracting" or "committing" ? 96 : Math.Clamp(job.Percent, 0, 95);
+            view.Status.Text = DownloadStatus(job) + " · " + Bytes(job.Received) + " / " + Bytes(job.Total);
+            view.Progress.Value = percent;
+            if (view.Percent is not null) view.Percent.Text = Math.Round(percent).ToString(CultureInfo.InvariantCulture) + "%";
+        }
+    }
+
     private void RenderDownloads()
     {
+        downloadStructureSnapshot = DownloadStructureKey();
+        downloadProgressViews.Clear();
         DownloadRows.Children.Clear();
         var jobs = downloads.Jobs.Where(job => job.Status != "complete")
             .OrderBy(job => job.Status is "queued" or "downloading" or "extracting" or "committing" ? 0 : 1)
@@ -1201,23 +1204,32 @@ public sealed partial class MainWindow : Window
                 card.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var cover = new Grid { Width = 112, Height = 158, Background = CenteredArtwork(job.Game.Poster.Length > 0 ? job.Game.Poster : job.Game.Cover) };
                 cover.Clip = new RectangleGeometry { Rect = new Rect(0, 0, 112, 158) };
+                TextBlock? percentLabel = null;
                 if (job.Status is not ("cancelled" or "failed"))
                 {
-                    cover.Children.Add(new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(190, 0, 0, 0)) });
-                    var percent = job.Status is "extracting" or "committing" ? 96 : (int)Math.Clamp(job.Percent, 0, 95);
-                    cover.Children.Add(CircularProgress(percent));
+                    cover.Children.Add(new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(150, 0, 0, 0)) });
+                    percentLabel = new TextBlock
+                    {
+                        Text = Math.Round(Math.Clamp(job.Status is "extracting" or "committing" ? 96 : job.Percent, 0, 100)).ToString(CultureInfo.InvariantCulture) + "%",
+                        FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                        Foreground = new SolidColorBrush(Microsoft.UI.Colors.White)
+                    };
+                    cover.Children.Add(percentLabel);
                 }
                 var artwork = new StackPanel { Width = 112, Spacing = 6 };
                 artwork.Children.Add(cover); card.Children.Add(artwork);
                 var content = new StackPanel { Spacing = 10, VerticalAlignment = VerticalAlignment.Center, MinWidth = 0 };
                 content.Children.Add(Text(job.Game.Title, 22, true));
-                var status = Locale.T(job.Status switch
+                var statusText = Text(DownloadStatus(job) + " · " + Bytes(job.Received) + " / " + Bytes(job.Total));
+                var progressBar = new ProgressBar
                 {
-                    "queued" => "Queued", "paused" => "Paused", "extracting" => "Extracting…",
-                    "committing" => "Installing…", "cancelled" => "Cancelled", "failed" => "Failed", _ => "Downloading…"
-                });
-                content.Children.Add(Text(status + " · " + Bytes(job.Received) + " / " + Bytes(job.Total)));
-                content.Children.Add(new ProgressBar { Minimum = 0, Maximum = 100, Value = job.Status is "extracting" or "committing" ? 96 : job.Percent });
+                    Minimum = 0, Maximum = 100,
+                    Value = job.Status is "extracting" or "committing" ? 96 : Math.Clamp(job.Percent, 0, 95)
+                };
+                downloadProgressViews[job.Id] = new DownloadProgressView(statusText, percentLabel, progressBar);
+                content.Children.Add(statusText);
+                content.Children.Add(progressBar);
                 if (job.Game.Genres.Length > 0) content.Children.Add(Text(job.Game.Genres, 13));
                 if (job.Error is not null && job.Status == "failed") content.Children.Add(Text(Locale.Error(job.Error)));
                 var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
@@ -1239,7 +1251,8 @@ public sealed partial class MainWindow : Window
                 IsItemClickEnabled = false,
                 IsTabStop = false,
                 Padding = new Thickness(0),
-                HorizontalAlignment = HorizontalAlignment.Stretch
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                ItemContainerTransitions = null
             };
             foreach (var game in installedGames)
             {
@@ -1291,40 +1304,7 @@ public sealed partial class MainWindow : Window
             DownloadRows.Children.Add(installedGrid);
         }
     }
-    private Grid CircularProgress(int value)
-    {
-        value = Math.Clamp(value, 0, 99);
-        const double size = 76, center = 38, radius = 33;
-        var canvas = new Grid { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse
-        {
-            Width = size, Height = size, StrokeThickness = 4,
-            Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(110, 255, 255, 255)),
-            Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))
-        });
-        if (value > 0)
-        {
-            var angle = value / 100d * 2 * Math.PI;
-            var end = new Point(center + radius * Math.Sin(angle), center - radius * Math.Cos(angle));
-            var figure = new Microsoft.UI.Xaml.Media.PathFigure { StartPoint = new Point(center, center - radius), IsClosed = false };
-            figure.Segments.Add(new Microsoft.UI.Xaml.Media.ArcSegment
-            {
-                Point = end, Size = new Size(radius, radius), IsLargeArc = value > 50,
-                SweepDirection = Microsoft.UI.Xaml.Media.SweepDirection.Clockwise
-            });
-            var geometry = new Microsoft.UI.Xaml.Media.PathGeometry(); geometry.Figures.Add(figure);
-            canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path
-            {
-                Data = geometry, StrokeThickness = 5,
-                StrokeStartLineCap = Microsoft.UI.Xaml.Media.PenLineCap.Round,
-                StrokeEndLineCap = Microsoft.UI.Xaml.Media.PenLineCap.Round,
-                Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 132, 216, 0))
-            });
-        }
-        canvas.Children.Add(new TextBlock { Text = value + "%", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-        return canvas;
-    }
+
     internal string FormatDate(string value, bool includeTime = false)
     {
         if (!DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)) return value;
@@ -1397,8 +1377,7 @@ public sealed partial class MainWindow : Window
             AutomationProperties.SetName(CollapseButton, Locale.T("Collapse navigation"));
             AutomationProperties.SetName(NavigationCompactCard, Locale.T("Compact navigation layout"));
             AutomationProperties.SetName(NavigationExpandedCard, Locale.T("Expanded navigation layout"));
-            EmailBox.Header = Locale.T("Email or username"); PasswordBox.Header = Locale.T("Password");
-            CodeBox.Header = Locale.T("Authentication code"); SearchBox.PlaceholderText = Locale.T("Search games");
+            SearchBox.PlaceholderText = Locale.T("Search games");
             InstalledFilter.Content = Locale.T("Installed only"); LoginLanguage.Header = Locale.T("Language");
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
@@ -1519,6 +1498,17 @@ public sealed partial class MainWindow : Window
     {
         LauncherLog.Info("Activation", $"handling activation; kind={args.Kind}");
         ShowForActivation();
+
+        if (args.Data is ProtocolActivatedEventArgs authActivation &&
+            authActivation.Uri.Scheme.Equals("deadsmile", StringComparison.OrdinalIgnoreCase) &&
+            authActivation.Uri.Host.Equals("auth", StringComparison.OrdinalIgnoreCase))
+        {
+            var callback = authActivation.Uri;
+            if (booting) pendingAuthCallback = callback.AbsoluteUri;
+            else UI(() => CompleteBrowserSignIn(callback));
+            return;
+        }
+
         var value = args.Data is ProtocolActivatedEventArgs protocol ? protocol.Uri.AbsoluteUri :
             args.Data is Windows.ApplicationModel.Activation.LaunchActivatedEventArgs launch ? launch.Arguments :
             string.Join(" ", Environment.GetCommandLineArgs().Skip(1));

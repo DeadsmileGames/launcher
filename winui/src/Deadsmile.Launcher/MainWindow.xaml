@@ -51,22 +51,16 @@
     <StackPanel Width="360" MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24">
      <StackPanel Spacing="8">
       <TextBlock x:Name="LoginHeading" Text="Sign in" Tag="Sign in" Style="{StaticResource TitleTextBlockStyle}"/>
-      <TextBlock Text="Deadsmile Games" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource LauncherMutedTextBrush}"/>
+      <TextBlock x:Name="LoginDescription"
+       Text="Sign in securely through the Deadsmile Games website. You will return here when authentication is complete."
+       Tag="Sign in securely through the Deadsmile Games website. You will return here when authentication is complete."
+       TextWrapping="Wrap" Style="{StaticResource BodyTextBlockStyle}"
+       Foreground="{ThemeResource LauncherMutedTextBrush}"/>
      </StackPanel>
      <InfoBar x:Name="LoginError" IsOpen="False" Severity="Error" IsClosable="True"/>
-     <StackPanel x:Name="CredentialsPanel" Spacing="16">
-      <TextBox x:Name="EmailBox" Header="Email or username" MaxLength="254" KeyDown="LoginKeyDown"
-       AutomationProperties.AutomationId="LoginEmail"/>
-      <PasswordBox x:Name="PasswordBox" Header="Password" MaxLength="512" KeyDown="LoginKeyDown"
-       AutomationProperties.AutomationId="LoginPassword"/>
-     </StackPanel>
-     <TextBox x:Name="CodeBox" Header="Authentication code" MaxLength="16" Visibility="Collapsed" KeyDown="LoginKeyDown"/>
      <StackPanel Spacing="12">
-      <Button x:Name="LoginButton" Content="Sign in" Tag="Sign in" Style="{StaticResource AccentButtonStyle}"
-       HorizontalAlignment="Stretch" Click="LoginClick" AutomationProperties.AutomationId="SignIn"/>
-      <Button x:Name="LoginBackButton" Content="Back" Tag="Back" Visibility="Collapsed" HorizontalAlignment="Stretch" Click="LoginBackClick"/>
-      <Button x:Name="ResendButton" Content="Resend verification email" Tag="Resend verification email" Visibility="Collapsed"
-       HorizontalAlignment="Stretch" Click="ResendClick"/>
+      <Button x:Name="LoginButton" Content="Continue in browser" Tag="Continue in browser" Style="{StaticResource AccentButtonStyle}"
+       HorizontalAlignment="Stretch" Click="BrowserSignInClick" AutomationProperties.AutomationId="SignIn"/>
       <HyperlinkButton Content="Forgot password?" Tag="Forgot password?" Click="ForgotClick" Padding="0,4"/>
       <HyperlinkButton Content="Create account" Tag="Create account" Click="RegisterClick" Padding="0,4"/>
      </StackPanel>
@@ -104,7 +98,7 @@
      </StackPanel>
     </Grid>
     <Grid Grid.Row="2">
-     <ScrollViewer x:Name="ContentPage" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled"><StackPanel x:Name="ContentRows" Spacing="16" Padding="0,0,8,24"/></ScrollViewer>
+     <ScrollViewer x:Name="ContentPage" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" ViewChanged="ContentPageViewChanged"><StackPanel x:Name="ContentRows" Spacing="16" Padding="0,0,8,24"/></ScrollViewer>
      <Grid x:Name="CatalogPanel">
       <GridView x:Name="GameGrid" IsItemClickEnabled="True" SelectionMode="None" ItemClick="GameClick"
        HorizontalContentAlignment="Stretch" Padding="0,0,0,16" AutomationProperties.AutomationId="GameCatalog">
@@ -170,7 +164,8 @@
             <Button x:Name="HomeNewsDisableButton" Tag="Hide section" Content="Hide section" Click="HomeNewsDisableClick"/>
            </StackPanel>
           </Grid>
-          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled">
+          <ScrollViewer x:Name="HomeNewsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+           HorizontalScrollMode="Enabled" ViewChanged="HomeNewsScrollChanged">
            <StackPanel x:Name="HomeNewsRows" Orientation="Horizontal" Spacing="16"/>
           </ScrollViewer>
          </Grid>
@@ -319,7 +314,7 @@
         <Border Style="{StaticResource Panel}" Padding="20,16"><Grid ColumnSpacing="16">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <SymbolIcon Symbol="Message" VerticalAlignment="Center"/>
-         <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="Show Newswire on Home" Text="Show Newswire on Home" Style="{StaticResource BodyStrongTextBlockStyle}"/><TextBlock Tag="Show the two most recent stories on the home page." Text="Show the two most recent stories on the home page." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/></StackPanel>
+         <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="Show Newswire on Home" Text="Show Newswire on Home" Style="{StaticResource BodyStrongTextBlockStyle}"/><TextBlock Tag="Show the latest stories on the home page. Scroll horizontally to explore more." Text="Show the latest stories on the home page. Scroll horizontally to explore more." TextWrapping="Wrap" Foreground="{ThemeResource LauncherMutedTextBrush}"/></StackPanel>
          <ToggleSwitch x:Name="NewswireToggle" Grid.Column="2" Toggled="AppearanceToggled"/>
         </Grid></Border>
        </StackPanel>

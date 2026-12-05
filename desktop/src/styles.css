@@ -326,3 +326,33 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .empty-achievements { color: #888891; font-size: 11px; margin-top: 14px; }
 .detail-update { margin-top: 9px; }
 @media (max-width: 620px) { .achievement-grid { grid-template-columns: 1fr; } }
+
+
+.discover-actions { display: flex; align-items: center; gap: 8px; }
+.home-news { border-top: 1px solid #2b2b32; padding-top: 22px; margin-top: 26px; }
+.home-news-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 14px; }
+.home-news-heading h2 { margin: 7px 0 0; font-size: 18px; }
+.home-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.home-news-card { min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 7px; border: 1px solid #2d2d34; background: #17171d; border-radius: 4px; padding: 0 0 10px; overflow: hidden; }
+.home-news-card:hover { border-color: #5b5b64; }
+.home-news-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.home-news-card strong { margin: 0 10px; font-size: 10px; line-height: 1.4; }
+.home-news-card small { margin: 0 10px; color: #888891; font-size: 9px; }
+.settings-update-check { align-self: flex-start; margin: 16px 0; }
+@media (prefers-color-scheme: light) {
+  .theme-system { --app-bg: #f2f3f5; --chrome: #e5e6e9; --sidebar: #e8e9ec; --panel: #fff; --panel-raised: #fff; --panel-hover: #e1e3e7; --text: #17181b; --muted: #5d626a; --muted-2: #737883; --line: #d1d4da; color-scheme: light; }
+  .theme-system .main-region, .theme-system .topbar { background: #f2f3f5; }
+  .theme-system .brand-symbol { border-color: #27282b; color: #27282b; }
+  .theme-system .brand-wordmark strong, .theme-system .side-nav button, .theme-system .top-action, .theme-system .game-info h2, .theme-system .store-toolbar h1 { color: #24262a; }
+  .theme-system .sidebar { border-color: #d7d9de; }
+  .theme-system .side-nav button.active { background: #d4d7dd; }
+  .theme-system .search-box, .theme-system .filter-search, .theme-system .filter-select { background: #fff; border-color: #d5d7dc; color: #3f4247; }
+  .theme-system .search-box input, .theme-system .filter-search input, .theme-system .sort-control select { color: #222; }
+  .theme-system .filter-panel { color: #303238; border-color: #d1d4da; }
+  .theme-system .filter-panel summary, .theme-system .filter-option { color: #4c5057; }
+  .theme-system .game-price { color: #545962; }
+  .theme-system .side-drawer, .theme-system .settings-drawer, .theme-system .account-drawer { background: #f8f9fb; color: #222; }
+  .theme-system .settings-field input, .theme-system .settings-field select, .theme-system .settings-field textarea { background: white; color: #222; }
+  .theme-system .account-section h3, .theme-system .account-profile strong, .theme-system .settings-field { color: #303238; }
+}
+@media (max-width: 620px) { .home-news-grid { grid-template-columns: 1fr; } }

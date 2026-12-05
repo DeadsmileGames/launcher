@@ -198,9 +198,18 @@ public sealed partial class MainWindow
             accountDialog?.Hide();
             await profileMenuGate;
             Check(page == pageBeforeProfileAttempt, "Canceling the account-menu gate preserves the current page");
-            pendingLauncherAuthState = new string('S', 43);
+            var handoffState = new string('S', 43);
+            var handoffCode = new string('C', 43);
+            var callback = "deadsmile://auth/callback?code=" + handoffCode + "&state=" + handoffState;
+            Check(TryReadLauncherAuthCallback(callback, out var parsedCode, out var parsedState) &&
+                parsedCode == handoffCode && parsedState == handoffState,
+                "The launcher accepts only the registered callback scheme with its code and state");
+            Check(!TryReadLauncherAuthCallback(callback.Replace("deadsmile://auth/", "deadsmile://untrusted/"), out _, out _) &&
+                !TryReadLauncherAuthCallback(callback + "&state=" + handoffState, out _, out _),
+                "The launcher rejects untrusted callback hosts and duplicate parameters");
+            pendingLauncherAuthState = handoffState;
             pendingLauncherAuthVerifier = new string('V', 43);
-            await CompleteBrowserSignIn(new string('C', 43), pendingLauncherAuthState);
+            await CompleteBrowserSignIn(handoffCode, handoffState);
             await Task.Delay(300);
             Check(pendingLauncherAuthState is null && pendingLauncherAuthVerifier is null &&
                 User is not null && Shell.Visibility == Visibility.Visible,

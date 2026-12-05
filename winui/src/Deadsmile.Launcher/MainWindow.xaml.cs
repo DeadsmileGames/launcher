@@ -1435,13 +1435,16 @@ public sealed partial class MainWindow : Window
             SearchBox.PlaceholderText = Locale.T("Search games");
             InstalledFilter.Content = Locale.T("Installed only");
             foreach (var item in PriceFilter.Items.OfType<ComboBoxItem>())
-                item.Content = Locale.T(item.Tag?.ToString() switch
+            {
+                var label = item.Tag?.ToString() switch
                 {
                     "all" => "Any price",
                     "free" => "Free",
                     "paid" => "Paid",
-                    _ => item.Content?.ToString() ?? ""
-                });
+                    _ => null
+                };
+                if (label is not null) item.Content = Locale.T(label);
+            }
             foreach (var item in ThemeChoice.Items.OfType<ComboBoxItem>())
                 item.Content = Locale.T(item.Tag?.ToString() switch { "dark" => "Dark", "light" => "Light", _ => "Use system setting" });
             foreach (var item in NavigationChoice.Items.OfType<ComboBoxItem>())

@@ -117,26 +117,30 @@
             </Button>
            </StackPanel>
           </Grid>
-          <Grid x:Name="FeaturedSide" Grid.Column="1" RowSpacing="10" Visibility="Collapsed">
-           <Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-           <Button x:Name="SecondaryFeature" Tag="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
-            <Grid><Image x:Name="SecondaryFeaturedImage" Stretch="UniformToFill"/><Border Background="#60000000"/>
-             <TextBlock x:Name="SecondaryFeaturedTitle" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Bottom" Margin="24"/>
-            </Grid>
-           </Button>
-           <Grid Grid.Row="1" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Button x:Name="ThirdFeature" Tag="1" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
-             <Grid><Image x:Name="ThirdFeaturedImage" Stretch="UniformToFill"/><Border Background="#60000000"/>
-              <TextBlock x:Name="ThirdFeaturedTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Bottom" Margin="16"/>
+          <Grid x:Name="FeaturedSide" Grid.Column="1" RowSpacing="8" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Button x:Name="SecondaryFeature" Grid.Row="0" Tag="0" Height="108" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
+             <Grid ColumnSpacing="10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="108"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Image x:Name="SecondaryFeaturedImage" Stretch="UniformToFill"/>
+              <TextBlock x:Name="SecondaryFeaturedTitle" Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" Margin="8,0"/>
              </Grid>
             </Button>
-            <Button x:Name="FourthFeature" Grid.Column="1" Tag="2" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
-             <Grid><Image x:Name="FourthFeaturedImage" Stretch="UniformToFill"/><Border Background="#60000000"/>
-              <TextBlock x:Name="FourthFeaturedTitle" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Bottom" Margin="16"/>
+            <Button x:Name="ThirdFeature" Grid.Row="1" Tag="1" Height="108" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
+             <Grid ColumnSpacing="10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="108"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Image x:Name="ThirdFeaturedImage" Stretch="UniformToFill"/>
+              <TextBlock x:Name="ThirdFeaturedTitle" Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" Margin="8,0"/>
+             </Grid>
+            </Button>
+            <Button x:Name="FourthFeature" Grid.Row="2" Tag="2" Height="108" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Click="SecondaryFeaturedClick">
+             <Grid ColumnSpacing="10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="108"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Image x:Name="FourthFeaturedImage" Stretch="UniformToFill"/>
+              <TextBlock x:Name="FourthFeaturedTitle" Grid.Column="1" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" VerticalAlignment="Center" Margin="8,0"/>
              </Grid>
             </Button>
            </Grid>
-          </Grid>
          </Grid>
         <Border x:Name="HomeNews" Style="{StaticResource Panel}" Padding="16" CornerRadius="8">
          <Grid RowSpacing="12">

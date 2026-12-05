@@ -223,7 +223,8 @@ check('x:Name="HomeHeroPreviousButton"' in main_xaml and 'x:Name="HomeHeroNextBu
       "HomeHeroPreviousClick" in portal_code and "HomeHeroNextClick" in portal_code,
       "Home hero provides previous/next controls with handlers")
 check('Tapped="HomeHeroSurfaceTapped"' in main_xaml and "private async void HomeHeroSurfaceTapped" in main_code and
-      'HomeHeroPauseButton" Width="36"' in main_xaml and
+      'x:Name="HomeHeroPauseButton"' in main_xaml and
+      'Style="{StaticResource LauncherCompactIconButtonStyle}"' in main_xaml and
       "new SymbolIcon(homeHeroPaused ? Symbol.Play : Symbol.Pause)" in portal_code,
       "Home hero surface opens game details and pause uses an icon")
 check('x:Name="SettingsMenuItem"' in main_xaml and 'x:Name="MyAccountMenuItem"' in main_xaml and
